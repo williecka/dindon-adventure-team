@@ -18,7 +18,7 @@ const missions=[
  '把散落的故事頁帶回聖域，完成五行小隊的英語冒險。'
 ];
 const foes=['芽芽史萊姆','蝶翼小狐','水晶石怪','夜翼魔王'];
-const gear=[['守護蛋殼','每關多 2 顆心',20],['復活果露','下次闖關愛心用完時自動補滿一次。限帶 1 瓶，不占裝備格。',45],['幸運金幣','每關多得 10 枚金幣',40],['專屬裝備','答對時追加 4 點元素傷害',60]];
+
 const fresh=()=>({stage:0,stars:{},hero:0,form:1,xp:[0,0,0,0,0],coins:0,items:[],revive:false,slot:-1,miss:[],clears:0,hard:false,record:0});
 const key='dinodon-en-v1';
 let data={grade:0,sound:true,slow:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,saves:[]},persistent=true;
@@ -34,7 +34,7 @@ function mix(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.ran
 const choose=a=>a[Math.floor(Math.random()*a.length)];
 const level=()=>1+Math.floor(S.xp[S.hero]/3);
 const maxForm=i=>S.xp.every(x=>x>=5)?4:S.xp[i]>=5?3:S.xp[i]>=2?2:(i===0||S.clears>=i)?1:0;
-const formName=(i,n)=>['恐龍蛋',crew[i][4],crew[i][5],'五行機甲','五龍合體'][n];
+const formName=(i,n)=>['恐龍蛋',crew[i][4],crew[i][5],'五行機甲','五龍王'][n];
 const asset=(i,n)=>['egg-'+crew[i][0],crew[i][0],crew[i][0]+'-vehicle',crew[i][0]+'-base','mega'][n]+'.webp';
 const art=(i,n)=>'<img src="'+asset(i,n)+'" alt="'+crew[i][1]+formName(i,n)+'">';
 const stageName=n=>(1+Math.floor(n/6))+'-'+(1+n%6)+'　'+worlds[Math.floor(n/6)][0];
@@ -111,13 +111,13 @@ function panel(title,body,done=false){
  pop.dataset.done=done?'yes':'no';pop.innerHTML='<div class="pophead"><h2 id="heading">'+title+'</h2>'+(done?'':'<button data-act="close" aria-label="關閉">×</button>')+'</div><div class="inside">'+body+'</div>';
  if(!pop.open){stopAudio();pop.showModal()}pop.scrollTop=0
 }
-function itemIcon(i){return i===0?art(S.hero,0):i===1?token(170,'復活果露'):i===2?icon('coin'):'<img alt="" src="'+H[0]+'-gear.webp">'}
+
 
 // English keeps its original save fields. Other subjects have separate progress.
 let subject=0,track,flight=false,fxToken=0;
 const blankPath=()=>({stage:0,stars:{},miss:[],record:0});
 const pathFor=i=>i===0?S:S.tracks[i];
-const physical=()=> (g<2?6:4)+(S.hero===3?2:0)+(S.slot===0?2:0)+(S.form>=2?1:0)+Math.min(3,Math.floor((level()-1)/2));
+const physical=()=> (g<2?6:4)+(S.hero===3?2:0)+elementalPower(3)+(worn(16)?2:0)+(S.form>=2?1:0)+Math.min(3,Math.floor((level()-1)/2));
 function distinctMistakes(list){
  const seen=new Set();return list.filter(id=>{
  const k='pwslte'.includes(id[0])?'word'+id.slice(1):id;
@@ -130,6 +130,7 @@ function loadGrade(n){
  S.miss=distinctMistakes(S.miss);S.tracks??=subjects.map(()=>blankPath());S.gardens??=crew.map(()=>[]);S.drawings??=[];
  // A legacy purchase covered all five homes. Keep both ownership and placement.
  S.ownedDecor??=crew.map((_,i)=>[...new Set([...(S.decor||[]),...S.gardens[i]])]);
+ initKit();
  subject=S.subject||0;track=pathFor(subject);H=crew[S.hero];save();home()
 }
 function selectSubject(i){
@@ -142,7 +143,7 @@ function bar(){
  $('help').innerHTML=icon('gear');
  game.classList.toggle('still',!data.motion);game.style.setProperty('--element',H[9]);
  const missed=subjects.reduce((total,_,i)=>total+pathFor(i).miss.length,0);
- const options=b?[['home','回小屋','<img src="house'+S.hero+'.webp" alt="">'],['map','冒險地圖',icon('map')],['shop','商店',icon('shop')],['review','複習本',icon('book')]]:[['team','選擇出動',art(S.hero,S.form)],['shop','小島商店',icon('shop')],['studio','自由畫室',tile(3)],['review','複習本',icon('book')]];
+ const options=b?[['home','回小屋','<img src="'+cabinArt(houseId())+'" alt="">'],['map','冒險地圖',icon('map')],['shop','商店',icon('shop')],['review','複習本',icon('book')]]:[['team','選擇出動',art(S.hero,S.form)],['shop','小島商店',icon('shop')],['studio','自由畫室',tile(3)],['review','複習本',icon('book')]];
  $('nav').innerHTML=options.map(([id,n,p])=>'<button data-act="'+id+'">'+p+n+(id==='review'&&missed?'<em>'+missed+'</em>':'')+'</button>').join('');
  if(!b)return;
  $('stage').innerHTML='<strong>'+(b.mode==='quest'?(b.hard?'進階 ':'')+subjects[subject]+' '+stageName(b.stage):b.mode==='exam'?'十題小測驗':'錯題複習')+'</strong><span class="steps">'+(b.mode==='quest'?Array.from({length:6},(_,i)=>'<i class="'+(i===b.stage%6?'now':track.stars[b.world*6+i]?'done':'')+'"></i>').join(''):Math.min(b.ids.length,b.at+1)+' / '+b.ids.length)+'</span>';
@@ -153,14 +154,15 @@ function clearCombat(){
 }
 function home(){
  clearCombat();b=q=null;bar();game.classList.add('atHome');game.dataset.world='home';
- game.style.backgroundImage='url('+H[0]+'-arena.webp)';
- let i=S.hero,n=S.xp[i],c=cabinNames[i];
+ game.style.backgroundImage='url('+homeScene(houseId())+')';
+ let i=houseId(),n=S.xp[S.hero],c=cabinNames[i];
+ game.dataset.palace=String(i===5);
  const furnishings=S.gardens[i].map(k=>'<button class="decor d'+k+'" data-act="garden" aria-label="'+decor[i][k]+'">'+badge(i,k)+'</button>').join('');
  const pic=S.drawings[i]?'<button class="frame" data-act="studio" aria-label="我的畫作"><img alt="我的畫" src="'+S.drawings[i]+'"></button>':'';
- $('home').innerHTML='<div class="sign"><small>恐龍小屋</small><b>'+H[1]+'的'+c+'</b></div><div class="yard"><button class="cottage" data-act="garden" aria-label="裝飾'+c+'"><img src="house'+i+'.webp" alt="'+c+'"></button><button class="resident" data-act="petTalk" aria-label="和'+H[1]+'說話">'+art(i,1)+'</button><button class="identity" data-act="team"><span><i class="element">'+H[3]+'</i> '+H[1]+' <small>Lv.'+level()+'</small></span><span class="meter">'+icon('heart')+'<b>'+physical()+' / '+physical()+'</b><span class="xp" title="升級進度">'+[0,1,2].map(k=>'<i class="'+(n%3>k?'lit':'')+'"></i>').join('')+'</span></span></button>'+furnishings+pic+'</div><button data-act="map" class="go">'+icon('map')+'選擇關卡 <span>›</span></button>';
+ $('home').innerHTML='<div class="sign"><small>恐龍小屋</small><b>'+partner()+'的'+c+'</b></div><div class="yard"><button class="cottage" data-act="garden" aria-label="裝飾'+c+'"><img src="'+cabinArt(i)+'" alt="'+c+'"></button><button class="resident" data-act="petTalk" aria-label="和'+partner()+'說話">'+dressed(S.hero,S.form)+'</button><button class="identity" data-act="team"><span><i class="element">'+(i===5?'五':H[3])+'</i> '+partner()+' <small>Lv.'+level()+'</small></span><span class="meter">'+icon('heart')+'<b>'+physical()+' / '+physical()+'</b><span class="xp" title="升級進度">'+[0,1,2].map(k=>'<i class="'+(n%3>k?'lit':'')+'"></i>').join('')+'</span></span></button>'+furnishings+pic+'</div><button data-act="map" class="go">'+icon('map')+'選擇關卡 <span>›</span></button>';
  const bubble=document.createElement('div');
  bubble.className='greeting';
- bubble.setAttribute('role','group');bubble.setAttribute('aria-label',H[1]+'說');
+ bubble.setAttribute('role','group');bubble.setAttribute('aria-label',partner()+'說');
  const name=document.createElement('bdi');
  name.textContent=captainName()+'，';
  const prompt=document.createElement('span');
@@ -169,53 +171,53 @@ function home(){
  document.querySelector('#home .sign').after(bubble)
 }
 function talk(){
- const p=document.querySelector('.resident');p.classList.remove('bounce');void p.offsetHeight;p.classList.add('bounce');notice(H[1]+'說「'+captainName()+'，'+forForm(S.hero,S.form)[0]+'」');sound()
+ const p=document.querySelector('.resident');p.classList.remove('bounce');void p.offsetHeight;p.classList.add('bounce');notice(partner()+'說「'+captainName()+'，'+forForm(S.hero,S.form)[0]+'」');sound()
 }
 function tabs(a,chosen){
  return '<div class="subjects">'+subjects.map((name,i)=>action(a,tile(i)+name,i,i===chosen?'selected':'')).join('')+'</div>'
 }
-function shop(tab=0){
+function shop(tab=0,slot=0){
  const i=S.hero,n=S.xp[i],f=maxForm(i);
  let body='<div class="tabs store">'+['裝備','升級進化','小屋裝飾'].map((t,k)=>action('shopTab',t,k,k===tab?'selected':'')).join('')+'</div>';
  const item=(asset,title,desc,btn)=>'<div class="item"><span>'+asset+'</span><div><b>'+title+'</b><small>'+desc+'</small></div>'+btn+'</div>';
  const pay=n=>icon('coin')+n;
- if(tab===0)body+='<p>裝備一次穿一件，買好就穿上。果露可另外帶。</p>'+gear.map(([name,desc,cost],k)=>item(itemIcon(k),k===3?H[8]:name,desc,k===1?(S.revive?'<b>已帶 1 瓶</b>':action('potion','購買<br>'+pay(cost),k)):action('equip',S.slot===k?'卸下':S.items.includes(k)?'穿戴':'購買<br>'+pay(cost),k,S.slot===k?'selected':''))).join('')+'<p>專屬裝備隨夥伴切換。'+(b?'換裝會回到小屋。':'')+'</p>';
+ if(tab===0)body+=kitView(slot);
  if(tab===1){
  body+='<p>'+H[1]+' · Lv.'+level()+'　成長值 '+n+'<br>每次通關加 1 點，每 3 點升一級。等級 3、5、7 各增加 1 顆心。</p>';
  const goal=f<2?2:5;
- body+=item(art(i,1),'夥伴訓練','成長值 +1，達標自動進化。',n>=18?'訓練完成':action('train','訓練<br>'+pay(12),1));
- if(f<3&&goal-n>1)body+=item(art(i,f+1),'進化成'+formName(i,f+1),'補足 '+(goal-n)+' 點成長值並選用。',action('train','進化<br>'+pay((goal-n)*12),goal-n));
- if(f<3&&goal-n===1)body+=item(art(i,f+1),'進化成'+formName(i,f+1),'再訓練或通關 1 次自動進化。','');
- if(f>=3)body+=item(art(i,4),'五龍合體',S.xp.filter(x=>x>=5).length+' / 5 位夥伴已取得機甲。',f===4?action('fusion','選用'):'待解鎖');
+ body+=item(dressed(i,1),'夥伴訓練','成長值 +1，達標自動進化。',n>=18?'訓練完成':action('train','訓練<br>'+pay(12),1));
+ if(f<3&&goal-n>1)body+=item(dressed(i,f+1),'進化成'+formName(i,f+1),'補足 '+(goal-n)+' 點成長值並選用。',action('train','進化<br>'+pay((goal-n)*12),goal-n));
+ if(f<3&&goal-n===1)body+=item(dressed(i,f+1),'進化成'+formName(i,f+1),'再訓練或通關 1 次自動進化。','');
+ if(f>=3)body+=item(dressed(i,4),'五龍王',S.xp.filter(x=>x>=5).length+' / 5 位夥伴已取得機甲。',f===4?action('fusion','選用'):'待解鎖');
  body+='<p>可免費靠闖關進化。去恐龍小隊切換要訓練的夥伴。</p>'+action('team','恐龍小隊')
  }
- if(tab===2)body+='<div class="shopHome" style="background-image:url('+H[0]+'-arena.webp)"><img src="house'+i+'.webp" alt=""><strong>'+H[1]+'的'+cabinNames[i]+'</strong></div><p>這些裝飾只放在這間小屋。<br>買一次，就能隨時收起或擺放。</p>'+decor[i].map((name,k)=>{
+ if(tab===2){const i=houseId();
+ body+='<div class="shopHome" style="background-image:url('+homeScene(i)+')"><img src="'+cabinArt(i)+'" alt=""><strong>'+partner()+'的'+cabinNames[i]+'</strong></div><p>這些裝飾只放在這間小屋。<br>買一次，就能隨時收起或擺放。</p>'+decor[i].map((name,k)=>{
  const on=S.gardens[i].includes(k);
  return item(badge(i,k),name,['花圃','小徑旁','庭院','門口','階梯旁'][k],action('decorate',on?'收起':S.ownedDecor[i].includes(k)?'擺放':'購買<br>'+pay(prices[k]),k,on?'selected':''))
  }).join('')+'<p>購買後自動擺放。'+(b?'布置會回到小屋。':'')+'</p>';
+ }
  panel('小島商店　'+pay(S.coins),body+'<div class="bottomActions">'+action('close','完成，回小屋','','primary')+'</div>')
 }
 function buy(a,i,confirmed=false){
- if(a==='equip'&&i===1||a==='potion'&&S.revive)return;
+ if(a==='potion'&&S.revive)return;
  const tab=a==='decorate'?2:['fusion','train'].includes(a)?1:0;
- let cost=0,j=S.hero,what='';
- if(a==='equip')cost=S.items.includes(i)?0:gear[i][2];
- if(a==='potion')cost=gear[1][2];
+ let cost=0,j=a==='decorate'?houseId():S.hero,what='';
+
+ if(a==='potion')cost=45;
  if(a==='train')cost=i*12;
  if(a==='decorate')cost=S.ownedDecor[j].includes(i)?0:prices[i];
  if(cost>S.coins)return notice('還差 '+(cost-S.coins)+' 枚金幣，先去冒險吧！');
  if(cost&&!confirmed){
- const name=a==='train'?H[1]+'訓練，成長值 +'+i:a==='decorate'?'<span class="previewDecor">'+badge(j,i)+'</span>把「'+decor[j][i]+'」放進<br>'+H[1]+'的'+cabinNames[j]:i===3?H[8]:gear[i][0];
+ const name=a==='train'?H[1]+'訓練，成長值 +'+i:a==='decorate'?'<span class="previewDecor">'+badge(j,i)+'</span>把「'+decor[j][i]+'」放進<br>'+partner()+'的'+cabinNames[j]:'復活果露';
  return panel('確認購買','<p>'+name+'</p><p>要花 '+cost+' 枚金幣嗎？<br>買好會自動儲存，剩下 '+(S.coins-cost)+' 枚。</p><div class="bottomActions">'+action('shopTab','取消',tab)+action('pay','確定購買',a+'-'+i,'primary')+'</div>')
  }
  S.coins-=cost;
  if(a==='potion'){S.revive=true;save();home();return notice('已帶上復活果露，愛心用完就會自動補滿！')}
- if(a==='equip'){
- if(!S.items.includes(i))S.items.push(i);S.slot=S.slot===i?-1:i;what=S.slot<0?'已卸下裝備':'已穿戴 '+(i===3?H[8]:gear[i][0])
- }else if(a==='train'){
+ if(a==='train'){
  const old=maxForm(j);S.xp[j]+=i;const f=maxForm(j);if(f>old)S.form=f;
  what=f>old?'解鎖 '+formName(j,f)+'！':H[1]+' 成長值 +'+i
- }else if(a==='fusion'){S.form=4;what='五龍合體！'}
+ }else if(a==='fusion'){S.form=4;what='五龍王！'}
  else{
  if(!S.ownedDecor[j].includes(i))S.ownedDecor[j].push(i);
  const items=S.gardens[j],on=items.includes(i);
@@ -233,7 +235,7 @@ function review(){
  const text=t.word||t.draw?t.topic:t.topic+'<small>'+describe(t.a)+' · '+t.why+'</small>';
  rows.push('<div class="item"><div>'+text+'</div>'+(t.draw?'':action('listen',icon('sound'),i))+'</div>')
  });
- panel('複習本',tabs('reviewSubject',subject)+'<p>答錯的題目會在冒險時再出現，答對就能從這裡移除。</p><div class="row">'+(track.miss.length?action('practice','複習 '+Math.min(track.miss.length,10)+' 題','','primary'):'')+action('exam','十題小測驗')+'</div><p>'+subjects[subject]+'測驗最佳成績 '+track.record+' / 10</p>'+(rows.join('')||'<div class="result">'+art(S.hero,1)+'<p>目前沒有錯題！</p></div>'))
+ panel('複習本',tabs('reviewSubject',subject)+'<p>答錯的題目會在冒險時再出現，答對就能從這裡移除。</p><div class="row">'+(track.miss.length?action('practice','複習 '+Math.min(track.miss.length,10)+' 題','','primary'):'')+action('exam','十題小測驗')+'</div><p>'+subjects[subject]+'測驗最佳成績 '+track.record+' / 10</p>'+(rows.join('')||'<div class="result">'+dressed(S.hero,S.form)+'<p>目前沒有錯題！</p></div>'))
 }
 function settings(){
  panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p>'+playerTools()+'<p>戰鬥動畫控制恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>敵人每 2 回合出招。小怪遇到答錯會提早攻擊，重新倒數。首領每兩回合交替施放夜翼重擊與吸星術，蓄力時答錯也會被反擊。出招時答對只扣 1 點，答錯扣 2 點（進階 3 點），吸星術還會讓首領回復最多 8 點，同一回合最多攻擊一次。每連對 3 題可獲得護盾，抵擋下一擊。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵方體力提高，題目更難，普通攻擊答錯扣 2 點，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在自由畫室畫畫。</p><p>每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
@@ -252,7 +254,7 @@ function readAloud(t,manual=false,solution=false){
  u.onerror=e=>{if(manual&&!['interrupted','canceled'].includes(e.error))notice('這個裝置暫時無法朗讀中文。')};speechSynthesis.speak(u)
 }
 function start(stage=track.stage,mode='quest',ids=[]){
- clearCombat();game.classList.remove('atHome');$('home').replaceChildren();
+ clearCombat();clearTimeout(toastTimer);$('toast').classList.remove('show');game.classList.remove('atHome');$('home').replaceChildren();
  const world=Math.floor(stage/6),hp=physical(),artRound=subject===3;
  const blows=artRound?1+Number(boss(stage))+Number(S.hard):(g<2?3:4)+(boss(stage)?2:stage%6>=3?1:0)+(S.hard?2:0);
  b={stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,shield:false,clock:2,strikes:0,hp,max:hp,mp:blows*10,total:blows*10,money:0,enemy:boss(stage)?3:stage%3,recent:[],correct:0};
@@ -267,9 +269,9 @@ function fighters(){
  function unit(hero,name,hp,max,pic){
  const meter=lifeBar(hp,max,hero);
  const cue='<div class="cue" id="'+(hero?'heroAction':'intent')+'" role="status" aria-label="'+name+'的行動"></div>';
- return '<div class="stat"><div class="name">'+(hero?'<span><i class="element">'+H[3]+'</i> '+name+'</span>':name)+'<small>Lv.'+(hero?level():b.stage+1)+'</small></div>'+meter+'</div>'+cue+'<div class="actor">'+pic+'</div>'
+ return '<div class="stat"><div class="name">'+(hero?'<span><i class="element">'+(S.form===4?'五':H[3])+'</i> '+name+'</span>':name)+'<small>Lv.'+(hero?level():b.stage+1)+'</small></div>'+meter+'</div>'+cue+'<div class="actor">'+pic+'</div>'
  }
- $('hero').innerHTML=unit(true,H[1],b.hp,b.max,art(S.hero,S.form)+(S.slot>=0?'<span class="buddy">'+itemIcon(S.slot)+'</span>':''));
+ $('hero').innerHTML=unit(true,partner(),b.hp,b.max,dressed(S.hero,S.form));
  $('hero').dataset.form=S.form;
  $('enemy').innerHTML=unit(false,foes[b.enemy],b.mp,b.total,'<img src="foe'+b.enemy+'.webp" alt="'+foes[b.enemy]+'">');
  $('enemy').classList.toggle('boss',b.enemy===3);
@@ -298,10 +300,10 @@ function answer(i){
  stopAudio();sound(ok);
  let hit=0,healed=0;
  if(ok){
- b.combo++;b.correct++;b.money+=(S.hero===2?4:2)*(b.mode==='quest'&&b.hard?2:1);
- if(b.combo%2===0&&S.hero===0&&b.hp<b.max){healed=1;b.hp++}
+ b.combo++;b.correct++;b.money+=((S.hero===2?4:2)+elementalPower(2))*(b.mode==='quest'&&b.hard?2:1);
+ if(b.combo%2===0&&b.hp<b.max){healed=Math.min(b.max-b.hp,(S.hero===0?1:0)+elementalPower(0));b.hp+=healed}
  if(b.combo%3===0&&b.mode==='quest')b.shield=true;
- const dmg=b.mode==='quest'?10+(S.hero===1?2:0)+(S.hero===4&&b.combo%2===0?8:0)+(S.slot===3?4:0)+(S.form>=3?S.form===4?6:2:0)+(b.combo%3===0?3:0):10;
+ const dmg=b.mode==='quest'?10+(S.hero===1?2:0)+(S.hero===4&&b.combo%2===0?8:0)+(elementalPower(1)?1+elementalPower(1):0)+(b.combo%2===0?elementalPower(4)*3:0)+(S.form>=3?S.form===4?6:2:0)+(b.combo%3===0?3:0):10;
  hit=Math.min(dmg,b.mp);b.mp-=hit;
  track.miss=track.miss.filter(v=>v!==q.id&&(!q.word||lesson(v,g).word!==q.word))
  }else{
@@ -324,7 +326,7 @@ function advance(){
 
 
 function finish(){
- let won=b.mode!=='quest'||b.hp>0,earned=b.money+(won?((S.slot===2?10:0)+(b.mode==='quest'?(boss(b.stage)?25:10):0))*(b.mode==='quest'&&b.hard?2:1):0);
+ let won=b.mode!=='quest'||b.hp>0,earned=b.money+(won?((worn(17)?10:0)+(b.mode==='quest'?(boss(b.stage)?25:10):0))*(b.mode==='quest'&&b.hard?2:1):0);
  let notes='',stars=b.wrong===0?3:b.wrong===1?2:1;
  if(b.mode==='quest'&&won){
  const old=crew.map((_,i)=>maxForm(i)),was=level();
@@ -341,7 +343,7 @@ function finish(){
  S.coins+=earned;b.money=0;save();bar();
  const complete=b.stage===41&&won&&b.mode==='quest';
  const title=b.mode==='exam'?'小測驗 '+b.correct+' / 10':b.mode==='review'?'複習完成':!won?'愛心用完了，休息再出發':complete?subjects[subject]+'全通關！':'關卡勝利！';
- panel(title,'<div class="result">'+(won&&b.mode==='quest'?'<div class="stars">'+starRow(stars)+'</div>':art(S.hero,S.form))+'<p>答對 '+b.correct+' 題　'+icon('coin')+' +'+earned+(b.hard&&b.mode==='quest'?'（已加倍）':'')+'</p>'+notes+'<p>'+(track.miss.length?'這科還有 '+track.miss.length+' 道錯題，隨時可以再練習。':H[1]+'說「'+forForm(S.hero,S.form)[0]+'」')+'</p><div class="row">'+action('home','回小屋')+(b.mode==='quest'?action('restart','再玩一次',b.stage):action('openMap','選擇關卡'))+(won&&b.mode==='quest'&&!complete?action('restart','下一關 ›',b.stage+1,'primary'):track.miss.length?action('practice','練習錯題','','primary'):'')+'</div></div>',true)
+ panel(title,'<div class="result">'+(won&&b.mode==='quest'?'<div class="stars">'+starRow(stars)+'</div>':dressed(S.hero,S.form))+'<p>答對 '+b.correct+' 題　'+icon('coin')+' +'+earned+(b.hard&&b.mode==='quest'?'（已加倍）':'')+'</p>'+notes+'<p>'+(track.miss.length?'這科還有 '+track.miss.length+' 道錯題，隨時可以再練習。':partner()+'說「'+forForm(S.hero,S.form)[0]+'」')+'</p><div class="row">'+action('home','回小屋')+(b.mode==='quest'?action('restart','再玩一次',b.stage):action('openMap','選擇關卡'))+(won&&b.mode==='quest'&&!complete?action('restart','下一關 ›',b.stage+1,'primary'):track.miss.length?action('practice','練習錯題','','primary'):'')+'</div></div>',true)
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
@@ -380,7 +382,9 @@ document.addEventListener('click',e=>{
  if(a==='deploy')return approveDeploy();
  if(a==='shop'||a==='shopTab'||a==='garden')return shop(a==='garden'?2:i||0);
  if(a==='pay'){const [kind,num]=el.dataset.i.split('-');return buy(kind,+num,true)}
- if(['potion','equip','decorate','train','fusion'].includes(a))return buy(a,i);
+ if(a==='showSlot')return shop(0,i);
+ if(a==='kit'||a==='acceptKit')return changeKit(i,a==='acceptKit');
+ if(['potion','decorate','train','fusion'].includes(a))return buy(a,i);
  if(a==='review')return review();
  if(a==='listen')return readAloud(lesson(track.miss[i],g),true);
  if(a==='practice')return start(track.stage,'review',mix(track.miss).slice(0,10));
@@ -399,3 +403,4 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&locked&&(!e.target.closest?.('button')||e.target.dataset.act==='continue')){e.preventDefault();advance()}
 });
 loadGrade(data.grade);initFamily();
+

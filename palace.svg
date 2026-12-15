@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 408" stroke="#472458" stroke-linejoin="round" stroke-width="4">
+<defs>
+<linearGradient id="gold"><stop offset="0%" stop-color="#ae5418"/><stop offset="25%" stop-color="#ffd256"/><stop offset="50%" stop-color="#fff9bc"/><stop offset="75%" stop-color="#fbad27"/><stop offset="100%" stop-color="#a65b17"/></linearGradient><linearGradient id="stone"><stop offset="0%" stop-color="#644d97"/><stop offset="25%" stop-color="#cabdff"/><stop offset="50%" stop-color="#fffbfb"/><stop offset="75%" stop-color="#bcb9fc"/><stop offset="100%" stop-color="#694993"/></linearGradient><linearGradient id="blue"><stop offset="0%" stop-color="#382164"/><stop offset="25%" stop-color="#5845be"/><stop offset="50%" stop-color="#4f9cff"/><stop offset="75%" stop-color="#3c4ac9"/><stop offset="100%" stop-color="#322477"/></linearGradient><linearGradient id="step"><stop offset="0%" stop-color="#513996"/><stop offset="25%" stop-color="#addfff"/><stop offset="50%" stop-color="#e4ffff"/><stop offset="75%" stop-color="#8189ed"/><stop offset="100%" stop-color="#483377"/></linearGradient>
+<radialGradient id="gate"><stop stop-color="#fff"/><stop offset=".5" stop-color="#7efcff"/><stop offset="1" stop-color="#2361f3"/></radialGradient>
+<g id="tower">
+<path fill="url(#stone)" d="M-37 85H37L42 255Q0 280-42 255Z"/>
+<path fill="url(#gold)" d="M-46 247Q0 263 46 247V267Q0 288-46 267Z"/>
+<path fill="url(#gate)" stroke="#a46c2a" stroke-width="7" d="M-14 186V150Q-14 125 0 120Q14 125 14 150V186Z"/>
+<path fill="url(#blue)" d="M0 8 Q-18 69-54 94Q0 120 54 94Q19 65 0 8Z"/>
+<path d="M0 18L-20 98M0 18L21 98M-29 71Q0 82 29 71" fill="none" stroke="#ffcb59" stroke-width="5"/>
+<path fill="url(#gold)" d="M-52 87Q0 104 52 87V101Q0 120-52 101Z"/>
+<path fill="url(#gold)" d="M0 0L15 21L0 43L-15 21Z"/>
+<path fill="currentColor" stroke="white" stroke-width="1.4" d="M0 8L9 21L0 33L-9 21Z"/>
+</g>
+<g id="spark"><path fill="#fffef1" stroke="#ffe177" stroke-width="2" d="M0 -23Q2 -3 16 0Q2 3 0 23Q-2 3-16 0Q-2-3 0-23"/></g>
+</defs>
+<ellipse cx="220" cy="345" rx="204" ry="45" fill="url(#blue)"/>
+<ellipse cx="220" cy="331" rx="206" ry="46" fill="url(#step)" stroke="#fad676" stroke-width="8"/>
+<use href="#tower" color="#ffe662" transform="translate(126 78) scale(0.89)"/><use href="#tower" color="#ff8944" transform="translate(314 78) scale(0.89)"/><use href="#tower" color="#72f797" transform="translate(220 7) scale(1.16)"/><use href="#tower" color="#62e3ff" transform="translate(63 166) scale(0.66)"/><use href="#tower" color="#fc4e89" transform="translate(377 166) scale(0.66)"/>
+<path fill="url(#stone)" d="M93 349V227L220 146L347 227V349Z"/>
+<path fill="url(#gold)" d="M76 218Q153 200 220 132Q287 200 364 218L348 240Q279 221 220 170Q161 221 92 240Z"/>
+<path fill="url(#blue)" d="M97 247Q220 219 343 247L336 335H104Z"/>
+<path fill="url(#gold)" d="M143 349V271Q143 223 220 185Q297 223 297 271V349Z"/>
+<path fill="url(#gate)" stroke="#693a88" stroke-width="10" d="M163 352V274Q163 240 220 204Q277 240 277 274V352Z"/>
+<circle cx="220" cy="173" r="33" fill="url(#blue)" stroke="#ffc442" stroke-width="8"/>
+<path d="M197 166L210 172L220 151L230 172L243 166L237 187H203Z" fill="url(#gold)" stroke="#8a490c"/>
+<circle cx="108" cy="266" r="11" stroke="#ffcc62" stroke-width="6" fill="#62e3ff"/><circle cx="164" cy="229" r="11" stroke="#ffcc62" stroke-width="6" fill="#ffe662"/><circle cx="220" cy="212" r="11" stroke="#ffcc62" stroke-width="6" fill="#72f797"/><circle cx="276" cy="229" r="11" stroke="#ffcc62" stroke-width="6" fill="#ff8944"/><circle cx="332" cy="266" r="11" stroke="#ffcc62" stroke-width="6" fill="#fc4e89"/>
+<rect x="159" y="344" width="122" height="16" rx="6" fill="url(#step)"/><rect x="147" y="358" width="146" height="16" rx="6" fill="url(#step)"/><rect x="135" y="372" width="170" height="16" rx="6" fill="url(#step)"/><rect x="123" y="386" width="194" height="16" rx="6" fill="url(#step)"/>
+<use href="#spark" x="210" y="275"/><use href="#spark" x="237" y="308"/><use href="#spark" x="34" y="135"/><use href="#spark" x="283" y="61"/><use href="#spark" x="362" y="255"/>
+</svg>

@@ -53,11 +53,11 @@ function drawAction(a){
  cells.forEach(e=>e.disabled=true);answer(diff.length?1:0)
 }
 function studio(){
- panel('自由畫室','<p>為'+H[1]+'畫一張畫，掛到'+cabinNames[S.hero]+'旁。</p><canvas width="720" height="480" id="paper" aria-label="自由畫布"></canvas><div class="swatches">'+inks.map((color,i)=>'<button style="--ink:'+color+'" data-act="color" data-i="'+i+'" aria-label="'+['紅色','橙色','黃色','綠色','藍色','紫色','黑色','橡皮擦'][i]+'"></button>').join('')+'</div><div class="row">'+action('thick','細筆')+action('undo','復原')+action('blank','清空')+action('hang','儲存並掛畫','','primary')+'</div><small>每隻恐龍各保留一張畫，重新掛畫會取代原作。</small>');
+ panel('自由畫室','<p>為'+partner()+'畫一張畫，掛到'+cabinNames[houseId()]+'旁。</p><canvas width="720" height="480" id="paper" aria-label="自由畫布"></canvas><div class="swatches">'+inks.map((color,i)=>'<button style="--ink:'+color+'" data-act="color" data-i="'+i+'" aria-label="'+['紅色','橙色','黃色','綠色','藍色','紫色','黑色','橡皮擦'][i]+'"></button>').join('')+'</div><div class="row">'+action('thick','細筆')+action('undo','復原')+action('blank','清空')+action('hang','儲存並掛畫','','primary')+'</div><small>每間小屋各保留一張畫，重新掛畫會取代原作。</small>');
  board=$('paper');strokes=[];ink=4;pen=14;drag=null;
  const context=board.getContext('2d');context.fillStyle='white';context.fillRect(0,0,720,480);setInk(4);
- if(S.drawings[S.hero]){
- const img=new Image();img.onload=()=>{if(!strokes.length&&context.canvas===board)context.drawImage(img,0,0)};img.src=S.drawings[S.hero]
+ if(S.drawings[houseId()]){
+ const img=new Image();img.onload=()=>{if(!strokes.length&&context.canvas===board)context.drawImage(img,0,0)};img.src=S.drawings[houseId()]
  }
  function point(e){
  const box=board.getBoundingClientRect();return [(e.clientX-box.left)*720/box.width,(e.clientY-box.top)*480/box.height]
@@ -79,10 +79,9 @@ function studioAction(a,i,el){
  if(a==='undo'&&strokes.length)c.putImageData(strokes.pop(),0,0);
  if(a==='blank'){snapshot();c.fillStyle='white';c.fillRect(0,0,720,480)}
  if(a==='hang'){
- const old=S.drawings[S.hero];
- S.drawings[S.hero]=board.toDataURL('image/webp',.85);
- try{persistPlayer(data)}catch{S.drawings[S.hero]=old;return notice('空間不足，這次未能儲存。')}
+ const old=S.drawings[houseId()];
+ S.drawings[houseId()]=board.toDataURL('image/webp',.85);
+ try{persistPlayer(data)}catch{S.drawings[houseId()]=old;return notice('空間不足，這次未能儲存。')}
  home();notice('新畫已掛到小屋旁！')
  }
 }
-

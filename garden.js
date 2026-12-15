@@ -6,7 +6,7 @@ const badge=(()=>{
  function paint(h,k){
  const colors=[
  ['#92fffc','#11bee3','#1147ab'],['#fff8ad','#ffbd18','#b74e04'],['#ddff80','#69be2b','#146835'],
- ['#ffde80','#dc8532','#813a23'],['#ffba38','#ff5427','#a41239']][h];
+ ['#ffde80','#dc8532','#813a23'],['#ffba38','#ff5427','#a41239'],['#fff5ff','#bd72ff','#4323ac']][h];
  const palettes={c:colors,g:['#fffec2','#ffbd22','#ad4b0b'],b:['#a0fcff','#37c2f2','#1148a1'],w:['#fff','#ffe6ff','#ab8adc'],s:['#f6faff','#98adc8','#3d4261'],r:['#ffcc99','#ff6755','#ae1734'],p:['#fff1bc','#b3602d','#5d2924'],v:['#efff7e','#78be2f','#1e6837'],l:['#fff','#fff486','#ff8d14']};
  const defs=Object.entries(palettes).map(([id,[a,b,c]])=>'<radialGradient id="'+id+'" cx="34%" cy="20%" r="83%"><stop stop-color="'+a+'"/><stop offset=".53" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></radialGradient>').join('');
  const svgDefs='<defs>'+defs+'</defs>';
@@ -29,16 +29,19 @@ const badge=(()=>{
  path('M18 29L30 9H70L82 29L67 61H33Z','g')+gem(50,34,1.55,'b'),
  '',
  path('M20 41L33 11L60 7L79 28L73 56L54 67L25 56Z','g')+path('M30 38L41 19L60 17L68 33L60 53L37 51Z','l')+path('M45 50Q34 37 57 23Q62 47 45 50Z','p'),
- flame][h];
+ flame,oval(50,32,25,25,"c")+gem(50,30,1,"l")][h];
  return svgDefs+base+box(39,44,22,41,6,h===1?'s':'p')+light+box(26,56,48,12,5,'g')+gem(50,66,.48,'c')+shine(31,21)
  }
  if(k===4){
  if(h===2)return svgDefs+base+path('M51 24Q104 43 51 92Q-3 48 51 24Z','p')+path('M17 42Q9 12 47 14L55 4L66 7L60 16Q87 19 83 42Q55 52 17 42Z','v')+gem(50,47,.72,'g')+shine(32,24);
  const wings=[1,-1].map(s=>'<g transform="translate('+(s<0?100:0)+' 0) scale('+s+' 1)">'+path('M34 43Q19 34 3 8Q1 26 10 34L3 31Q6 46 19 51L10 50Q19 64 33 63Z','c')+'</g>').join('');
  const edge=h===3?'p':'g';
- return svgDefs+(h===4?wings:'')+box(12,34,76,57,8,edge)+box(17,26,66,61,12,'c')+box(14,52,72,9,3,edge)+box(22,26,9,59,3,edge)+box(69,26,9,59,3,edge)+(h===0?star:gem(50,59,1,h===3?'g':'l'))+shine(26,29)
+ return svgDefs+(h===4?wings:'')+box(12,34,76,57,8,edge)+box(17,26,66,61,12,'c')+box(14,52,72,9,3,edge)+box(22,26,9,59,3,edge)+box(69,26,9,59,3,edge)+(h===5?path('M24 44L38 52L50 34L62 52L76 44L67 73H33Z','g'):h===0?star:gem(50,59,1,h===3?'g':'l'))+shine(26,29)
  }
  const props={
+ 50:()=>crystal(28,68,-19,'c')+crystal(70,62,19,'b')+crystal(50,49,0,'c')+pot+shine(46,17),
+ 51:()=>oval(50,51,43,43,'g')+oval(50,51,36,36,'c')+path('M19 33L35 43L50 21L65 43L81 33L72 68H28Z','g')+gem(50,50,.65,'b'),
+ 52:()=>base+box(23,42,54,42,6,'c')+path('M12 43L50 5L88 43Z','g')+gem(50,39,.79,'b')+box(40,56,20,28,9,'g')+shine(48,10),
  0:()=>path('M43 65L37 45Q7 44 10 22Q15 12 21 26Q24 35 38 34L36 9Q42 0 49 9L52 27Q62 28 62 14Q71 4 74 18Q75 36 53 39L55 49Q76 47 78 31Q89 24 90 36Q85 58 60 61Z','r')+pot+shine(44,18),
  1:()=>[ -56,-28,0,28,56].map(a=>turn(a,50,75,oval(50,44,15,36,a?'w':'r'))).join('')+oval(50,75,44,17,'c')+oval(50,59,23,23,'w')+shine(42,47),
  10:()=>base+geode+shine(45,21),
@@ -64,4 +67,3 @@ const badge=(()=>{
  return cache.get(key)
  }
 })();
-

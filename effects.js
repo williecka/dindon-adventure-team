@@ -30,7 +30,7 @@ function animateTurn({hit,loss,healed,blocked,revived,skill,drain}){
  report(move+(blocked?' · 被擋下':' −'+loss+' ♥')+(drain?'<br>首領回復 '+drain+' 點':''),true);
  if(revived||blocked)report(revived?'復活果露 · 滿心！':'護盾格擋！');
  sound(blocked||revived);
- }else report(skills[S.hero]+(healed?' +1 ♥':b.shield?' ＋護盾':''));
+ }else report(activeSkill()+(healed?' +'+healed+' ♥':b.shield?' ＋護盾':''));
  if(retaliation||!back)update();
  else{const fill=$('enemy').querySelector('.meter div');fill.firstChild.style.width=b.mp/b.total*100+'%';fill.lastChild.textContent=b.mp+' / '+b.total}
  })
@@ -56,7 +56,10 @@ function burst(root,k,ms,token){
  if(token!==fxToken)return;
  const t=Math.min(1,(time-begin)/ms),v=Math.min(1,t/.64),x=w*(.22+.56*v),y=h*(.68-.13*Math.sin(v*Math.PI)),tail=(1-t);
  c.clearRect(0,0,w,h);c.save();c.lineCap='round';c.shadowColor=tint;c.shadowBlur=10;c.globalAlpha=Math.min(1,(1-t)*4);
- if(k===0){
+ if(right&&S.form===4){
+ for(let e=0;e<5;e++){for(let j=0;j<12;j++){const u=v-j*.014;if(u<0)continue;let a=u*9+e*Math.PI*.4;circle(w*(.22+.56*u),h*.65+Math.sin(a)*r*.59,r*(13-j)*.014,gearColors[e])}}
+ circle(x,y,r*.22,"#fff9ad","white")
+ }else if(k===0){
  for(let j=0;j<20;j++){let a=v-j*.018;if(a<0)break;let u=w*(.22+.56*a),z=h*(.68-.13*Math.sin(a*Math.PI))+Math.sin(a*21-t*10)*r*.18;circle(u,z,(20-j)*r*.019,'#119ae9');circle(u,z-r*.08,(20-j)*r*.013,'#76f4ff');if(j%3===0)circle(u,z+r*.55*Math.sin(j),r*.09,'#27dfff','#efffff')}
  circle(x,y,r*.4,'#43dffc','#fff');circle(x-r*.11,y-r*.17,r*.11,'white')
  }else if(k===1){
@@ -87,5 +90,3 @@ function burst(root,k,ms,token){
  }
  requestAnimationFrame(draw)
 }
-
-

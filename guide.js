@@ -51,16 +51,17 @@ function team(i=S.hero,n=i===S.hero?S.form:Math.min(1,maxForm(i))){
  candidate={i,n};
  const c=crew[i],f=maxForm(i),available=n>0&&n<=f,[line,intro]=forForm(i,n);
  const heads=crew.map((r,k)=>action('pet',art(k,maxForm(k)?1:0)+r[1],k,k===i?'selected':'')).join('');
- const forms=[0,1,2,3,4].map(k=>`<button class="form ${n===k?'selected':''}" data-act="form" data-i="${k}" aria-pressed="${n===k}">${art(i,k)}${formName(i,k)}<small>${!k&&f?'已孵化':k>f||!k?icon('lock'):S.hero===i&&S.form===k?'出動中':n===k?'已選擇':'可選'}</small></button>`).join('');
- const introBox=`<div class="bio">${art(i,n)}<div><b>${c[1]} ${c[2]} · ${c[3]}系${formName(i,n)}</b><strong>「${line}」</strong><span>${intro}</span></div></div>`;
- const info=`<p class="perk">${skills[i]} · ${c[10]}<br>成長值 ${S.xp[i]}　${unlockText(i,n)}</p>`;
+ const forms=[0,1,2,3,4].map(k=>`<button class="form ${n===k?'selected':''}" data-act="form" data-i="${k}" aria-pressed="${n===k}">${dressed(i,k)}${formName(i,k)}<small>${!k&&f?'已孵化':k>f||!k?icon('lock'):S.hero===i&&S.form===k?'出動中':n===k?'已選擇':'可選'}</small></button>`).join('');
+ const introBox=`<div class="bio">${dressed(i,n)}<div><b>${n===4?'五龍王 · '+c[1]+'帶隊':c[1]+' '+c[2]+' · '+c[3]+'系'+formName(i,n)}</b><strong>「${line}」</strong><span>${intro}</span></div></div>`;
+ const equipped=n>0&&worn(specialty(i,n))?'<br>已穿戴 '+special(i,n).title+' · '+special(i,n).desc:'';
+ const info=`<p class="perk">${n===4?"五行星光":skills[i]} · ${c[10]}<br>成長值 ${S.xp[i]}　${unlockText(i,n)}${equipped}</p>`;
  const buttons=available?action('deploy','選擇出動',i,'primary'):action('petBack',f?'選回已解鎖形態':'選回目前夥伴');
  panel('恐龍小隊',`<div class="tabs pets">${heads}</div>${introBox}<div class="forms">${forms}</div>${info}<div class="bottomActions">${action('close','取消')}${buttons}</div>`)
 }
 function approveDeploy(){
  const {i,n}=candidate;
  if(!n||n>maxForm(i))return;
- S.hero=i;H=crew[i];S.form=n;save();home();notice(H[1]+' · '+formName(i,n)+'已選好，按「選擇關卡」出發！')
+ S.hero=i;H=crew[i];S.form=n;save();home();notice((n===4?'五龍王':H[1]+' · '+formName(i,n))+'已出動！')
 }
 function mapPanel(w=Math.floor(track.stage/6),step=Math.min(track.stage,w*6+5)){
  worldChoice=w;stepChoice=step;
@@ -92,5 +93,4 @@ function leaveTo(a){
  if(a==='review')review();
  if(a==='family')familyPanel()
 }
-
 
