@@ -9,10 +9,15 @@ const pathways=[
 ];
 const cabinNames=['水滴小屋','星鑽工坊','芽葉樹屋','琥珀石屋','暖焰小屋'];
 const skills=['湧泉水波','星環鋼輪','萌芽藤蔓','琥珀岩柱','流星火羽'];
-const decor=['花朵盆栽','蘑菇小屋','海豚噴泉','星星庭燈','探險寶箱'];
+const decor=[
+ ['珊瑚盆栽','珍珠貝殼','海豚噴泉','泡泡水燈','海星寶箱'],
+ ['藍晶礦簇','黃金齒輪','採礦小車','星鑽提燈','探險寶箱'],
+ ['花朵盆栽','蘑菇小屋','大樹鞦韆','星星庭燈','橡果寶盒'],
+ ['仙人掌盆栽','螺旋化石','疊疊石塔','琥珀石燈','岩石寶箱'],
+ ['火焰蓮花','火鳳凰蛋','迷你火山','火炬庭燈','火翼寶箱']
+];
 const prices=[8,18,30,20,40];
 const tile=i=>'<img src="gift'+i+'.webp" alt="">';
-const badge=i=>tile(i+5);
 function numeric(prompt,result,why,step=1){
  let a=String(result),d=new Set();
  for(let n of mix([-1,1,2,-2,3])){let t=+(+result+n*step).toFixed(3);if(t>=0&&String(t)!==a)d.add(String(t))}

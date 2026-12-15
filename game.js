@@ -1,11 +1,11 @@
 'use strict';
 const $=id=>document.getElementById(id),game=$('game'),pop=$('pop');
 const crew=[
- ['rex','沃特','Wato','水','暴龍','消防車','隊長',null,'水龍滄瀾炮','#37dafa','每連對兩題回復 1 顆心'],
- ['ridge','梅透','Meto','金','三角龍','鑽地機','先鋒',null,'金龍裂地鑽','#d4dcff','答對多造成 2 點傷害'],
- ['branch','伍迪','Wudi','木','腕龍','夾子車','輔助',null,'木龍擎天爪','#78e743','答對獲得雙倍金幣'],
- ['ankylosaur','厄提','Erti','土','甲龍','挖土機','護盾',null,'地脈晶鏟','#ffd43b','每關多 2 顆心'],
- ['pterosaur','法亞','Faya','火','翼龍','戰鬥機','偵查',null,'火龍雙焰刀','#ff7849','每連對兩題額外造成 8 點傷害']
+ ['rex','沃特','Wato','水','暴龍','消防車',null,null,'水龍滄瀾炮','#37dafa','每連對兩題回復 1 顆心'],
+ ['ridge','梅透','Meto','金','三角龍','鑽地機',null,null,'金龍裂地鑽','#d4dcff','答對多造成 2 點傷害'],
+ ['branch','伍迪','Wudi','木','腕龍','夾子車',null,null,'木龍擎天爪','#78e743','答對獲得雙倍金幣'],
+ ['ankylosaur','厄提','Erti','土','甲龍','挖土機',null,null,'地脈晶鏟','#ffd43b','每關多 2 顆心'],
+ ['pterosaur','法亞','Faya','火','翼龍','戰鬥機',null,null,'火龍雙焰刀','#ff7849','每連對兩題額外造成 8 點傷害']
 ];
 const worlds=[['萌芽草原','meadow'],['古樹森林','branch-arena'],['水晶瀑布','rex-arena'],['琥珀峽谷','ankylosaur-arena'],['星光礦谷','ridge-arena'],['烈焰火山','pterosaur-arena'],['五行聖域','team-arena']];
 const missions=[
@@ -127,7 +127,9 @@ function distinctMistakes(list){
 function loadGrade(n){
  g=data.grade=n;S=data.saves[n]??=fresh();
  if(S.items.includes(1)||S.slot===1){S.revive=true;S.items=S.items.filter(k=>k!==1);if(S.slot===1)S.slot=-1}
- S.miss=distinctMistakes(S.miss);S.tracks??=subjects.map(()=>blankPath());S.decor??=[];S.gardens??=crew.map(()=>[]);S.drawings??=[];
+ S.miss=distinctMistakes(S.miss);S.tracks??=subjects.map(()=>blankPath());S.gardens??=crew.map(()=>[]);S.drawings??=[];
+ // A legacy purchase covered all five homes. Keep both ownership and placement.
+ S.ownedDecor??=crew.map((_,i)=>[...new Set([...(S.decor||[]),...S.gardens[i]])]);
  subject=S.subject||0;track=pathFor(subject);H=crew[S.hero];save();home()
 }
 function selectSubject(i){
@@ -151,14 +153,23 @@ function clearCombat(){
 }
 function home(){
  clearCombat();b=q=null;bar();game.classList.add('atHome');game.dataset.world='home';
- game.style.backgroundImage='url(meadow.webp)';
+ game.style.backgroundImage='url('+H[0]+'-arena.webp)';
  let i=S.hero,n=S.xp[i],c=cabinNames[i];
- const furnishings=S.gardens[i].map(k=>'<button class="decor d'+k+'" data-act="garden" aria-label="'+decor[k]+'">'+badge(k)+'</button>').join('');
+ const furnishings=S.gardens[i].map(k=>'<button class="decor d'+k+'" data-act="garden" aria-label="'+decor[i][k]+'">'+badge(i,k)+'</button>').join('');
  const pic=S.drawings[i]?'<button class="frame" data-act="studio" aria-label="我的畫作"><img alt="我的畫" src="'+S.drawings[i]+'"></button>':'';
  $('home').innerHTML='<div class="sign"><small>恐龍小屋</small><b>'+H[1]+'的'+c+'</b></div><div class="yard"><button class="cottage" data-act="garden" aria-label="裝飾'+c+'"><img src="house'+i+'.webp" alt="'+c+'"></button><button class="resident" data-act="petTalk" aria-label="和'+H[1]+'說話">'+art(i,1)+'</button><button class="identity" data-act="team"><span><i class="element">'+H[3]+'</i> '+H[1]+' <small>Lv.'+level()+'</small></span><span class="meter">'+icon('heart')+'<b>'+physical()+' / '+physical()+'</b><span class="xp" title="升級進度">'+[0,1,2].map(k=>'<i class="'+(n%3>k?'lit':'')+'"></i>').join('')+'</span></span></button>'+furnishings+pic+'</div><button data-act="map" class="go">'+icon('map')+'選擇關卡 <span>›</span></button>';
+ const bubble=document.createElement('div');
+ bubble.className='greeting';
+ bubble.setAttribute('role','group');bubble.setAttribute('aria-label',H[1]+'說');
+ const name=document.createElement('bdi');
+ name.textContent=captainName()+'，';
+ const prompt=document.createElement('span');
+ prompt.textContent='今天想去哪裡冒險呢？';
+ bubble.append(name,prompt);
+ document.querySelector('#home .sign').after(bubble)
 }
 function talk(){
- const p=document.querySelector('.resident');p.classList.remove('bounce');void p.offsetHeight;p.classList.add('bounce');notice(H[1]+'說「'+forForm(S.hero,S.form)[0]+'」');sound()
+ const p=document.querySelector('.resident');p.classList.remove('bounce');void p.offsetHeight;p.classList.add('bounce');notice(H[1]+'說「'+captainName()+'，'+forForm(S.hero,S.form)[0]+'」');sound()
 }
 function tabs(a,chosen){
  return '<div class="subjects">'+subjects.map((name,i)=>action(a,tile(i)+name,i,i===chosen?'selected':'')).join('')+'</div>'
@@ -178,9 +189,9 @@ function shop(tab=0){
  if(f>=3)body+=item(art(i,4),'五龍合體',S.xp.filter(x=>x>=5).length+' / 5 位夥伴已取得機甲。',f===4?action('fusion','選用'):'待解鎖');
  body+='<p>可免費靠闖關進化。去恐龍小隊切換要訓練的夥伴。</p>'+action('team','恐龍小隊')
  }
- if(tab===2)body+='<p>'+H[1]+'的'+cabinNames[i]+' · 裝飾買一次，五間小屋都可用。每間可分別布置。</p>'+decor.map((name,k)=>{
+ if(tab===2)body+='<div class="shopHome" style="background-image:url('+H[0]+'-arena.webp)"><img src="house'+i+'.webp" alt=""><strong>'+H[1]+'的'+cabinNames[i]+'</strong></div><p>這些裝飾只放在這間小屋。<br>買一次，就能隨時收起或擺放。</p>'+decor[i].map((name,k)=>{
  const on=S.gardens[i].includes(k);
- return item(badge(k),name,['花圃','小徑旁','庭院水景','門口','階梯旁'][k],action('decorate',on?'收起':S.decor.includes(k)?'擺放':'購買<br>'+pay(prices[k]),k,on?'selected':''))
+ return item(badge(i,k),name,['花圃','小徑旁','庭院','門口','階梯旁'][k],action('decorate',on?'收起':S.ownedDecor[i].includes(k)?'擺放':'購買<br>'+pay(prices[k]),k,on?'selected':''))
  }).join('')+'<p>購買後自動擺放。'+(b?'布置會回到小屋。':'')+'</p>';
  panel('小島商店　'+pay(S.coins),body+'<div class="bottomActions">'+action('close','完成，回小屋','','primary')+'</div>')
 }
@@ -191,10 +202,10 @@ function buy(a,i,confirmed=false){
  if(a==='equip')cost=S.items.includes(i)?0:gear[i][2];
  if(a==='potion')cost=gear[1][2];
  if(a==='train')cost=i*12;
- if(a==='decorate')cost=S.decor.includes(i)?0:prices[i];
+ if(a==='decorate')cost=S.ownedDecor[j].includes(i)?0:prices[i];
  if(cost>S.coins)return notice('還差 '+(cost-S.coins)+' 枚金幣，先去冒險吧！');
  if(cost&&!confirmed){
- const name=a==='train'?H[1]+'訓練，成長值 +'+i:a==='decorate'?decor[i]:i===3?H[8]:gear[i][0];
+ const name=a==='train'?H[1]+'訓練，成長值 +'+i:a==='decorate'?'<span class="previewDecor">'+badge(j,i)+'</span>把「'+decor[j][i]+'」放進<br>'+H[1]+'的'+cabinNames[j]:i===3?H[8]:gear[i][0];
  return panel('確認購買','<p>'+name+'</p><p>要花 '+cost+' 枚金幣嗎？<br>買好會自動儲存，剩下 '+(S.coins-cost)+' 枚。</p><div class="bottomActions">'+action('shopTab','取消',tab)+action('pay','確定購買',a+'-'+i,'primary')+'</div>')
  }
  S.coins-=cost;
@@ -206,8 +217,9 @@ function buy(a,i,confirmed=false){
  what=f>old?'解鎖 '+formName(j,f)+'！':H[1]+' 成長值 +'+i
  }else if(a==='fusion'){S.form=4;what='五龍合體！'}
  else{
- if(!S.decor.includes(i))S.decor.push(i);let items=S.gardens[j],on=items.includes(i);
- S.gardens[j]=on?items.filter(k=>k!==i):items.concat(i);what=(on?'已收起':'已擺放')+decor[i]
+ if(!S.ownedDecor[j].includes(i))S.ownedDecor[j].push(i);
+ const items=S.gardens[j],on=items.includes(i);
+ S.gardens[j]=on?items.filter(k=>k!==i):items.concat(i);what=(on?'已收起':'已擺放')+decor[j][i]
  }
  save();home();notice(what);sound()
 }
@@ -224,7 +236,7 @@ function review(){
  panel('複習本',tabs('reviewSubject',subject)+'<p>答錯的題目會在冒險時再出現，答對就能從這裡移除。</p><div class="row">'+(track.miss.length?action('practice','複習 '+Math.min(track.miss.length,10)+' 題','','primary'):'')+action('exam','十題小測驗')+'</div><p>'+subjects[subject]+'測驗最佳成績 '+track.record+' / 10</p>'+(rows.join('')||'<div class="result">'+art(S.hero,1)+'<p>目前沒有錯題！</p></div>'))
 }
 function settings(){
- panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p><p>戰鬥動畫控制恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>敵人每 2 回合出招。小怪遇到答錯會提早攻擊，重新倒數。首領每兩回合交替施放夜翼重擊與吸星術，蓄力時答錯也會被反擊。出招時答對只扣 1 點，答錯扣 2 點（進階 3 點），吸星術還會讓首領回復最多 8 點，同一回合最多攻擊一次。每連對 3 題可獲得護盾，抵擋下一擊。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵方體力提高，題目更難，普通攻擊答錯扣 2 點，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在自由畫室畫畫。</p><p>每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
+ panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p>'+playerTools()+'<p>戰鬥動畫控制恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>敵人每 2 回合出招。小怪遇到答錯會提早攻擊，重新倒數。首領每兩回合交替施放夜翼重擊與吸星術，蓄力時答錯也會被反擊。出招時答對只扣 1 點，答錯扣 2 點（進階 3 點），吸星術還會讓首領回復最多 8 點，同一回合最多攻擊一次。每連對 3 題可獲得護盾，抵擋下一擊。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵方體力提高，題目更難，普通攻擊答錯扣 2 點，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在自由畫室畫畫。</p><p>每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
 }
 function readAloud(t,manual=false,solution=false){
  if(!t||t.draw||(!manual&&!data.sound))return;
@@ -350,7 +362,7 @@ document.addEventListener('click',e=>{
  if(q?.draw&&['clearGrid','checkGrid'].includes(a))return drawAction(a);
  if(a==='settings')return settings();
  if(a==='slow'||a==='motion'){data[a]=!data[a];game.classList.toggle('still',!data.motion);save();return settings()}
- if(familyAction(a,i,el))return;
+ if(childToolsAction(a)||familyAction(a,i,el))return;
  if(a==='grades')return gradesPanel();
  if(a==='pickGrade')return gradesPanel(i);
  if(a==='switch'){const chosen=subject;loadGrade(i);selectSubject(chosen);return mapPanel()}
@@ -387,5 +399,3 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&locked&&(!e.target.closest?.('button')||e.target.dataset.act==='continue')){e.preventDefault();advance()}
 });
 loadGrade(data.grade);initFamily();
-
-

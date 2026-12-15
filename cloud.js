@@ -178,5 +178,5 @@ window.startQuestSync=function(){
  window.addEventListener('online',flush);window.addEventListener('pagehide',flush);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
  if(ticket){panel('連接雲端','<p>正在確認進度…</p>',true);queueMicrotask(()=>connect().catch(err=>{pop.close();fail(err)}))}
- return {changed,render,panelCloud,get signedIn(){return !!ticket},get current(){return active},profileChanged(){}}
+ return {changed,render,panelCloud,get canChange(){return !!ticket&&!blocked&&!switching},get signedIn(){return !!ticket},get current(){return active},profileChanged(){}}
 };

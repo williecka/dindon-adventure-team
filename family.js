@@ -13,8 +13,17 @@ function persistPlayer(state){
  localStorage.setItem(slot,value);
  syncAgent?.changed(slot,value)
 }
+function currentPlayer(){
+ const remote=syncAgent?.current;
+ return remote?{icon:remote.avatar,name:remote.nickname}:family.players[family.current]
+}
+function captainName(){
+ const name=currentPlayer().name.trim();
+ if(!name||name==='小隊員')return '小隊長';
+ return name.endsWith('隊長')?name:name+' 隊長'
+}
 function drawFamilyButton(){
- const remote=syncAgent?.current,p=remote?{icon:remote.avatar,name:remote.nickname}:family.players[family.current];
+ const p=currentPlayer();
  $('family').innerHTML=art(p.icon,1);
  $('family').setAttribute('aria-label','小孩檔案，'+p.name);
  $('family').title=p.name+' · 小孩檔案'
@@ -71,4 +80,50 @@ function initFamily(){
  $('reloadGame').onclick=()=>location.reload()
  }
  })
+}
+
+function playerTools(){
+ if(b)return '<p>回小屋後，可以輸入優惠碼或重置帳號。</p>';
+ return '<div class="playerTools"><strong>'+escapeName(currentPlayer().name)+' · '+grades[g]+'</strong><div class="row">'+action('coupon','輸入優惠碼','','primary')+action('resetChild','重置帳號','','caution')+'</div></div>'
+}
+function childToolsAction(a){
+ if(b||!['coupon','redeem','resetChild','confirmReset'].includes(a))return false;
+ const name=escapeName(currentPlayer().name);
+ if(a==='coupon'){
+ panel('輸入優惠碼','<p>'+name+' · '+grades[g]+'</p><label>優惠碼 <input class="toolInput" id="coupon" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40"></label><div class="bottomActions">'+action('settings','取消')+action('redeem','確認兌換','','primary')+'</div>');
+ $('coupon').focus();
+ $('coupon').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();childToolsAction('redeem')}};
+ return true
+ }
+ if(a==='resetChild'){
+ const where=syncAgent?.current?'這個雲端檔案會同步重置，其他裝置也會更新。':'只會重置這台裝置上的這份本機檔案。';
+ panel('重置帳號','<h3>要讓「'+name+'」重新開始嗎？</h3><p>這會清除這位小孩所有年級的關卡、複習紀錄、金幣、恐龍成長、裝備、裝飾和畫作。保留暱稱和頭像，其他小孩不受影響。</p><p>'+where+'</p><p class="warningText">重置後無法復原。</p><label>請輸入「重置」<input id="resetText" class="toolInput" maxlength="2" autocomplete="off"></label><div class="bottomActions">'+action('settings','取消','','primary')+action('confirmReset','確定重置','','resetDanger')+'</div>');
+ const confirmButton=pop.querySelector('[data-act="confirmReset"]');
+ confirmButton.disabled=true;
+ $('resetText').oninput=()=>{confirmButton.disabled=$('resetText').value!=='重置'};
+ return true
+ }
+ const reset=a==='confirmReset';
+ if(reset&&$('resetText')?.value!=='重置')return true;
+ const code=$('coupon')?.value.trim().toLowerCase();
+ if(!reset&&!['test123','money9999'].includes(code)){notice('優惠碼不正確，請再檢查一次。');return true}
+ if(syncAgent?.current&&!syncAgent.canChange){notice('請先在小孩檔案重新登入或處理同步問題。');return true}
+ const next={...data,saves:reset?[]:data.saves.slice()};
+ let message;
+ if(reset){
+ next.grade=0;message='已重置「'+name+'」的遊戲進度。'
+ }else if(code==='test123'){
+ for(let i=0;i<grades.length;i++){
+ const state=next.saves[i]||fresh();
+ next.saves[i]={...state,xp:state.xp.map(n=>Math.max(5,n))}
+ }
+ message='所有年級的五隻恐龍都已解鎖載具、機甲和五龍合體！'
+ }else{
+ next.saves[g]={...S,coins:S.coins+9999};
+ message=grades[g]+'獲得 9,999 枚金幣！<br>現在有 '+next.saves[g].coins.toLocaleString('zh-TW')+' 枚。'
+ }
+ try{persistPlayer(next)}catch{notice('無法儲存，這次變更沒有生效。');return true}
+ data=next;loadGrade(data.grade);
+ panel(reset?'重置完成':'兌換成功','<div class="result">'+art(S.hero,1)+'<p>'+message+'</p></div><div class="bottomActions">'+(code==='test123'?action('team','選擇出動','','primary'):code==='money9999'?action('shop','逛商店','','primary'):'')+action('close','回小屋')+'</div>');
+ return true
 }
