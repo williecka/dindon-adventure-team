@@ -1,6 +1,6 @@
 'use strict';
 // A turn may contain two sequential casts. A new screen cancels the previous turn.
-function animateTurn({hit,loss,healed,blocked}){
+function animateTurn({hit,loss,healed,blocked,revived}){
  const token=++fxToken,root=$('fx'),back=loss||blocked;
  const nextButton=$('feedback').querySelector('button');
  const frames=data.motion?1:0;
@@ -22,7 +22,7 @@ function animateTurn({hit,loss,healed,blocked}){
  if(!(retaliation&&blocked))$(target).classList.add('ouch');
  let num=document.createElement('b');num.className=retaliation?'bad':'';num.textContent=retaliation?(blocked?'盾':'−'+loss):'−'+hit;root.append(num);
  if(retaliation){
- report(blocked?'護盾格擋！':['果凍彈','蝶翼旋風','晶石衝擊','暗夜波'][b.enemy]+' −'+loss+' ♥');
+ report(revived?'復活果露 · 滿心！':blocked?'護盾格擋！':['果凍彈','蝶翼旋風','晶石衝擊','暗夜波'][b.enemy]+' −'+loss+' ♥');
  sound(blocked);
  }else report(skills[S.hero]+(healed?' +1 ♥':b.shield?' ＋護盾':''));
  if(retaliation||!back)update();
@@ -32,7 +32,7 @@ function animateTurn({hit,loss,healed,blocked}){
  if(hit)cast(false);
  if(back)wait(hit?speed:0,()=>cast(true));
  if(!back&&!hit)report('再試試看！');
- wait(speed*(Number(!!hit)+Number(!!back)),()=>{flight=false;nextButton.disabled=false;nextButton.focus({preventScroll:true})})
+ wait(speed*(Number(!!hit)+Number(!!back)),()=>{flight=false;nextButton.disabled=false;if(!pop.open)nextButton.focus({preventScroll:true})})
 }
 function burst(root,k,ms,token){
  const cv=document.createElement('canvas'),rect=root.getBoundingClientRect(),w=rect.width,h=rect.height,ratio=Math.min(devicePixelRatio,2);

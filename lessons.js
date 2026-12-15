@@ -16,7 +16,7 @@ const drills=[[],[],[],[
 'You ___ my friend.|are|is|am|You 搭配 are。',
 'Good ___! It is 8 a.m.|morning|night|evening|a.m. 是上午，早安說 Good morning。',
 'How are you?|I am fine.|I am six.|It is red.|How are you? 是問候對方。',
-'What color is the sun in this picture? ☀️|Yellow|Purple|Black|圖中的太陽是黃色的。',
+'What color is the sun in this picture?|Yellow|Purple|Black|圖中的太陽是黃色的。',
 'What is your name?|I am May.|I am happy.|It is ten.|name 表示名字。',
 'One and two make ___.|three|four|five|一加二等於三。',
 'How old are you?|I am eight.|I am Tom.|I am fine.|How old 詢問年齡。'

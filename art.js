@@ -31,7 +31,7 @@ function paintTask(){
  const same=paint?.id===q.id&&paint?.retry;
  if(!same)paint={id:q.id,values:q.model.map(()=>false),retry:false};
  paint.retry=false;
- root.innerHTML='<div class="ribbon">'+icon('star')+q.mode+icon('star')+'</div><div class="drawingBody"><div>範例'+gridArt(q.model,q.size)+'</div><div>你的圖'+gridArt(paint.values,q.size,true)+'</div><div class="brushes"><span>點格子上色<br>再點可擦掉</span>'+action('clearGrid','重畫')+action('checkGrid','完成','','primary')+(S.slot===1&&!b.used&&b.mode!=='exam'?action('hint','提示'):'')+'</div></div><div id="feedback" role="status"></div>';
+ root.innerHTML='<div class="ribbon">'+icon('star')+q.mode+icon('star')+'</div><div class="drawingBody"><div>範例'+gridArt(q.model,q.size)+'</div><div>你的圖'+gridArt(paint.values,q.size,true)+'</div><div class="brushes"><span>點格子上色<br>再點可擦掉</span>'+action('clearGrid','重畫')+action('checkGrid','完成送出','','primary')+'</div></div><div id="feedback" role="status"></div>';
  const area=root.querySelector('.edit');
  let pointer=null,value;
  function change(el,v){
@@ -46,10 +46,6 @@ function paintTask(){
 function drawAction(a){
  const cells=[...document.querySelectorAll('.edit button')],diff=paint.values.map((v,i)=>v!==q.target[i]?i:-1).filter(i=>i>=0);
  if(a==='clearGrid'){paint=null;paintTask();return}
- if(a==='hint'){
- if(!diff.length)return notice('已經畫好了，按完成吧！');
- b.used=true;$('question').querySelector('[data-act="hint"]').remove();cells[diff[0]].classList.add('mark');return
- }
  if(diff.length){
  diff.forEach(i=>cells[i].classList.add('mark'));paint.retry=b.mode==='quest';
  q.why='橘框裡還有 '+diff.length+' 格要調整。'
@@ -57,7 +53,7 @@ function drawAction(a){
  cells.forEach(e=>e.disabled=true);answer(diff.length?1:0)
 }
 function studio(){
- panel('自由畫室','<p>為'+H[1]+'畫一張畫，掛到'+cabinNames[S.hero]+'旁。</p><canvas width="720" height="480" id="paper" aria-label="自由畫布"></canvas><div class="swatches">'+inks.map((color,i)=>'<button style="--ink:'+color+'" data-act="color" data-i="'+i+'" aria-label="'+['紅色','橙色','黃色','綠色','藍色','紫色','黑色','橡皮擦'][i]+'"></button>').join('')+'</div><div class="row">'+action('thick','細筆')+action('undo','復原')+action('blank','清空')+action('hang','掛在小屋','','primary')+'</div><small>每隻恐龍各保留一張畫，重新掛畫會取代原作。</small>');
+ panel('自由畫室','<p>為'+H[1]+'畫一張畫，掛到'+cabinNames[S.hero]+'旁。</p><canvas width="720" height="480" id="paper" aria-label="自由畫布"></canvas><div class="swatches">'+inks.map((color,i)=>'<button style="--ink:'+color+'" data-act="color" data-i="'+i+'" aria-label="'+['紅色','橙色','黃色','綠色','藍色','紫色','黑色','橡皮擦'][i]+'"></button>').join('')+'</div><div class="row">'+action('thick','細筆')+action('undo','復原')+action('blank','清空')+action('hang','儲存並掛畫','','primary')+'</div><small>每隻恐龍各保留一張畫，重新掛畫會取代原作。</small>');
  board=$('paper');strokes=[];ink=4;pen=14;drag=null;
  const context=board.getContext('2d');context.fillStyle='white';context.fillRect(0,0,720,480);setInk(4);
  if(S.drawings[S.hero]){
