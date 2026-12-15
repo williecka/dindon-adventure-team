@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 355 135" role="img" aria-label="DinoDon 英語遠征隊">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 355 135" role="img" aria-label="DinoDon 學習遠征隊">
 <defs>
 <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fffcb0"/><stop offset=".45" stop-color="#ffe039"/><stop offset="1" stop-color="#ff9224"/></linearGradient>
 <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#bcffef"/><stop offset=".5" stop-color="#34ebcf"/><stop offset="1" stop-color="#15b3d9"/></linearGradient>
@@ -8,4 +8,4 @@
 <g fill="#17345a" stroke="#17345a" stroke-width="9" stroke-linejoin="round"><path d="M41 85Q178 63 307 81L289 118Q182 130 57 117Z"/><path fill="#72dc60" d="M182 29Q182 -6 204 21Q224 -8 233 25Q263 7 256 39L217 54Z"/></g>
 <use href="#word" y="5" stroke="#fffde7" stroke-width="19"/><use href="#word" y="5" stroke="#153357" stroke-width="14"/><use href="#word" stroke="#153357" stroke-width="13"/>
 <g font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="1000" font-size="83" letter-spacing="-4" stroke-width="1.8"><text fill="url(#sun)" stroke="url(#sun)" x="10" y="86" textLength="170" lengthAdjust="spacingAndGlyphs">Dino</text><text x="184" fill="url(#sea)" stroke="url(#sea)" y="86" textLength="155" lengthAdjust="spacingAndGlyphs">Don</text></g>
-<text text-anchor="middle" font-family="Microsoft JhengHei,sans-serif" font-size="27" letter-spacing="5" font-weight="900" x="177" y="118" stroke="white" fill="white">英語遠征隊</text><path fill="#ffdb49" d="m70 96 4 6 7 1-5 5 1 7-7-4-6 3 1-7-5-5 7-1zM279 96l4 6 7 1-5 5 1 7-7-4-6 3 1-7-5-5 7-1z"/></g></svg>
+<text text-anchor="middle" font-family="Microsoft JhengHei,sans-serif" font-size="27" letter-spacing="5" font-weight="900" x="177" y="118" stroke="white" fill="white">學習遠征隊</text><path fill="#ffdb49" d="m70 96 4 6 7 1-5 5 1 7-7-4-6 3 1-7-5-5 7-1zM279 96l4 6 7 1-5 5 1 7-7-4-6 3 1-7-5-5 7-1z"/></g></svg>
