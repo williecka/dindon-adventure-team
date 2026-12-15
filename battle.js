@@ -10,15 +10,15 @@ function skillPlan(){
 }
 function showIntent(){
  const root=$('intent');
- root.className='versus';
+ root.className='cue';
  if(b.mode!=='quest'){root.innerHTML='<span class="warning">練習不扣血</span>';return}
  const soon=b.clock===1;
  let main=soon?'這回合會攻擊！':'再 '+b.clock+' 回合攻擊';
- let sub=b.shield?'護盾會擋下這一擊':soon?'攻擊扣 1 點'+(b.hard?'，答錯扣 2 點':''):'答錯會提早攻擊';
+ let sub=b.shield?'護盾能擋下這一擊':soon?(b.hard?'答對扣 1，答錯扣 2':'攻擊扣 1 點'):'答錯會提早攻擊';
  if(boss(b.stage)){
  const plan=skillPlan();
- main=plan.name+' · '+(soon?'這回合！':'再 '+b.clock+' 回合');
- sub=b.shield?'護盾就緒，能擋住技能':(plan.heavy?'扣 '+plan.damage+' 點':'扣 '+plan.damage+' 點並回血')+'，出招時答對只扣 1 點';
+ main=(soon?'這回合':'再'+b.clock+'回合')+'・'+plan.name;
+ sub=b.shield?'護盾能擋下技能':soon?'答對扣 1，答錯扣 '+plan.damage:plan.heavy?'答錯會被反擊':'吸星術能幫首領回血';
  }
  root.classList.toggle('bigCast',boss(b.stage));
  root.innerHTML=`<div class="warning ${soon?'danger':''}"><strong>${main}</strong><small>${sub}</small></div>`
@@ -41,7 +41,7 @@ function counter(ok){
 }
 function reportAnswer(i,ok,end,revived){
  const right='ABCD'[q.choices.indexOf(q.a)],picked='ABCD'[i];
- const note=q.draw?(ok?'畫對了！':'再看看橘色格子'):ok?'✓ 答對了！答案是 '+right:'<em>✕ 你選了 '+picked+'</em>　✓ 正解是 '+right;
+ const note=q.draw?(ok?'畫對了！':'再看看橘色格子'):(ok?'✓ 答對了！':'<em>✕ 你選了 '+picked+'</em>　✓ ')+'答案是 '+right;
  const text=revived?'滿血復活！'+q.why:q.why;
  const go=end?'看結果':q.draw&&paint.retry?'再試一次':'下一題';
  $('feedback').innerHTML=`<div class="explain"><strong>${note}</strong><span>${text}</span></div><button data-act="continue">${go} ›</button>`;
@@ -53,4 +53,5 @@ function reportAnswer(i,ok,end,revived){
  });
  $('question').classList.add('answered')
 }
+
 

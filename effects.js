@@ -7,8 +7,11 @@ function animateTurn({hit,loss,healed,blocked,revived,skill,drain}){
  const speed=hit&&back?565:680;
  const wait=(t,f)=>{if(!frames)f();else setTimeout(()=>{if(token===fxToken)f()},t)};
  flight=true;nextButton.disabled=true;
- let parts=[];
- function report(text){parts.push(text);$('intent').innerHTML='<span class="warning resultText">'+parts.join('<br>')+'</span>'}
+ $('intent').replaceChildren();
+ function report(text,enemy=false){
+ const cue=$(enemy?'intent':'heroAction');
+ cue.innerHTML='<span class="warning resultText">'+text+'</span>'
+ }
  const update=()=>{
  $('hero').querySelector('.heroBar').outerHTML=lifeBar(b.hp,b.max,true);
  const bar=$('enemy').querySelector('.meter div');bar.firstChild.style.width=b.mp/b.total*100+'%';bar.lastChild.textContent=b.mp+' / '+b.total
@@ -23,7 +26,9 @@ function animateTurn({hit,loss,healed,blocked,revived,skill,drain}){
  if(!(retaliation&&blocked))$(target).classList.add('ouch');
  let num=document.createElement('b');num.className=retaliation?'bad':'';num.textContent=retaliation?(blocked?'盾':'−'+loss):'−'+hit;root.append(num);
  if(retaliation){
- report(revived?'復活果露 · 滿心！':blocked?'護盾格擋！':skill?skill+' −'+loss+(drain?' · 首領 +'+drain:''):['果凍彈','蝶翼旋風','晶石衝擊','暗夜波'][b.enemy]+' −'+loss+' ♥');
+ const move=skill||['果凍彈','蝶翼旋風','晶石衝擊','暗夜波'][b.enemy];
+ report(move+(blocked?' · 被擋下':' −'+loss+' ♥')+(drain?'<br>首領回復 '+drain+' 點':''),true);
+ if(revived||blocked)report(revived?'復活果露 · 滿心！':'護盾格擋！');
  sound(blocked||revived);
  }else report(skills[S.hero]+(healed?' +1 ♥':b.shield?' ＋護盾':''));
  if(retaliation||!back)update();

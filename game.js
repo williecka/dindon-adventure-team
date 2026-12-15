@@ -147,7 +147,7 @@ function bar(){
 }
 function clearCombat(){
  fxToken++;flight=locked=false;paint=null;pop.close();stopAudio();
- $('fx').className='';$('fx').replaceChildren();$('question').className='';$('question').replaceChildren();$('hero').className='unit';$('enemy').className='unit';$('intent').replaceChildren();$('motes')?.remove()
+ $('fx').className='';$('fx').replaceChildren();$('question').className='';$('question').replaceChildren();$('hero').className='unit';$('enemy').className='unit';$('intent')?.replaceChildren();$('motes')?.remove()
 }
 function home(){
  clearCombat();b=q=null;bar();game.classList.add('atHome');game.dataset.world='home';
@@ -224,7 +224,7 @@ function review(){
  panel('複習本',tabs('reviewSubject',subject)+'<p>答錯的題目會在冒險時再出現，答對就能從這裡移除。</p><div class="row">'+(track.miss.length?action('practice','複習 '+Math.min(track.miss.length,10)+' 題','','primary'):'')+action('exam','十題小測驗')+'</div><p>'+subjects[subject]+'測驗最佳成績 '+track.record+' / 10</p>'+(rows.join('')||'<div class="result">'+art(S.hero,1)+'<p>目前沒有錯題！</p></div>'))
 }
 function settings(){
- panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p><p>戰鬥動畫控制恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>敵人每 2 回合出招。小怪遇到答錯會提早攻擊，重新倒數。首領每兩回合交替施放夜翼重擊與吸星術，蓄力時答錯也會被反擊。出招時答對只扣 1 點，答錯扣 2 點（進階 3 點），吸星術還會讓首領回復最多 8 點，同一回合最多攻擊一次。每連對 3 題可獲得護盾，抵擋下一擊。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵方體力提高，題目更難，普通攻擊答錯扣 2 點，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在自由畫室畫畫。</p><p>每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，家長可用 Google 登入後另建雲端檔案。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
+ panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p><p>戰鬥動畫控制恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>敵人每 2 回合出招。小怪遇到答錯會提早攻擊，重新倒數。首領每兩回合交替施放夜翼重擊與吸星術，蓄力時答錯也會被反擊。出招時答對只扣 1 點，答錯扣 2 點（進階 3 點），吸星術還會讓首領回復最多 8 點，同一回合最多攻擊一次。每連對 3 題可獲得護盾，抵擋下一擊。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵方體力提高，題目更難，普通攻擊答錯扣 2 點，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在自由畫室畫畫。</p><p>每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
 }
 function readAloud(t,manual=false,solution=false){
  if(!t||t.draw||(!manual&&!data.sound))return;
@@ -254,7 +254,8 @@ function start(stage=track.stage,mode='quest',ids=[]){
 function fighters(){
  function unit(hero,name,hp,max,pic){
  const meter=lifeBar(hp,max,hero);
- return '<div class="stat"><div class="name">'+(hero?'<span><i class="element">'+H[3]+'</i> '+name+'</span>':name)+'<small>Lv.'+(hero?level():b.stage+1)+'</small></div>'+meter+'</div><div class="actor">'+pic+'</div>'
+ const cue='<div class="cue" id="'+(hero?'heroAction':'intent')+'" role="status" aria-label="'+name+'的行動"></div>';
+ return '<div class="stat"><div class="name">'+(hero?'<span><i class="element">'+H[3]+'</i> '+name+'</span>':name)+'<small>Lv.'+(hero?level():b.stage+1)+'</small></div>'+meter+'</div>'+cue+'<div class="actor">'+pic+'</div>'
  }
  $('hero').innerHTML=unit(true,H[1],b.hp,b.max,art(S.hero,S.form)+(S.slot>=0?'<span class="buddy">'+itemIcon(S.slot)+'</span>':''));
  $('hero').dataset.form=S.form;
@@ -386,4 +387,5 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&locked&&(!e.target.closest?.('button')||e.target.dataset.act==='continue')){e.preventDefault();advance()}
 });
 loadGrade(data.grade);initFamily();
+
 

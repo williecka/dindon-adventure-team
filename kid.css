@@ -22,7 +22,6 @@
 .unit .meter b{font-size:16px;font-weight:1000;text-shadow:0 1px 1px #123,0 -1px 1px #123,1px 0 1px #123,-1px 0 1px #123}
 .unit .heroBar .token{width:25px;flex:none}
 #hero .heroBar i{background:linear-gradient(#69ef8e,#25be67 46%,#13985d 50%,#168348)}
-#intent{top:22%;font-size:clamp(19px,2.6svh,25px);width:max-content;max-width:96%}
 #intent .warning{display:grid;gap:1px;padding:6px 14px;border-radius:17px;background:linear-gradient(#245989,#103257);border:2px solid #fffcdd;box-shadow:0 3px #12385b,0 4px 12px #1234}
 #intent strong{color:#fff597;letter-spacing:.5px}
 #intent small{font-size:.78em;color:white;letter-spacing:0}
@@ -46,7 +45,6 @@
 @media(max-width:900px) and (min-height:541px){
  #game:has(#question.answered:not(.drawing)){--q:clamp(259px,37svh,370px)}
  #game:has(#question.answered.four),#game:has(#question.answered .four){--q:clamp(273px,39svh,375px)}
- #intent{top:24%}
 }
 @media(max-width:660px) and (orientation:portrait){
  .logo{width:35vw;max-width:153px}
@@ -58,7 +56,6 @@
  .unit .meter div{height:19px}
  .unit .meter b{font-size:14px}
  .unit .heroBar .token{width:19px}
- #intent{top:66px;font-size:17px}
  #intent .warning{padding:3px 12px;line-height:1.25}
  #intent small{font-size:14px}
  .unit .actor{max-height:44vw}
@@ -76,7 +73,6 @@
 @media(max-width:360px) and (orientation:portrait){
  .logo{width:32vw}
  #family img{width:28px;height:28px}
- #intent{font-size:16px;top:63px}
  #intent small{font-size:13px}
  #question.answered #feedback{font-size:16px}
  #question.answered #feedback button{font-size:16px;padding:5px}
@@ -84,10 +80,8 @@
 }
 @media(orientation:landscape) and (max-height:540px){
  #family img{width:27px;height:26px}
- #intent{top:30%;font-size:15px}
  #intent .warning{padding:2px 7px}
  #intent small{font-size:12px}
- #intent.bigCast{max-width:42%}
  .unit .meter div{height:16px}
  .unit .meter b{font-size:12px}
  #question.answered #feedback{font-size:16px;line-height:1.13;padding:6px 0 0}
@@ -109,7 +103,6 @@
  #question.drawing.answered .explain span{font-size:15px}
  #game:has(.answered) .unit{gap:28px}
  #game:has(.answered) .unit .actor{max-height:39vw}
- #game:has(.answered) #intent{font-size:15px}
  #game:has(.answered) #intent .warning{padding:2px 8px}
 }
 @media(orientation:portrait) and (max-height:710px){
@@ -119,7 +112,6 @@
  #game:not(.atHome) .steps{display:none}
  #game:not(.atHome) .field{top:110px}
  #game:not(.atHome) .unit{gap:37px}
- #game #intent{top:61px}
  #game #intent .warning{padding:2px 7px}
  #game:has(.answered) .unit{gap:27px}
  #game:has(.answered) .unit .stat{padding-top:2px;padding-bottom:4px}
@@ -131,3 +123,44 @@
 
 
 #family.cloudOn{border-color:#00a76c}#family.cloudWait{border-color:#ffa021}#cloudBox .action{margin:5px}
+
+/* Keep each message attached to the character that acts. */
+#game:not(.atHome) .field .unit{gap:0;justify-content:flex-start;min-width:0}
+#game .field .unit .stat{flex:none;margin:0}
+#game .field .unit .actor{margin:0;flex:1 1 auto}
+#game .unit .cue{position:relative;inset:auto;transform:none;margin: auto 0 0;flex:0 0 auto;display:flex;align-items:end;justify-content:center;width:100%;max-width:none;height:clamp(82px,10svh,104px);padding:0 0 14px;font:900 clamp(17px,1.4vw,22px)/1.2 "Microsoft JhengHei",sans-serif;text-align:center;pointer-events:none;z-index:3}
+#game .unit .cue .warning{position:relative;padding:5px 11px;line-height:1.23;max-width:100%;border:2px solid #fff9db;border-radius:15px}
+#game .unit .cue .warning::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top:9px solid #fff9db}
+#game .unit .cue small{font-size:.82em}
+#game .unit .cue .resultText{background:linear-gradient(#156397,#0c4168);color:white}
+#game #enemy .cue .resultText{background:linear-gradient(#873f79,#49245e)}
+#cloudBox .player{display:grid;grid-template-columns:48px minmax(0,1fr) auto;column-gap:9px;row-gap:3px}
+#cloudBox .player img{grid-row:1/3;width:48px;height:54px}
+#cloudBox .player b{overflow-wrap:anywhere}
+#cloudBox .player small{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:1px 6px;font-weight:700;line-height:1.5;font-size:15px;font-variant-numeric:tabular-nums}
+#cloudBox .player time{white-space:nowrap}
+#cloudBox .player .action{min-height:38px;padding:4px 8px;margin:0}
+#cloudBox .current{color:#02603e;background:#c5f3d9;padding:4px 10px;border-radius:15px;font-size:15px}
+@media(max-width:660px){
+ #game .unit .cue{font-size:clamp(14px,4.05vw,18px);height:clamp(64px,8.6svh,78px);padding-bottom:12px}
+ #game .unit .cue .warning{padding:4px 5px;border-radius:13px}
+ #game .unit .cue small{font-size:clamp(12px,3.46vw,15px)}
+ #game .unit .cue strong{letter-spacing:0}
+ #game:has(.answered) .unit .cue{height:52px;font-size:clamp(14px,3.85vw,17px)}
+ #game:has(.answered) .unit .cue:has(br){height:66px}
+ #cloudBox{padding:10px}
+ #cloudBox .player{column-gap:6px;grid-template-columns:38px minmax(0,1fr) auto}
+ #cloudBox .player img{width:38px;height:42px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #game .unit .cue{font-size:14px;height:54px;padding-bottom:8px}
+ #game:has(.answered) .unit .cue{height:43px}
+ #game .unit .cue .warning{padding:2px 5px;border-width:1px;border-radius:10px}
+ #game .unit .cue small{font-size:12px}
+ #game .unit .cue .warning::after{border-width:5px;border-top-width:7px}
+}
+
+@media(max-width:360px){
+ #game #enemy #intent .warning{padding:3px 2px}
+ #game #enemy #intent.bigCast strong{letter-spacing:-.6px}
+}

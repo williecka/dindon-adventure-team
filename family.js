@@ -21,7 +21,7 @@ function drawFamilyButton(){
 }
 const escapeName=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function familyPanel(){
- if(syncAgent?.current)return syncAgent.panelCloud();
+ if(syncAgent?.current||syncAgent?.signedIn)return syncAgent.panelCloud();
  const rows=family.players.map(({name,icon:i},n)=>{
  const state=n===family.current?data:localPlayer(n);
  const summary=grades[state.grade]+' · '+(state.saves[state.grade]?.coins||0)+' 金幣';
