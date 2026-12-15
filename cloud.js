@@ -1,0 +1,166 @@
+'use strict';
+/* The parent login runs on the island domain. Never import island game state. */
+window.startQuestSync=function(){
+ const server='https://dinodonislands.com',sessionKey='quest-parent-token-v1',activeKey='quest-current-child';
+ let ticket=sessionStorage.getItem(sessionKey),popup,account='',players=[],active=null,dirty=false,busy=null,delay,status='',blocked=false;
+ const draftKey=slot=>'quest-draft-'+account+'-'+slot;
+ function paint(msg){
+ status=msg;$('family').classList.toggle('cloudOn',!!active);
+ $('family').classList.toggle('cloudWait',!!active&&dirty);
+ if($('syncStatus'))$('syncStatus').textContent=msg;
+ if(active)$('family').title=active.nickname+' · '+msg
+ }
+ async function call(action,body={}){
+ const response=await fetch(server+'/quest/'+action,{method:'POST',credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json','Authorization':'Bearer '+ticket},body:JSON.stringify(body)});
+ if(!response.ok)throw Object.assign(new Error('同步失敗'),{code:response.status});
+ return response.json()
+ }
+ function fail(err){
+ if(err.code===401){sessionStorage.removeItem(sessionKey);ticket=null}
+ if(active&&dirty&&(err.code===409||err.code===413))blocked=true;
+ const msg=err.code===409?'另一台裝置已更新，已停止上傳。這台的進度保留在本機。':err.code===401?'登入已過期，請重新登入。':err.code===413?'畫作與進度超過雲端容量，已保留在本機。':'連線暫停，請稍後再試。';
+ paint(msg);if($('cloudBox')&&pop.open)render();notice(msg)
+ }
+ function draft(){
+ if(active&&dirty)localStorage.setItem(draftKey(active.slot),JSON.stringify({revision:active.revision,snapshot:active.snapshot}))
+ }
+ async function flush(){
+ clearTimeout(delay);
+ if(busy)return busy;
+ if(!active||!dirty||blocked||!ticket)return;
+ busy=(async()=>{
+ try{
+ while(dirty){
+ const sent=active.snapshot,res=await call('save',{...active,snapshot:sent});
+ active.revision=res.revision;
+ dirty=active.snapshot!==sent;
+ if(dirty)draft();else localStorage.removeItem(draftKey(active.slot))
+ }
+ paint('已存到雲端')
+ }catch(e){fail(e)}finally{busy=null}
+ })();
+ return busy
+ }
+ function changed(slot,value){
+ if(!active||value===active.snapshot)return;
+ const last=active.snapshot,wasDirty=dirty;active.snapshot=value;dirty=true;try{draft()}catch(e){active.snapshot=last;dirty=wasDirty;throw e}paint(blocked?'兩台裝置進度不同，暫存在本機':'正在存檔…');
+ clearTimeout(delay);delay=setTimeout(flush,480)
+ }
+ async function list(){
+ const r=await call('list');
+ if(active&&account!==r.owner){ticket=null;sessionStorage.removeItem(sessionKey);throw {code:401}}
+ account=r.owner;players=r.players
+ }
+ const btn=(a,label,idx='',primary=false)=>`<button class="action ${primary?'primary':''}" data-sync="${a}" data-num="${idx}">${label}</button>`;
+ function render(){
+ const box=$('cloudBox');if(!box)return;
+ box.innerHTML=`<h3>家長雲端存檔</h3><p id="syncStatus" role="status"></p>`;
+ paint(status);
+ if(!ticket){box.innerHTML+='<p>使用龍咚冒險島的家長帳號。兩款遊戲分開存檔，登入不會自動上傳。</p>'+btn('login','使用 Google 登入','',true)+(active&&!dirty?btn('local','回本機'):'');return}
+ if(!account){box.innerHTML+=btn('refresh','重新連線',0,true);return}
+ if(!active)box.innerHTML+='<p>目前在玩本機檔案。請選擇下方的雲端檔案，或複製目前進度。</p>';
+ box.innerHTML+=players.map(p=>`<div class="player">${art(p.avatar,1)}<div>${escapeName(p.nickname)}<small>${new Date(p.updated).toLocaleDateString('zh-TW')}</small></div>${active?.slot===p.slot?'遊玩中':btn('load','切換檔案',p.slot)}</div>`).join('');
+ if(players.length<3)box.innerHTML+=btn('new','＋ 新的雲端檔案')+(!active?btn('copy','複製目前本機進度'):'');
+ if(active)box.innerHTML+=btn('local','回本機')+btn('flush','立即存檔',0,true);
+ if(blocked)box.innerHTML+=btn('conflict','保留備份或讀取雲端');
+ if(!active)box.innerHTML+=btn('refresh','更新檔案清單');
+ box.innerHTML+=btn('logout','登出冒險隊');
+ }
+ function panelCloud(){
+ panel('雲端小孩檔案','<h3>正在遊玩 · '+escapeName(active.nickname)+'</h3><section id="cloudBox"></section><div class="bottomActions">'+action('close','完成')+'</div>');
+ render()
+ }
+ function decode(value){
+ const d=JSON.parse(value);
+ if(!Number.isInteger(d.grade)||d.grade<0||d.grade>7||!Array.isArray(d.saves)||d.saves.length>8)throw Error();
+ function validate(v){
+ if(typeof v==='string'&&!/^(?:[pwltedsMLANX]\d{1,5}|data:image\/(?:webp|png);base64,[a-zA-Z0-9+/=]+)$/.test(v))throw Error();
+ if(v&&typeof v==='object')for(const [k,x] of Object.entries(v)){if(!/^[a-zA-Z0-9]+$/.test(k)||['constructor','prototype'].includes(k))throw Error();validate(x)}
+ }
+ validate(d);
+ for(const state of d.saves)if(state){
+ if(!Number.isInteger(state.coins)||state.coins<0||!Number.isInteger(state.hero)||!crew[state.hero]||!Number.isInteger(state.form)||state.form<1||state.form>4||!Array.isArray(state.xp)||!Array.isArray(state.items))throw Error();
+ [state,...state.tracks||[]].forEach(t=>{if(!Number.isInteger(t.stage)||t.stage<0||t.stage>41||!Array.isArray(t.miss)||!t.stars)throw Error()})
+ }
+ return d
+ }
+ async function openSlot(slot){
+ const r=await call('load',{slot});
+ const saved=JSON.parse(localStorage.getItem(draftKey(slot))||'null');
+ if(saved?.snapshot===r.snapshot)localStorage.removeItem(draftKey(slot));
+ const pending=saved&&saved.snapshot!==r.snapshot;
+ const next=decode(pending?saved.snapshot:r.snapshot);
+ active={...r,slot,snapshot:pending?saved.snapshot:r.snapshot};
+ dirty=!!pending;blocked=!!pending&&saved.revision!==r.revision;
+ if(blocked)active.revision=saved.revision;
+ sessionStorage.setItem(activeKey,String(slot));
+ data=next;loadGrade(data.grade);drawFamilyButton();
+ if(blocked){fail({code:409});panelCloud()}else if(dirty)await flush();else{paint('已存到雲端');notice('換 '+r.nickname+' 出發！')}
+ }
+ async function connect(){
+ await list();
+ if(active){blocked=false;await flush();if(!dirty)paint('已存到雲端');panelCloud();return}
+ const last=sessionStorage.getItem(activeKey);
+ if(last!==null&&!active&&players.some(p=>String(p.slot)===last))await openSlot(+last);
+ else{paint('已登入，請選擇雲端小孩檔案。');familyPanel()}
+ }
+ function detach(){
+ active=null;dirty=blocked=false;clearTimeout(delay);sessionStorage.removeItem(activeKey);
+ data=readPlayer({grade:0,saves:[],sound:true,motion:true,slow:true});loadGrade(data.grade);paint('已回到本機檔案')
+ }
+ async function act(a,i){
+ if(a==='refresh')return connect();
+ if(a==='login'){
+ popup=window.open(server+'/quest/connect','_blank','popup,width=500,height=670');
+ if(!popup)notice('請允許登入視窗，再試一次。');
+ return
+ }
+ if(a==='conflict'){
+ panel('保留哪份進度？','<p>雲端有另一台裝置的新進度。可先下載本機備份，再使用雲端版本。</p>'+btn('download','下載這台的備份')+btn('discard','放棄未同步變更，讀取雲端'));
+ return
+ }
+ if(a==='download'){
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([active.snapshot],{type:'application/json'}));link.download='quest-backup.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);return
+ }
+ if(a==='discard'){
+ if(!confirm('確定要放棄這台裝置未上傳的變更嗎？'))return;
+ await call('load',{slot:active.slot});localStorage.removeItem(draftKey(active.slot));return openSlot(active.slot)
+ }
+ await flush();if(dirty)return notice('請先完成存檔，或處理進度差異。');
+ if(a==='load')return openSlot(i);
+ if(a==='copy'||a==='new'){
+ const copy=a==='copy';
+ panel('新增雲端小孩檔案','<p>'+(copy?'將目前小孩的遊戲進度和畫作複製到雲端，本機原檔會保留。':'從第一關開始，不會複製其他檔案。')+'</p><label>暱稱 <input id="kidName" maxlength="12" autocomplete="off" value="'+(copy?escapeName(family.players[family.current].name):'')+'"></label><div class="bottomActions">'+action('family','取消')+btn(copy?'transfer':'create','確認新增',0,true)+'</div>');
+ }else if(a==='transfer'||a==='create'){
+ const nickname=$('kidName').value.trim();
+ if(!nickname||players.some(p=>p.nickname===nickname))return notice('請取一個不同的暱稱。');
+ const slot=[0,1,2].find(n=>!players.some(p=>p.slot===n));
+ const snapshot=JSON.stringify(a==='transfer'?data:{grade:0,saves:[],slow:true,sound:true,motion:data.motion});
+ decode(snapshot);
+ await call('save',{slot,nickname,avatar:slot,snapshot,revision:0});await list();await openSlot(slot)
+ }else if(a==='local'){detach();familyPanel()}
+ else if(a==='logout'){
+ await call('logout');ticket=null;sessionStorage.removeItem(sessionKey);players=[];account='';detach();paint('已登出冒險隊，冒險島仍使用自己的登入狀態。');familyPanel()
+ }
+ }
+ let switching=false;
+ window.addEventListener('message',async e=>{
+ if(!popup||e.origin!==server||e.source!==popup||e.data?.type!=='quest-sign-in'||!(/^[0-9a-f]{64}$/).test(e.data.token))return;
+ popup=null;ticket=e.data.token;sessionStorage.setItem(sessionKey,ticket);
+ if(!active)sessionStorage.removeItem(activeKey);
+ if(b){ticket=null;sessionStorage.removeItem(sessionKey);return notice('請在小屋開啟小孩檔案，再次連線。')}
+ try{await connect()}catch(err){fail(err)}
+ });
+ document.addEventListener('click',async e=>{
+ const el=e.target.closest('[data-sync]');if(!el||switching)return;
+ switching=true;el.disabled=true;
+ const close=pop.querySelector('.pophead button');if(close)close.disabled=true;
+ const before=game.inert;game.inert=true;
+ try{await act(el.dataset.sync,+el.dataset.num)}catch(err){fail(err);if(!ticket)familyPanel()}finally{game.inert=before;switching=false;el.disabled=false;if(close)close.disabled=false}
+ });
+ pop.addEventListener('cancel',e=>{if(switching)e.preventDefault()});
+ window.addEventListener('online',flush);window.addEventListener('pagehide',flush);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+ if(ticket){panel('連接雲端','<p>正在確認進度…</p>',true);queueMicrotask(()=>connect().catch(err=>{pop.close();fail(err)}))}
+ return {changed,render,panelCloud,get current(){return active},profileChanged(){}}
+};
