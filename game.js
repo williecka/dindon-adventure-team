@@ -4,7 +4,7 @@ const crew=[
  ['rex','沃特','Wato','水','暴龍','消防車',null,null,'水龍滄瀾炮','#37dafa','每連對兩題回復 1 顆心'],
  ['ridge','梅透','Meto','金','三角龍','鑽地機',null,null,'金龍裂地鑽','#d4dcff','答對多造成 2 點傷害'],
  ['branch','伍迪','Wudi','木','腕龍','夾子車',null,null,'木龍擎天爪','#78e743','答對獲得雙倍金幣'],
- ['ankylosaur','厄提','Erti','土','甲龍','挖土機',null,null,'地脈晶鏟','#ffd43b','每關多 2 顆心'],
+ ['ankylosaur','厄提','Erti','土','甲龍','挖土機',null,null,'土龍鎮岳盾','#ffd43b','每關多 2 顆心'],
  ['pterosaur','法亞','Faya','火','翼龍','戰鬥機',null,null,'火龍雙焰刀','#ff7849','每連對兩題額外造成 8 點傷害']
 ];
 const worlds=[['萌芽草原','meadow'],['古樹森林','branch-arena'],['水晶瀑布','rex-arena'],['琥珀峽谷','ankylosaur-arena'],['星光礦谷','ridge-arena'],['烈焰火山','pterosaur-arena'],['五行聖域','team-arena']];
@@ -34,7 +34,7 @@ function mix(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.ran
 const choose=a=>a[Math.floor(Math.random()*a.length)];
 const level=()=>1+Math.floor(S.xp[S.hero]/3);
 const maxForm=i=>S.xp.every(x=>x>=5)?4:S.xp[i]>=5?3:S.xp[i]>=2?2:(i===0||S.clears>=i)?1:0;
-const formName=(i,n)=>['恐龍蛋',crew[i][4],crew[i][5],'五行機甲','五龍王'][n];
+const formName=(i,n)=>['恐龍蛋',crew[i][4],crew[i][5],'機甲','五龍王'][n];
 const asset=(i,n)=>['egg-'+crew[i][0],crew[i][0],crew[i][0]+'-vehicle',crew[i][0]+'-base','mega'][n]+'.webp';
 const art=(i,n)=>'<img src="'+asset(i,n)+'" alt="'+crew[i][1]+formName(i,n)+'">';
 const stageName=n=>(1+Math.floor(n/6))+'-'+(1+n%6)+'　'+worlds[Math.floor(n/6)][0];
@@ -176,7 +176,8 @@ function talk(){
 function tabs(a,chosen){
  return '<div class="subjects">'+subjects.map((name,i)=>action(a,tile(i)+name,i,i===chosen?'selected':'')).join('')+'</div>'
 }
-function shop(tab=0,slot=0){
+function shop(tab=0,slot=0,stay=false){
+ if(tab===0&&!stay)fitting={i:S.hero,n:S.form};
  const i=S.hero,n=S.xp[i],f=maxForm(i);
  let body='<div class="tabs store">'+['裝備','升級進化','小屋裝飾'].map((t,k)=>action('shopTab',t,k,k===tab?'selected':'')).join('')+'</div>';
  const item=(asset,title,desc,btn)=>'<div class="item"><span>'+asset+'</span><div><b>'+title+'</b><small>'+desc+'</small></div>'+btn+'</div>';
@@ -197,7 +198,7 @@ function shop(tab=0,slot=0){
  return item(badge(i,k),name,['花圃','小徑旁','庭院','門口','階梯旁'][k],action('decorate',on?'收起':S.ownedDecor[i].includes(k)?'擺放':'購買<br>'+pay(prices[k]),k,on?'selected':''))
  }).join('')+'<p>購買後自動擺放。'+(b?'布置會回到小屋。':'')+'</p>';
  }
- panel('小島商店　'+pay(S.coins),body+'<div class="bottomActions">'+action('close','完成，回小屋','','primary')+'</div>')
+ panel('小島商店　'+pay(S.coins),body+'<div class="bottomActions">'+(tab===0?kitFooter():action('close','完成，回小屋','','primary'))+'</div>')
 }
 function buy(a,i,confirmed=false){
  if(a==='potion'&&S.revive)return;
@@ -382,7 +383,8 @@ document.addEventListener('click',e=>{
  if(a==='deploy')return approveDeploy();
  if(a==='shop'||a==='shopTab'||a==='garden')return shop(a==='garden'?2:i||0);
  if(a==='pay'){const [kind,num]=el.dataset.i.split('-');return buy(kind,+num,true)}
- if(a==='showSlot')return shop(0,i);
+ if(['fitHero','fitForm','fitDeploy'].includes(a))return fittingAction(a,i);
+ if(a==='showSlot')return shop(0,i,true);
  if(a==='kit'||a==='acceptKit')return changeKit(i,a==='acceptKit');
  if(['potion','decorate','train','fusion'].includes(a))return buy(a,i);
  if(a==='review')return review();
@@ -403,4 +405,3 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&locked&&(!e.target.closest?.('button')||e.target.dataset.act==='continue')){e.preventDefault();advance()}
 });
 loadGrade(data.grade);initFamily();
-
