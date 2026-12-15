@@ -73,14 +73,14 @@ function mapPanel(w=Math.floor(track.stage/6),step=Math.min(track.stage,w*6+5)){
  }).join('');
  const status=unlocked?'已選 '+subjects[subject]+' '+(w+1)+'-'+(step%6+1)+'，按「出發冒險」開始！':'先通過前一區的首領關，就能來這裡。';
  const go=unlocked?action('launch','出發冒險','','primary depart'):action('goLatest','回到可玩關卡','','primary');
- panel('冒險地圖',tabs('subject',subject)+`<p class="course">${grades[g]} · ${pathways[subject][g]}<br>已通過 ${Object.keys(track.stars).length} / 42 關　${icon('star')}${Object.values(track.stars).reduce((a,c)=>a+c,0)} / 126</p><div class="tabs">${regions}</div><div class="land" style="background-image:url(${worlds[w][1]}.webp)">${worlds[w][0]}</div><p class="mission">${story}</p><div class="stages">${rows}</div><p class="mission" role="status">${status}</p><div class="bottomActions">${action('hard',S.hard?'進階模式':'一般模式','',S.hard?'expert':'standard')}${go}</div>`);
+ panel('冒險地圖',action('grades',icon('grade')+' 年級　'+grades[g]+' '+icon('down'),'','mapGrade')+tabs('subject',subject)+`<p class="course">${S.hard?challenges[subject][g]:pathways[subject][g]}<br>已通過 ${Object.keys(track.stars).length} / 42 關　${icon('star')}${Object.values(track.stars).reduce((a,c)=>a+c,0)} / 126</p><div class="tabs">${regions}</div><div class="land" style="background-image:url(${worlds[w][1]}.webp)">${worlds[w][0]}</div><p class="mission">${story}</p><div class="stages">${rows}</div><p class="mission" role="status">${status}</p><div class="bottomActions launchRow">${S.hard?'<strong class="bonus" role="status">進階挑戰 · 答題和通關都得 2 倍金幣</strong>':''}${action('hard',S.hard?'進階模式':'一般模式','',S.hard?'expert':'standard')}${go}</div>`);
  const mode=pop.querySelector('[data-act=hard]');mode.setAttribute('aria-pressed',S.hard);mode.title='點一下切換難度'
 }
 function gradesPanel(choice=g){
  const rows=grades.map((n,i)=>action('pickGrade',n+'<small>'+pathways[subject][i]+'</small>',i,i===choice?'selected':'')).join('');
- panel('選擇學習年級','<p>每個年級各自存檔。選好後按「確定年級」。</p><div class="grid">'+rows+'</div><div class="bottomActions">'+action('close','取消')+action('switch','確定年級',choice,'primary')+'</div>')
+ panel('選擇學習年級','<p>每個年級各自存檔。選好後按「確定年級」。</p><div class="grid">'+rows+'</div><div class="bottomActions">'+action('map','取消')+action('switch','確定年級',choice,'primary')+'</div>')
 }
-const exitNames={home:'回到小屋',map:'打開冒險地圖',shop:'前往商店',review:'打開複習本',grades:'切換年級'};
+const exitNames={home:'回到小屋',map:'打開冒險地圖',shop:'前往商店',review:'打開複習本',family:'切換小孩檔案'};
 function requestExit(a){
  panel('要離開這一關嗎？','<div class="result exitBox">'+art(S.hero,1)+'<p>離開後，這一場要重新開始。<br>還沒結算的 '+b.money+' 枚金幣也不會留下。</p></div><div class="bottomActions">'+action('close','繼續挑戰','','primary')+action('leave',exitNames[a],a)+'</div>');
  pop.querySelector('.bottomActions [data-act=close]')?.focus()
@@ -90,6 +90,6 @@ function leaveTo(a){
  if(a==='map')mapPanel();
  if(a==='shop')shop();
  if(a==='review')review();
- if(a==='grades')gradesPanel()
+ if(a==='family')familyPanel()
 }
 

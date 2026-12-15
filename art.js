@@ -81,7 +81,7 @@ function studioAction(a,i,el){
  if(a==='hang'){
  const old=S.drawings[S.hero];
  S.drawings[S.hero]=board.toDataURL('image/webp',.85);
- try{localStorage.setItem(key,JSON.stringify(data))}catch{S.drawings[S.hero]=old;return notice('空間不足，這次未能儲存。')}
+ try{persistPlayer(data)}catch{S.drawings[S.hero]=old;return notice('空間不足，這次未能儲存。')}
  home();notice('新畫已掛到小屋旁！')
  }
 }

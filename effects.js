@@ -1,6 +1,6 @@
 'use strict';
 // A turn may contain two sequential casts. A new screen cancels the previous turn.
-function animateTurn({hit,loss,healed,blocked,revived}){
+function animateTurn({hit,loss,healed,blocked,revived,skill,drain}){
  const token=++fxToken,root=$('fx'),back=loss||blocked;
  const nextButton=$('feedback').querySelector('button');
  const frames=data.motion?1:0;
@@ -10,20 +10,21 @@ function animateTurn({hit,loss,healed,blocked,revived}){
  let parts=[];
  function report(text){parts.push(text);$('intent').innerHTML='<span class="warning resultText">'+parts.join('<br>')+'</span>'}
  const update=()=>{
- $('hero').querySelector('.life').innerHTML=hearts();$('hero').querySelector('.life').setAttribute('aria-label','剩餘 '+b.hp+' 顆心');
+ $('hero').querySelector('.heroBar').outerHTML=lifeBar(b.hp,b.max,true);
  const bar=$('enemy').querySelector('.meter div');bar.firstChild.style.width=b.mp/b.total*100+'%';bar.lastChild.textContent=b.mp+' / '+b.total
  };
  function cast(retaliation){
  const source=retaliation?'enemy':'hero',target=retaliation?'hero':'enemy';
  $(source).classList.remove('ouch');$(source).classList.add('attack');
+ if(frames&&skill&&retaliation)root.classList.add('bossCast');
  if(frames)burst(root,retaliation?5+b.enemy:S.hero,speed,token);
  wait(speed*.57,()=>{
  $(source).classList.remove('attack');
  if(!(retaliation&&blocked))$(target).classList.add('ouch');
  let num=document.createElement('b');num.className=retaliation?'bad':'';num.textContent=retaliation?(blocked?'盾':'−'+loss):'−'+hit;root.append(num);
  if(retaliation){
- report(revived?'復活果露 · 滿心！':blocked?'護盾格擋！':['果凍彈','蝶翼旋風','晶石衝擊','暗夜波'][b.enemy]+' −'+loss+' ♥');
- sound(blocked);
+ report(revived?'復活果露 · 滿心！':blocked?'護盾格擋！':skill?skill+' −'+loss+(drain?' · 首領 +'+drain:''):['果凍彈','蝶翼旋風','晶石衝擊','暗夜波'][b.enemy]+' −'+loss+' ♥');
+ sound(blocked||revived);
  }else report(skills[S.hero]+(healed?' +1 ♥':b.shield?' ＋護盾':''));
  if(retaliation||!back)update();
  else{const fill=$('enemy').querySelector('.meter div');fill.firstChild.style.width=b.mp/b.total*100+'%';fill.lastChild.textContent=b.mp+' / '+b.total}
@@ -81,4 +82,5 @@ function burst(root,k,ms,token){
  }
  requestAnimationFrame(draw)
 }
+
 

@@ -104,12 +104,14 @@ function wordClass(word){
  return sets.find(([_,s])=>s.split(' ').includes(word))?.[0]||'名詞'
 }
 function questionId(subject,j,stage,turn,hard){
+ if(hard)return "X"+subject+(stage*11+turn);
  if(!subject)return makeId(j,stage,turn,hard);
  let n=stage*5+turn;
  if(subject===4)n=(stage*3+turn)%facts[j].length;
  return ['','M','L','A','N'][subject]+n
 }
 function lesson(id,j){
+ if(id[0]==="X")return expert(id,j);
  const n=+id.slice(1),kind=id[0];
  if(kind==='A')return drawingTask(id,n,j);
  if(!'MLN'.includes(kind))return build(id,j);
