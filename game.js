@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),game=$('game'),pop=$('pop');
 const crew=[
  ['rex','沃特','Wato','水','暴龍','消防車',null,null,'水龍滄瀾炮','#37dafa','每連對兩題回復 1 顆心'],
  ['ridge','梅透','Meto','金','三角龍','鑽地機',null,null,'金龍裂地鑽','#d4dcff','答對多造成 2 點傷害'],
- ['branch','伍迪','Wudi','木','腕龍','夾子車',null,null,'木龍擎天爪','#78e743','答對獲得雙倍金幣'],
+ ['branch','伍迪','Wudi','木','腕龍','抓斗車',null,null,'木龍擎天爪','#78e743','答對獲得雙倍金幣'],
  ['ankylosaur','厄提','Erti','土','甲龍','挖土機',null,null,'土龍鎮岳盾','#ffd43b','每關多 2 顆心'],
  ['pterosaur','法亞','Faya','火','翼龍','戰鬥機',null,null,'火龍雙焰刀','#ff7849','每連對兩題額外造成 8 點傷害']
 ];
@@ -159,7 +159,7 @@ function home(){
  game.dataset.palace=String(i===5);
  const furnishings=S.gardens[i].map(k=>'<button class="decor d'+k+'" data-act="garden" aria-label="'+decor[i][k]+'">'+badge(i,k)+'</button>').join('');
  const pic=S.drawings[i]?'<button class="frame" data-act="studio" aria-label="我的畫作"><img alt="我的畫" src="'+S.drawings[i]+'"></button>':'';
- $('home').innerHTML='<div class="sign"><small>恐龍小屋</small><b>'+partner()+'的'+c+'</b></div><div class="yard"><button class="cottage" data-act="garden" aria-label="裝飾'+c+'"><img src="'+cabinArt(i)+'" alt="'+c+'"></button><button class="resident" data-act="petTalk" aria-label="和'+partner()+'說話">'+dressed(S.hero,S.form)+'</button><button class="identity" data-act="team"><span><i class="element">'+(i===5?'五':H[3])+'</i> '+partner()+' <small>Lv.'+level()+'</small></span><span class="meter">'+icon('heart')+'<b>'+physical()+' / '+physical()+'</b><span class="xp" title="升級進度">'+[0,1,2].map(k=>'<i class="'+(n%3>k?'lit':'')+'"></i>').join('')+'</span></span></button>'+furnishings+pic+'</div><button data-act="map" class="go">'+icon('map')+'選擇關卡 <span>›</span></button>';
+ $('home').innerHTML='<div class="sign"><small>恐龍小屋</small><b>'+partner()+'的'+c+'</b></div><div class="yard"><button class="cottage" data-act="garden" aria-label="裝飾'+c+'"><img src="'+cabinArt(i)+'" alt="'+c+'"></button><button class="resident" data-act="petTalk" aria-label="和'+partner()+'說話">'+dressed(S.hero,S.form,undefined,true)+'</button><button class="identity" data-act="team"><span><i class="element">'+(i===5?'五':H[3])+'</i> '+partner()+' <small>Lv.'+level()+'</small></span><span class="meter">'+icon('heart')+'<b>'+physical()+' / '+physical()+'</b><span class="xp" title="升級進度">'+[0,1,2].map(k=>'<i class="'+(n%3>k?'lit':'')+'"></i>').join('')+'</span></span></button>'+furnishings+pic+'</div><button data-act="map" class="go">'+icon('map')+'選擇關卡 <span>›</span></button>';
  const bubble=document.createElement('div');
  bubble.className='greeting';
  bubble.setAttribute('role','group');bubble.setAttribute('aria-label',partner()+'說');
@@ -304,7 +304,7 @@ function answer(i){
  b.combo++;b.correct++;b.money+=((S.hero===2?4:2)+elementalPower(2))*(b.mode==='quest'&&b.hard?2:1);
  if(b.combo%2===0&&b.hp<b.max){healed=Math.min(b.max-b.hp,(S.hero===0?1:0)+elementalPower(0));b.hp+=healed}
  if(b.combo%3===0&&b.mode==='quest')b.shield=true;
- const dmg=b.mode==='quest'?10+(S.hero===1?2:0)+(S.hero===4&&b.combo%2===0?8:0)+(elementalPower(1)?1+elementalPower(1):0)+(b.combo%2===0?elementalPower(4)*3:0)+(S.form>=3?S.form===4?6:2:0)+(b.combo%3===0?3:0):10;
+ const dmg=b.mode==='quest'?10+(S.hero===1?2:0)+(S.hero===4&&b.combo%2===0?8:0)+(elementalPower(1)?1+elementalPower(1):0)+(b.combo%2===0?fireBonus(elementalPower(4)):0)+(S.form>=3?S.form===4?6:2:0)+(b.combo%3===0?3:0):10;
  hit=Math.min(dmg,b.mp);b.mp-=hit;
  track.miss=track.miss.filter(v=>v!==q.id&&(!q.word||lesson(v,g).word!==q.word))
  }else{
@@ -383,6 +383,7 @@ document.addEventListener('click',e=>{
  if(a==='deploy')return approveDeploy();
  if(a==='shop'||a==='shopTab'||a==='garden')return shop(a==='garden'?2:i||0);
  if(a==='pay'){const [kind,num]=el.dataset.i.split('-');return buy(kind,+num,true)}
+ if(a==='tryOn')return tryOn(i===1);
  if(['fitHero','fitForm','fitDeploy'].includes(a))return fittingAction(a,i);
  if(a==='showSlot')return shop(0,i,true);
  if(a==='kit'||a==='acceptKit')return changeKit(i,a==='acceptKit');

@@ -184,9 +184,6 @@
 .fitHeads .selected,.fitForms .selected,.slots .selected{background:linear-gradient(#fffcca,#ffd977);border-color:#d48c20;box-shadow:0 3px #a35916;color:#54320b}
 .kitCard{background-position:center 63%;background-size:cover;border:2px solid #6386a1;border-radius:18px;display:flex;flex-direction:column;align-items:center;padding:5px 3px 9px;gap:5px;overflow:hidden;box-shadow:inset 0 -3px 10px #12134c36}
 .kitCard strong{order:-1;border-radius:20px;padding:2px 11px;background:#173153ed;color:white;font-size:16px;border:1px solid #fff9bb}
-.kitCard.wearing{border-color:#008661;box-shadow:inset 0 0 0 2px #9affa8}
-.kitCard.wearing strong{background:#007454}
-.kitCard.wearing strong:before{content:"✓ "}
 .kitCard .dressed{height:clamp(120px,22svh,226px);width:99%;filter:drop-shadow(0 3px 2px #28214c88)}
 .slots .action{display:flex;align-items:center;justify-content:center;gap:5px;margin:0;min-height:55px}
 .slots .action :is(img,svg){width:40%;height:47px;object-fit:contain;max-width:62px;flex:none}
@@ -244,7 +241,45 @@
 
 
 /* Keep metalwork legible against the matching elemental terrain. */
-.fitPreview:has(.kitCard + .kitCard) .kitCard{isolation:isolate;position:relative}
-.fitPreview:has(.kitCard + .kitCard) .kitCard::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,#fffce5cd,#fff8e942 77%);backdrop-filter:blur(2.5px)}
+.fitPreview .kitCard{isolation:isolate;position:relative}
+.fitPreview .kitCard::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,#fffce5cd,#fff8e942 77%);backdrop-filter:blur(2.5px)}
 .fitPreview .kitCard .dressed{filter:drop-shadow(0 1px 1px #fff9d9) drop-shadow(0 3px 2px #21103275)}
+
+
+.trySwitch{display:flex;background:#13335af2;border:2px solid #fff7cd;border-radius:24px;box-shadow:0 2px 4px #10234577;padding:2px}
+.trySwitch button{background:transparent;color:white;font-size:16px;font-weight:900;border:0;border-radius:20px;min-height:36px;padding:3px 16px}
+.trySwitch button[aria-pressed=true]{background:linear-gradient(#fffdb2,#ffb133);color:#4b2705;box-shadow:inset 0 -2px #d67e15}
+@media(min-height:711px){.kitCard .dressed{height:clamp(138px,22svh,225px)}}
+@media(max-height:710px){.trySwitch button{min-height:31px;padding:1px 13px}}
+
+/* Make room for tall forms, without moving the stage button. */
+#home .yard:has(.resident :is([data-form="3"],[data-form="4"])){
+ height:82%;
+ --hero-width:45%;--hero-left:8%;
+}
+#home .yard:has(.resident :is([data-form="3"],[data-form="4"])) .identity{top:0;bottom:auto}
+#home .resident:has(:is([data-form="3"],[data-form="4"])){
+ width:var(--hero-width);left:var(--hero-left);bottom:-3%;
+ height:calc(103% - var(--label-h) - 10px);max-height:none
+}
+@media(max-width:900px){
+ #home .yard .resident{--hero-width:53%;--hero-left:1.5%}
+}
+@media(max-width:660px) and (orientation:portrait){
+ #home .yard .resident{--hero-width:59%;--hero-left:2%}
+ #home .yard:has(.resident :is([data-form="3"],[data-form="4"])) .d4{right:29%;bottom:-2%}
+}
+@media(max-width:540px) and (max-height:631px) and (orientation:portrait){
+ #game.atHome{min-height:568px;--bottom:69px}
+ #game.atHome nav button{height:50px;min-height:47px}
+ #game.atHome nav{padding:0}
+ #home{--sign-y:74px;--floor:19%}
+ #home .greeting{margin:10px 0 16px}
+}
+@media(min-height:541px) and (max-height:740px) and (orientation:landscape){
+ #home:has(.resident :is([data-form="3"],[data-form="4"])) .greeting{margin:10px 0 15px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #home .resident:has(:is([data-form="3"],[data-form="4"])){bottom:-2%;height:calc(102% - var(--label-h) - 9px)}
+}
 
