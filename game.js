@@ -5,7 +5,7 @@ const crew=[
  ['ridge','梅透','Meto','金','三角龍','鑽地機',null,null,'星核破岩鑽','#d4dcff','答對多造成 2 點傷害'],
  ['branch','伍迪','Wudi','木','腕龍','抓斗車',null,null,'森龍翠晶爪','#78e743','答對獲得雙倍金幣'],
  ['ankylosaur','厄提','Erti','土','甲龍','挖土機',null,null,'地龍鎮岳盾','#ffd43b','每關多 2 顆心'],
- ['pterosaur','法亞','Faya','火','翼龍','戰鬥機',null,null,'鳳凰雙焰刃','#ff7849','每連對兩題額外造成 8 點傷害']
+ ['pterosaur','法亞','Faya','火','翼龍','戰鬥機',null,null,'鳳凰雙焰刃','#ff7849','每連對兩題額外造成 5 點傷害']
 ];
 const worlds=[['萌芽草原','meadow'],['古樹森林','branch-arena'],['水晶瀑布','rex-arena'],['琥珀峽谷','ankylosaur-arena'],['星光礦谷','ridge-arena'],['烈焰火山','pterosaur-arena'],['五行聖域','team-arena']];
 const missions=[
@@ -105,7 +105,7 @@ function panel(title,body,done=false){
 let subject=0,track,flight=false,fxToken=0;
 const blankPath=()=>({stage:0,stars:{},miss:[],record:0});
 const pathFor=i=>i===0?S:S.tracks[i];
-const physical=()=> (g<2?6:4)+(S.hero===3?2:0)+elementalPower(3)+(worn(16)?2:0)+(S.form>=2?1:0)+Math.min(3,Math.floor((level()-1)/2));
+const physical=()=> (g<2?6:4)+power(3)+(worn(16)?2:0)+(S.form>=2?1:0)+Math.min(3,Math.floor((level()-1)/2));
 function distinctMistakes(list){
  const seen=new Set();return list.filter(id=>{
  const k='pwslte'.includes(id[0])?'word'+id.slice(1):id;
@@ -174,9 +174,9 @@ function shop(tab=0,slot=0,stay=false){
  body+='<p>'+H[1]+' · Lv.'+level()+'　成長值 '+n+'<br>每次通關加 1 點，每 3 點升一級。等級 3、5、7 各增加 1 顆心。</p>';
  const goal=f<2?2:5;
  body+=item(dressed(i,1),'夥伴訓練','成長值 +1，達標自動進化。',n>=18?'訓練完成':action('train','訓練<br>'+pay(12),1));
- if(f<3&&goal-n>1)body+=item(dressed(i,f+1),'進化成'+formName(i,f+1),'補足 '+(goal-n)+' 點成長值並選用。',action('train','進化<br>'+pay((goal-n)*12),goal-n));
+ if(f<3&&goal-n>1)body+=item(formPreview(i,f+1),'進化成'+formName(i,f+1),'補足 '+(goal-n)+' 點成長值並選用。',action('train','進化<br>'+pay((goal-n)*12),goal-n));
  if(f<3&&goal-n===1)body+=item(dressed(i,f+1),'進化成'+formName(i,f+1),'再訓練或通關 1 次自動進化。','');
- if(f>=3)body+=item(dressed(i,4),'五龍王',S.xp.filter(x=>x>=5).length+' / 5 位夥伴已取得機甲。',f===4?action('fusion','選用'):'待解鎖');
+ if(f>=3)body+=item(formPreview(i,4),'五龍王',fusionProgress(),f===4?action('fusion','選用'):'待解鎖');
  body+='<p>可免費靠闖關進化。去恐龍小隊切換要訓練的夥伴。</p>'+action('team','恐龍小隊')
  }
  panel('小島商店　'+pay(S.coins),body+'<div class="bottomActions">'+(tab===0?kitFooter():action('close','完成，回小屋','','primary'))+'</div>')
@@ -274,10 +274,10 @@ function answer(i){
  stopAudio();sound(ok);
  let hit=0,healed=0;
  if(ok){
- b.combo++;b.correct++;b.money+=((S.hero===2?4:2)+elementalPower(2))*(b.mode==='quest'&&b.hard?2:1);
- if(b.combo%2===0&&b.hp<b.max){healed=Math.min(b.max-b.hp,(S.hero===0?1:0)+elementalPower(0));b.hp+=healed}
+ b.combo++;b.correct++;b.money+=(2+power(2))*(b.mode==='quest'&&b.hard?2:1);
+ if(b.combo%2===0&&b.hp<b.max){healed=Math.min(b.max-b.hp,power(0));b.hp+=healed}
  if(b.combo%3===0&&b.mode==='quest')b.shield=true;
- const dmg=b.mode==='quest'?10+(S.hero===1?2:0)+(S.hero===4&&b.combo%2===0?8:0)+(elementalPower(1)?1+elementalPower(1):0)+(b.combo%2===0?fireBonus(elementalPower(4)):0)+(S.form>=3?S.form===4?6:2:0)+(b.combo%3===0?3:0):10;
+ const dmg=b.mode==='quest'?10+power(1)+(b.combo%2===0?power(4):0)+(S.form>=3?S.form===4?6:2:0)+(b.combo%3===0?3:0):10;
  hit=Math.min(dmg,b.mp);b.mp-=hit;
  track.miss=track.miss.filter(v=>v!==q.id&&(!q.word||lesson(v,g).word!==q.word))
  }else{

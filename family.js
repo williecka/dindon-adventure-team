@@ -86,6 +86,22 @@ function playerTools(){
  if(b)return '<p>回小屋後，可以輸入優惠碼或重置帳號。</p>';
  return '<div class="playerTools"><strong>'+escapeName(currentPlayer().name)+' · '+grades[g]+'</strong><div class="row">'+action('coupon','輸入優惠碼','','primary')+action('resetChild','重置帳號','','caution')+'</div></div>'
 }
+function unlockTestGrade(previous){
+ const state=previous?structuredClone(previous):fresh();
+ state.xp=state.xp.map(n=>Math.max(5,n));
+ state.gardens??=crew.map(()=>[]);
+ state.ownedDecor??=crew.map(()=>[]);
+ state.drawings??=[];
+ initKit(state);
+ for(let i=0;i<crew.length;i++){
+  for(const n of [2,3])state.kit[specialty(i,n)]||=1
+ }
+ for(const id of [15,16,17])state.kit[id]||=1;
+ state.revive=true;
+ house.unlockItems(state);
+ state.coins=9999;
+ return state
+}
 function childToolsAction(a){
  if(b||!['coupon','redeem','resetChild','confirmReset'].includes(a))return false;
  const name=escapeName(currentPlayer().name);
@@ -113,11 +129,8 @@ function childToolsAction(a){
  if(reset){
  next.grade=0;message='已重置「'+name+'」的遊戲進度。'
  }else if(code==='test123'){
- for(let i=0;i<grades.length;i++){
- const state=next.saves[i]||fresh();
- next.saves[i]={...state,xp:state.xp.map(n=>Math.max(5,n))}
- }
- message='所有年級的五隻恐龍都已解鎖載具、機甲和五龍合體！'
+ next.saves=grades.map((_,i)=>unlockTestGrade(data.saves[i]));
+ message='所有年級都已解鎖五龍王和全部型態！<br>已領取全部裝備、家具、擺飾、影片和復活果露。<br>每個年級有 9,999 枚金幣。'
  }else{
  next.saves[g]={...S,coins:S.coins+9999};
  message=grades[g]+'獲得 9,999 枚金幣！<br>現在有 '+next.saves[g].coins.toLocaleString('zh-TW')+' 枚。'

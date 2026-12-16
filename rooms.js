@@ -4,7 +4,7 @@ const house=(()=>{
  const costs=[28,24,12,22,38,28,24,28,20,20,14,30,18,22,12,9];
  const fees=[0,60,120,180,240,300,360];
  const films=['沃特數泡泡','法亞追雲朵'],groups=['家具','家電','擺飾','影片','擴建'];
- const size=()=>8+S.house.level*2;
+ const size=(room=S.house)=>8+room.level*2;
  const span=(i,flip=false)=>{
   const dims=({0:[2,3],1:[3,1],3:[2,1],4:[2,1],11:[2,1],12:[2,1],13:[2,2],18:[2,2],23:[2,1],28:[2,2],38:[2,2],43:[2,2]})[i]||[1,1];
   return flip?dims.reverse():dims
@@ -21,43 +21,43 @@ const house=(()=>{
   const [w,h]=spanOf(id,turn);
   return {id,x:p%32,y:Math.floor(p/32),turn,w,h}
  }
- function placed(except=-1){
-  return S.house.placed.flatMap((p,i)=>p<0||i===except?[]:[item(i,p,S.house.turn[i])])
+ function placed(except=-1,room=S.house){
+  return room.placed.flatMap((p,i)=>p<0||i===except?[]:[item(i,p,room.turn[i])])
  }
- function fits(o,list=placed(o.id)){
-  return o.x>=0&&o.y>=0&&o.x+o.w<=size()&&o.y+o.h<=size()&&!list.some(a=>o.x<a.x+a.w&&o.x+o.w>a.x&&o.y<a.y+a.h&&o.y+o.h>a.y)
+ function fits(o,list=placed(o.id),limit=size()){
+  return o.x>=0&&o.y>=0&&o.x+o.w<=limit&&o.y+o.h<=limit&&!list.some(a=>o.x<a.x+a.w&&o.x+o.w>a.x&&o.y<a.y+a.h&&o.y+o.h>a.y)
  }
- function find(id,turn,px=0,py=0){
-  const list=placed(id),n=size();
-  if(id<0&&fits(item(id,pack(px,py),turn),list))return {x:px,y:py};
+ function find(id,turn,px=0,py=0,room=S.house){
+  const list=placed(id,room),n=size(room);
+  if(id<0&&fits(item(id,pack(px,py),turn),list,n))return {x:px,y:py};
   let best,dist=Infinity;
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
    const o=item(id,pack(x,y),turn),d=(px-x)**2+(py-y)**2;
-   if(d<dist&&fits(o,list)){best=o;dist=d;if(!d)return best}
+   if(d<dist&&fits(o,list,n)){best=o;dist=d;if(!d)return best}
   }
   return best
  }
- function init(){
-  const old=S.house;
+ function init(state=S){
+  const old=state.house;
   if(old?.layout===2){old.copies??=[];return}
   // Keep each child's existing ownership, including stored decorations and previously paid upgrades.
   const prev=old?.placed.slice()||goods.map(()=>-2);
   if(!old){
    for(let z=0;z<6;z++)for(let k=0;k<5;k++){
-    const i=16+z*5+k,p=S.gardens[z].indexOf(k);
+    const i=16+z*5+k,p=state.gardens[z].indexOf(k);
     if(p>=0)prev[i]=z*100+p;
-    else if(S.ownedDecor[z].includes(k))prev[i]=-1
+    else if(state.ownedDecor[z].includes(k))prev[i]=-1
    }
    for(const i of [8,9,10,11,12,15])prev[i]=0
   }
-  S.house={layout:2,copies:[],level:old?.level||0,films:old?.films||[false,false],placed:prev.map(p=>p===-2?-2:-1),turn:goods.map(()=>false),frame:S.drawings.findIndex(Boolean)};
-  const n=size(),spots={0:[n-2,1],1:[0,1],3:[2,0],4:[0,n-3],8:[1,2],9:[0,n-2],10:[0,0],11:[3,0],12:[n-2,3],15:[n-3,n-2]};
+  state.house={layout:2,copies:[],level:old?.level||0,films:old?.films||[false,false],placed:prev.map(p=>p===-2?-2:-1),turn:goods.map(()=>false),frame:state.drawings.findIndex(Boolean)};
+  const n=size(state.house),spots={0:[n-2,1],1:[0,1],3:[2,0],4:[0,n-3],8:[1,2],9:[0,n-2],10:[0,0],11:[3,0],12:[n-2,3],15:[n-3,n-2]};
   const ids=goods.map((_,i)=>i).filter(i=>prev[i]>=0).sort((a,b)=>span(b).reduce((x,y)=>x*y)-span(a).reduce((x,y)=>x*y));
   for(const id of ids){
    const p=prev[id],zone=Math.floor(p/100);
    const [x,y]=spots[id]||[zone%3*3+p%10,Math.floor(zone/3)*5+Math.floor(p%100/10)];
-   const o=find(id,id===12,x,y)||find(id,id!==12,x,y);
-   if(o){S.house.placed[id]=pack(o.x,o.y);S.house.turn[id]=o.turn}
+   const o=find(id,id===12,x,y,state.house)||find(id,id!==12,x,y,state.house);
+   if(o){state.house.placed[id]=pack(o.x,o.y);state.house.turn[id]=o.turn}
   }
  }
  function open(store=false){
@@ -174,7 +174,7 @@ const house=(()=>{
   }
  }
  function gallery(){
-  panel('共用小屋的掛畫','<p>選一幅畫掛到牆上，或挑一位夥伴一起畫。</p><div class="roomCards">'+decor.map((_,i)=>`<div class="furnCard">${S.drawings[i]?'<img src="'+S.drawings[i]+'" alt="畫作">':art(i,i===5?4:1)}<b>${zoneName(i)}</b>${S.drawings[i]?action('rmFrame','掛上',i,'primary'):''}${action('rmDraw','畫畫',i)}</div>`).join('')+'</div>'+action('rmBack','回小屋'))
+  panel('共用小屋的掛畫','<p>選一幅畫掛到牆上，或挑一位夥伴一起畫。</p><div class="roomCards">'+decor.map((_,i)=>`<div class="furnCard">${S.drawings[i]?'<img src="'+S.drawings[i]+'" alt="畫作">':formPreview(i===5?S.hero:i,i===5?4:1)}<b>${zoneName(i)}</b>${S.drawings[i]?action('rmFrame','掛上',i,'primary'):''}${action('rmDraw','畫畫',i)}</div>`).join('')+'</div>'+action('rmBack','回小屋'))
  }
  function act(a,i){
   if(a==='rmEnter')return open();
@@ -222,5 +222,11 @@ const house=(()=>{
   const k=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].indexOf(e.key);
   if(k>=0){e.preventDefault();act('rmNudge',k)}
  });
- return {init,open,act}
+ function unlockItems(state){
+  init(state);
+  // Missing furniture goes into storage, preserving existing positions, rotations and duplicates.
+  state.house.placed=state.house.placed.map(p=>p===-2?-1:p);
+  state.house.films=films.map(()=>true)
+ }
+ return {init,open,act,unlockItems}
 })();

@@ -313,3 +313,5 @@ nav button .dressed{width:2.05em;height:2.05em;flex:none}
 .dressed[data-soul="0"] .aqua49 .reflection{filter:brightness(1.55) drop-shadow(0 0 6px #18dffc)}
 @keyframes glance49{0%{transform:translateX(0)}34%,100%{transform:translateX(var(--travel))}}
 
+
+#pop .dressed.mysteryForm{filter:brightness(0) saturate(100%) invert(18%) sepia(35%) saturate(1176%) hue-rotate(172deg) drop-shadow(0 2px 1px #576f9080)}

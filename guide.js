@@ -39,10 +39,20 @@ const voices=[
 ];
 const forForm=(i,n)=>voices[i][n];
 
+function formPreview(i,n){
+ const locked=n>maxForm(i);
+ if(!locked)return dressed(i,n);
+ return dressed(i,n,false,false,false,false).replace('class="dressed','class="mysteryForm dressed')
+}
+function fusionProgress(){
+ const pending=crew.map((c,i)=>S.xp[i]<5?c[1]:null).filter(Boolean);
+ return '機甲 '+(crew.length-pending.length)+' / 5　'+(pending.length?'還差'+pending.join('、')+'。':'全員到齊！')
+}
 function unlockText(i,n){
+ if(n===4&&maxForm(i)<4)return '每隻恐龍成長值達 5 點就能合體。<br>'+fusionProgress();
+
  if(!maxForm(i))return '再通過 '+Math.max(0,i-S.clears)+' 關，讓'+crew[i][1]+'孵化。';
  if(!n)return '已孵化，選擇右邊的夥伴就能出動。';
- if(n===4&&maxForm(i)<4)return '五位夥伴都取得機甲就能合體。目前有 '+S.xp.filter(x=>x>=5).length+' 位。';
  if(n>maxForm(i))return '再拿 '+((n===2?2:5)-S.xp[i])+' 點成長值就能解鎖。每次通關可得 1 點。';
  return [null,'', '搭乘載具，多 1 顆心。','機甲多 1 顆心，每次攻擊再加 2 點。','合體多 1 顆心，每次攻擊再加 6 點。'][n]
 }
@@ -51,10 +61,11 @@ function team(i=S.hero,n=i===S.hero?S.form:Math.min(1,maxForm(i))){
  candidate={i,n};
  const c=crew[i],f=maxForm(i),available=n>0&&n<=f,[line,intro]=forForm(i,n);
  const heads=crew.map((r,k)=>action('pet',art(k,maxForm(k)?1:0)+r[1],k,k===i?'selected':'')).join('');
- const forms=[0,1,2,3,4].map(k=>`<button class="form ${n===k?'selected':''}" data-act="form" data-i="${k}" aria-pressed="${n===k}">${dressed(i,k)}${formName(i,k)}<small>${!k&&f?'已孵化':k>f||!k?icon('lock'):S.hero===i&&S.form===k?'出動中':n===k?'已選擇':'可選'}</small></button>`).join('');
- const introBox=`<div class="bio">${dressed(i,n)}<div><b>${n===4?'五龍王 · '+c[1]+'帶隊':c[1]+' '+c[2]+' · '+c[3]+'系'+formName(i,n)}</b><strong>「${line}」</strong><span>${intro}</span></div></div>`;
+ const forms=[0,1,2,3,4].map(k=>`<button class="form ${n===k?'selected':''}" data-act="form" data-i="${k}" aria-pressed="${n===k}">${formPreview(i,k)}${formName(i,k)}<small>${!k&&f?'已孵化':k>f||!k?icon('lock'):S.hero===i&&S.form===k?'出動中':n===k?'已選擇':'可選'}</small></button>`).join('');
+ const introBox=`<div class="bio">${formPreview(i,n)}<div><b>${n===4?'五龍王 · '+c[1]+'帶隊':c[1]+' '+c[2]+' · '+c[3]+'系'+formName(i,n)}</b><strong>「${line}」</strong><span>${intro}</span></div></div>`;
  const equipped=n>=2&&worn(specialty(i,n))?'<br>已穿戴 '+special(i,n).title+' · '+special(i,n).desc:'';
- const info=`<p class="perk">${n===4?"五行星光":skills[i]} · ${c[10]}<br>成長值 ${S.xp[i]}　${unlockText(i,n)}${equipped}</p>`;
+ const skill=n?skills[i]+' · '+bonusText(i,innate[i][n])+'<br>':'';
+ const info='<p class="perk">'+skill+(n===4&&f<4?'':'成長值 '+S.xp[i]+'　')+unlockText(i,n)+equipped+'</p>';
  const buttons=available?action('deploy','選擇出動',i,'primary'):action('petBack',f?'選回已解鎖形態':'選回目前夥伴');
  panel('恐龍小隊',`<div class="tabs pets">${heads}</div>${introBox}<div class="forms">${forms}</div>${info}<div class="bottomActions">${action('close','取消')}${buttons}</div>`)
 }

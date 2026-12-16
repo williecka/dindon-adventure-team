@@ -9,20 +9,31 @@ const activeSkill=()=>worn(specialty())?special().title:S.form===4?'五行星光
 const worn=(id)=>S.kit[id]===2;
 const elementalPower=(i)=>worn(specialty())&&(S.form===4||S.hero===i)?S.form:0;
 const vehicleNames=['海龍浪潮炮','星環螺旋鑽','翠藤龍爪','琥珀龍牙鏟','赤焰鳳凰翼'];
-const fireBonus=tier=>[0,0,10,14,18][tier];
-const elementalText=(i,n)=>['每連對 2 題多回復 '+n+' 點體力','答對多打 '+(n+1)+' 點','答對多得 '+n+' 枚金幣','體力上限再加 '+n+' 點','每連對 2 題多打 '+fireBonus(n)+' 點'][i];
-function initKit(){
- if(!S.kit){
- const legacy=k=>S.slot===k?2:S.items.includes(k)?1:0;
- S.kit=[...Array(16).fill(legacy(3)),legacy(0),legacy(2)];
- S.slot=-1
+// Columns are egg, dinosaur, vehicle, mecha and the shared dragon king.
+const innate=[
+ [0,1,2,3,4], // recovery per two correct answers
+ [0,2,3,4,5], // extra damage per answer
+ [0,2,3,4,5], // coins
+ [0,2,3,4,5], // health
+ [0,5,6,7,8]  // extra damage per two correct answers
+];
+const fireBonus=tier=>[0,0,8,11,15][tier];
+const equipmentBonus=(i,tier)=>!tier?0:i===4?fireBonus(tier):tier+Number(i===1);
+const power=i=>(S.hero===i?innate[i][S.form]:0)+equipmentBonus(i,elementalPower(i));
+const bonusText=(i,v)=>['每連對 2 題回復 '+v+' 點體力','答對多打 '+v+' 點','答對多得 '+v+' 枚金幣','體力上限增加 '+v+' 點','每連對 2 題多打 '+v+' 點'][i];
+const elementalText=(i,n)=>bonusText(i,equipmentBonus(i,n));
+function initKit(state=S){
+ if(!state.kit){
+ const legacy=k=>state.slot===k?2:state.items.includes(k)?1:0;
+ state.kit=[...Array(16).fill(legacy(3)),legacy(0),legacy(2)];
+ state.slot=-1
  }
  // Imported legacy unlocks were free. Refund actual v4.4 dinosaur purchases once.
  for(let id=0;id<15;id+=3){
-  if(S.kit[id]&&!S.items.includes(3))S.coins+=30;
-  S.kit[id]=0
+  if(state.kit[id]&&!state.items.includes(3))state.coins+=30;
+  state.kit[id]=0
  }
- S.gardens[5]??=[];S.ownedDecor[5]??=[]
+ state.gardens[5]??=[];state.ownedDecor[5]??=[]
 }
 function special(i=S.hero,n=S.form){
  if(n<2)return null;
