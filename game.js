@@ -17,7 +17,7 @@ const missions=[
  '跟法亞飛越熔岩，從夜翼魔王身邊拿回最後的線索。',
  '把散落的故事頁帶回聖域，完成五行小隊的英語冒險。'
 ];
-const foes=['芽芽史萊姆','蝶翼小狐','水晶石怪','夜翼魔王'];
+
 
 const fresh=()=>({stage:0,stars:{},hero:0,form:1,xp:[0,0,0,0,0],coins:0,items:[],revive:false,slot:-1,miss:[],clears:0,hard:false,record:0});
 const key='dinodon-en-v1';
@@ -153,9 +153,11 @@ function home(){
  const prompt=document.createElement('span');
  prompt.textContent='今天想去哪裡冒險呢？';
  bubble.append(name,prompt);
- document.querySelector('#home .sign').after(bubble);
  const completed=journal.values(journal.daily()).filter((n,i)=>n>=journal.targets[i]).length;
- document.querySelector('#home .yard').insertAdjacentHTML('beforeend','<div class="bookDock">'+action('bookPage',icon('star')+'任務 '+completed+'/3',0)+action('bookPage',icon('book')+'圖鑑',1)+'</div>')
+ const sign=document.querySelector('#home .sign'),row=document.createElement('div');
+ row.className='bookDock';sign.before(row);
+ row.innerHTML=action('bookPage',icon('star')+'任務<small>'+completed+'/3</small>',0)+action('bookPage',icon('book')+'圖鑑',1);
+ row.firstElementChild.after(sign);row.after(bubble)
 }
 function talk(){
  const p=document.querySelector('.resident');p.classList.remove('bounce');void p.offsetHeight;p.classList.add('bounce');notice(partner()+'說「'+captainName()+'，'+forForm(S.hero,S.form)[0]+'」');sound()
@@ -218,8 +220,8 @@ function start(stage=track.stage,mode='quest',ids=[]){
  const hp=mode==='quest'?questHP(physical(),stats):physical();
  if(mode==='quest')track.visits=(track.visits||0)+1;
  track.lastSeen??=[];
- b={startedAt:Date.now(),stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,clock:2,strikes:0,hp,max:hp,stats,guard:0,charge:0,mp:stats.hp,total:stats.hp,money:0,enemy:boss(stage)?3:stage%3,recent:[],correct:0};
- if(mode!=='quest'){b.mp=b.total=ids.length*10;b.enemy=mode==='exam'?3:1}
+ b={startedAt:Date.now(),stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,clock:2,strikes:0,hp,max:hp,stats,guard:0,charge:0,mp:stats.hp,total:stats.hp,money:0,enemy:stage,recent:[],correct:0};
+ if(mode!=='quest'){b.mp=b.total=ids.length*10;b.enemy=world*6+(mode==='exam'?5:1)}
  game.dataset.world=world;
  let sky=document.createElement('div');sky.id='motes';sky.setAttribute('aria-hidden','true');game.prepend(sky);
  sky.innerHTML=Array.from({length:18},(_,i)=>'<i style="left:'+((i*37+4)%99)+'%;bottom:'+(33+i*17%52)+'%;animation-delay:-'+(i*.7)+'s"></i>').join('');
@@ -234,8 +236,10 @@ function fighters(){
  }
  $('hero').innerHTML=unit(true,partner(),b.hp,b.max,dressed(S.hero,S.form));
  $('hero').dataset.form=S.form;
- $('enemy').innerHTML=unit(false,foes[b.enemy],b.mp,b.total,'<img src="foe'+b.enemy+'.webp" alt="'+foes[b.enemy]+'">');
- $('enemy').classList.toggle('boss',b.enemy===3);
+ $('enemy').innerHTML=unit(false,wilds[b.enemy][0],b.mp,b.total,wildArt(b.enemy));
+ $('enemy').classList.toggle('boss',boss(b.enemy));
+ $('enemy').dataset.species=b.enemy;
+ $('enemy').dataset.gait=[1,5,8,15,16,17,24,31,35,37,39,40].includes(b.enemy)?'hover':[0,3,4,6,7,12,14,18,19,22,28,34,36].includes(b.enemy)?'hop':'stand';
  showIntent();
 }
 function next(){

@@ -34,14 +34,14 @@ function animateTurn({hit,loss,bonus,reduced,revived,skill,drain,effect}){
  function cast(retaliation){
  const source=retaliation?'enemy':'hero',target=retaliation?'hero':'enemy';
  $(source).classList.remove('ouch');$(source).classList.add('attack');
- if(retaliation)report(skill||['果凍彈','蝶翼旋風','晶石衝擊','暗夜波'][b.enemy],true);
- if(frames)burst(root,retaliation?5+b.enemy:S.hero,speed,token,retaliation?skill:null);
+ if(retaliation)report(skill||wilds[b.enemy][1],true);
+ if(frames)burst(root,retaliation?5+wilds[b.enemy][2]:S.hero,speed,token,retaliation?skill:null);
  wait(speed*.57,()=>{
  $(source).classList.remove('attack');
  if(!retaliation||loss)$(target).classList.add('ouch');
  let num=document.createElement('b');num.className=retaliation?'bad':'';num.textContent=retaliation?(loss?'−'+loss:'擋'):'−'+hit;root.append(num);
  if(retaliation){
- const move=skill||['果凍彈','蝶翼旋風','晶石衝擊','暗夜波'][b.enemy];
+ const move=skill||wilds[b.enemy][1];
  report(move+(loss?' −'+loss+' ♥':' · 不扣心')+(drain||effect?'<br>':'')+(drain?'回血 '+drain+' ':'')+(effect||''),true);
  if(reduced)report(bonus);
  if(revived)report((reduced?bonus+' · ':'')+'滿血復活！');
@@ -62,7 +62,9 @@ const kingBlade=new Image();kingBlade.src='blade491.webp';
 function burst(root,k,ms,token,skill=''){
  const cv=document.createElement('canvas'),rect=root.getBoundingClientRect(),w=rect.width,h=rect.height;
  if(!w||!h)return;
- const side=k>=5,king=!side&&S.form===4,armed=!side&&worn(specialty());
+ const side=k>=5;
+ if(side)k-=5;
+ const king=!side&&S.form===4,armed=!side&&worn(specialty());
  const box=id=>$(id).querySelector('.actor').getBoundingClientRect();
  const src=box(side?'enemy':'hero'),dst=box(side?'hero':'enemy');
  const px=b=>b.left-rect.left+b.width/2;
@@ -83,7 +85,7 @@ function burst(root,k,ms,token,skill=''){
  ['#751251','#db3e99','#ff99dd','#fff4ff'],['#064166','#069fa0','#55ffde','#eaffff'],
  ['#2e105c','#6527c4','#d28dff','#fff8ff'],['#352191','#8d71ff','#ffd05c','#ffffe9']
  ];
- const palette=palettes[king?9:spell===2?7:spell===5?4:k];
+ const palette=palettes[king?9:side?wilds[b.enemy][3]:k];
  const [dark,mid,light,white]=palette,pi=Math.PI,tau=pi*2;
  const cut=v=>Math.max(0,Math.min(1,v)),out=v=>1-(1-cut(v))**3;
  const at=(x,y,s,a,fn)=>{c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);fn();c.restore()};

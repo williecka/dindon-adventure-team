@@ -7,10 +7,10 @@ function lifeBar(hp,max,hero){
 // A perfect run can always win with starting health, even without items.
 const bossArts=[
  {name:'夜翼重擊',hint:'答錯加重傷害'},
- {name:'吸星術',hint:'答錯首領回血',heal:8},
- {name:'水晶護壁',hint:'答錯下次少打 4 點',guard:4},
- {name:'疾風追擊',hint:'答錯下回合再攻',quick:true},
- {name:'星核蓄力',hint:'答錯下次反擊加 2',charge:2},
+ {name:'森靈回春',hint:'答錯首領回血',heal:8},
+ {name:'冰晶護壁',hint:'答錯下次少打 4 點',guard:4},
+ {name:'獅吼追擊',hint:'答錯下回合再攻',quick:true},
+ {name:'紫晶蓄力',hint:'答錯下次反擊加 2',charge:2},
  {name:'熔岩護甲',hint:'答錯回血又減傷',heal:6,guard:6},
  {name:'星蝕風暴',hint:'答錯回血又追擊',heal:10,quick:true}
 ];
