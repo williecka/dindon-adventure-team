@@ -1,7 +1,7 @@
 'use strict';
 // Stable expanded IDs are numeric within each subject. Legacy IDs still resolve for old notebooks.
 const libraries=new Map();
-function library(s,j,hard){
+function legacyBank(s,j,hard){
  const key=s+'-'+j+'-'+Number(hard);
  if(libraries.has(key))return libraries.get(key);
  const rows=[],seen=new Set(),count=j<2?3:4;
@@ -41,7 +41,7 @@ function library(s,j,hard){
 }
 function expanded(id,j){
  const hard=id.startsWith('X'),pos=hard?2:1,index=Number(id.slice(pos))-5000;
- const row=library(hard?+id[1]:'dMLAN'.indexOf(id[0]),j,hard)[index];
+ const row=legacyBank(hard?+id[1]:'dMLAN'.indexOf(id[0]),j,hard)[index];
  return {...row,choices:row.draw?row.choices:mix(row.choices)}
 }
 function deal(s,j,hard,path){
@@ -61,13 +61,13 @@ function nextLesson(){
  if(b.mode!=='quest')return b.ids[b.at];
  // One spaced review at most every fourth adventure. Never reinsert a question from this round.
  if(b.at===2&&track.visits%4===0){
-  const missed=track.miss.filter(id=>{const t=lesson(id,g);return (t.tier==null||t.tier===b.world)&&id.startsWith('X')===b.hard&&!b.recent.includes(id)&&!track.lastSeen.includes(id)});
+  const missed=track.miss.filter(id=>{const t=lesson(id,g);return t.tier===b.world&&Number(id.slice(b.hard?2:1))>=10000&&id.startsWith('X')===b.hard&&!b.recent.includes(id)&&!track.lastSeen.includes(id)});
   if(missed.length)return choose(missed)
  }
  // Interleave application tasks without changing the selected course or grade.
  if(b.hard){
   const interval=b.world<2?4:b.world<5?3:2;
-  if(b.at%interval===(subject===3||boss(b.stage)?0:1))return bridgeDeal(subject,g,b.world)
+  if(b.at%interval===1)return bridgeDeal(subject,g,b.world)
  }
  return trailDeal(subject,g,b.hard,track,journal.stage(b.stage),b.stage)
 }

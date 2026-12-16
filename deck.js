@@ -48,9 +48,11 @@ function renderChoices(t){
  const prompt=t.photo?token(t.photo-1):t.sequence?`<span class="sequence" style="--count:${t.sequence.length}">${t.sequence.map((c,i)=>(i===t.sequence.length/2&&t.sequence.includes('？')&&/兩組|對稱|兩端/.test(t.prompt)?'<i class="split60" aria-hidden="true"></i>':'')+(c in pictures?token(pictures[c]):c)).join('')}</span>`:'';
  const arrows='↑→↓←',hasPictures=t.choicePics||t.a in pictures||arrows.includes(t.a);
  const styles=[t.choices.includes('一樣大')?'compare':'',hasPictures?'illustrated':'',t.choices.length===4?'four':'',t.choices.every(a=>a.length<=3)?'short':'',t.choices.some(a=>a.length>=12)?'verbose':''];
+ const pairs=t.choices.every(c=>/^[^、]{1,6}、[^、]{1,6}$/.test(c));
+ if(pairs)styles.push('pairs61');
  const buttons=t.choices.map((c,i)=>{
  const key='ABCD'[i],image=t.choicePics?token(t.choicePics[c]-1,c):c in pictures?token(pictures[c]):arrows.includes(c)?direction(arrows.indexOf(c)):'';
- return `<button data-act="answer" data-i="${i}" aria-label="${key} ${describe(c)}"><small>${key}</small>${image||c}</button>`
+ return `<button data-act="answer" data-i="${i}" aria-label="${key} ${describe(c)}"><small>${key}</small>${image||(pairs?c.replace('、','、<wbr>'):c)}</button>`
  });
  const sum=g===1&&!prompt&&t.prompt&&t.prompt.match(/^(\d+) ([＋−]) (\d+) ＝ [？?]$/);
  let dots='';

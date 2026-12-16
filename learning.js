@@ -94,9 +94,9 @@ function earlyLogic({j,hard,rows,rand,quiz,pick}){
 function rankedStagePool(rows,stage,anchor,s,j){
  // Keep the requested world as the anchor; adjust complexity inside it.
  const world=Math.floor(Math.max(0,Math.min(41,anchor))/6);
- const bucket=rows.map((t,i)=>({i,t})).filter(o=>s===1&&world<3?o.t.tier===0&&+o.t.a>=world+1&&+o.t.a<=world+3:o.t.tier===world);
+ const bucket=rows.map((t,i)=>({i,t})).filter(o=>o.t.tier===world);
  bucket.sort((a,b)=>(a.t.rank??challengeWeight(a.t,s,j))-(b.t.rank??challengeWeight(b.t,s,j)));
- const size=Math.min(bucket.length,Math.max(16,Math.ceil(bucket.length*(s===1?.8:.55))));
+ const size=Math.min(bucket.length,Math.max(Math.min(14,bucket.length),Math.ceil(bucket.length*.60)));
  const progress=Math.max(0,Math.min(1,((anchor%6)+(stage-anchor)/3)/5));
  const start=Math.round((bucket.length-size)*progress);
  return bucket.slice(start,start+size).map(o=>o.i)

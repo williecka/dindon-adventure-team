@@ -112,7 +112,7 @@ function wordClass(word){
 // Stable catalogue lookup for a specific stage and turn. Live sessions use deal() instead.
 function questionId(s,j,stage,turn,hard=false){
  const list=library(s,j,hard);
- return list[(stage*12+turn)%list.length].id
+ const band=trailPool(s,j,hard,stage);return list[band[turn%band.length]].id
 }
 function lesson(id,j){
  const t=storedLesson(id,j);
@@ -120,6 +120,7 @@ function lesson(id,j){
  return t
 }
 function storedLesson(id,j){
+ if(Number(id.slice(id[0]==='X'?2:1))>=10000)return courseLesson(id,j);
  if(/^X[0-4]C/.test(id))return bridgeLesson(id,j);
  if(Number(id.slice(id[0]==="X"?2:1))>=5000)return expanded(id,j);
  if(id[0]==="X")return expert(id,j);

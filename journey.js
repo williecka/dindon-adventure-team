@@ -1,6 +1,6 @@
 'use strict';
 // Sort references, never the original catalogues. Notebook IDs must keep resolving to the original prompt.
-const difficultyOrder=new WeakMap();
+
 function challengeWeight(q,s,j){
  const p=q.prompt||'',nums=p.match(/\d+(?:\.\d+)?/g)?.map(Number)||[];
  if(s===0){
@@ -30,18 +30,7 @@ function challengeWeight(q,s,j){
 }
 function trailPool(s,j,hard,stage,anchor=stage){
  const rows=library(s,j,hard);
- if(rows[0].tier!=null)return rankedStagePool(rows,stage,anchor,s,j);
- if(!difficultyOrder.has(rows)){
-  const ranked=rows.map((q,i)=>({i,score:challengeWeight(q,s,j)})).sort((a,b)=>a.score-b.score);
-  difficultyOrder.set(rows,ranked.map(o=>o.i))
- }
- const order=difficultyOrder.get(rows),width=Math.min(rows.length,Math.max(22,Math.ceil(rows.length*.24)));
- const from=Math.round((order.length-width)*stage/41);
- // When practice reaches an end of the map, favour the lower or upper
- // part of that pool without pulling questions from another grade.
- const length=Math.min(order.length,Math.max(22,width+Math.min(0,from,order.length-width-from)));
- const start=Math.min(order.length-length,Math.max(0,from));
- return order.slice(start,start+length)
+ return rankedStagePool(rows,stage,anchor,s,j)
 }
 function trailDeal(s,j,hard,path,stage,anchor=stage){
  const rows=library(s,j,hard),band=trailPool(s,j,hard,stage,anchor),field=hard?'advancedDeck':'basicDeck';
@@ -65,7 +54,7 @@ function trailDeal(s,j,hard,path,stage,anchor=stage){
 // C IDs encode a fixed, reproducible integrated exercise within the selected grade, course and region.
 const bridges=['英語 × 數學','數學 × 自然','邏輯 × 數學','畫圖 × 邏輯','自然 × 數學'];
 const bridgeCache=new Map();
-function bridgeRows(s,j,w){
+function legacyBridge(s,j,w){
  const key=[s,j,w].join('/');
  if(bridgeCache.has(key))return bridgeCache.get(key);
  const rows=[],seen=new Set(),count=j<2?3:4;
@@ -190,11 +179,12 @@ function bridgeRows(s,j,w){
  bridgeCache.set(key,rows);return rows
 }
 function bridgeLesson(id,j){
- const [w,n]=id.slice(3).split('-').map(Number),t=bridgeRows(+id[1],j,w)[n];
+ const [w,n]=id.slice(3).split('-').map(Number),t=legacyBridge(+id[1],j,w)[n];
  return {...t,choices:t.draw?t.choices:mix(t.choices)}
 }
 function bridgeDeal(s,j,w){
- const rows=bridgeRows(s,j,w);
+ const all=bridgeRows(s,j,w);
+ const rows=rankedStagePool(all,journal.stage(b.stage),b.stage,s,j).map(i=>all[i]);
  const pool=rows.filter(t=>!track.lastSeen.includes(t.id)&&!b.recent.includes(t.id));
  return choose(pool.length?pool:rows.filter(t=>t.id!==b.recent.at(-1))).id
 }

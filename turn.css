@@ -135,3 +135,9 @@
 #game #question .ask .sequence:has(.split60) .token{width:min(4.6svh,calc((65vw - 18px) / var(--count) - 2px),48px)}
 @media (orientation:landscape) and (max-height:500px){#game #question .ask .sequence:has(.split60) .token{width:min(5.6svh,6vw)}}
 #game #question .sequence:has(.split60){font-size:clamp(17px,min(6vw,3.2svh),29px);line-height:1.15}
+
+/* Keep the two concepts together at small phone widths. */
+@media(max-width:440px) and (orientation:portrait){
+ #game #question .answers.four.pairs61 button:not(:has(.token)){font-size:clamp(14px,4.1vw,18px);padding:1px 2px 1px 24px;line-height:1.1;word-break:keep-all}
+ #game #question .answers.four.verbose:not(.pairs61) button{padding:1px 3px 1px 23px;line-height:1.06}
+}
