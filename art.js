@@ -29,7 +29,7 @@ function gridArt(values,size,edit=false){
 function paintTask(){
  const root=$('question');root.classList.add('drawing');
  const same=paint?.id===q.id&&paint?.retry;
- if(!same)paint={id:q.id,values:q.starter?q.model.slice():q.model.map(()=>false),retry:false};
+ if(!same)paint={id:q.id,values:q.seedGrid?q.seedGrid.slice():q.starter?q.model.slice():q.model.map(()=>false),retry:false};
  paint.retry=false;
  root.innerHTML='<div class="ribbon">'+icon('star')+q.mode+icon('star')+'</div><div class="drawingBody"><div>範例'+gridArt(q.model,q.size)+'</div><div>你的圖'+gridArt(paint.values,q.size,true)+'</div><div class="brushes"><span>點格子上色<br>再點可擦掉</span>'+action('clearGrid','重畫')+action('checkGrid','完成送出','','primary')+'</div></div><div id="feedback" role="status"></div>';
  const area=root.querySelector('.edit');
@@ -48,7 +48,8 @@ function drawAction(a){
  if(a==='clearGrid'){paint=null;paintTask();return}
  if(diff.length){
  diff.forEach(i=>cells[i].classList.add('mark'));paint.retry=b.mode==='quest';
- q.why='橘框裡還有 '+diff.length+' 格要調整。'
+ const missing=diff.filter(i=>q.target[i]).length,extra=diff.length-missing;
+ q.why=(missing?'補 '+missing+' 格':'')+(missing&&extra?'、':'')+(extra?'擦掉 '+extra+' 格':'')+'。'+(q.tip||'看橘框再試一次。')
  }
  cells.forEach(e=>e.disabled=true);answer(diff.length?1:0)
 }

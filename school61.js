@@ -12,7 +12,7 @@ function bridgeRows(s,j,w){
  if(!courseCache.has(key))courseCache.set(key,unitRows(s,j,true,w,true));
  return courseCache.get(key)
 }
-function unitRows(s,j,h,w,cross){
+function originalRows(s,j,h,w,cross){
  let seed=43103+s*491+j*113+w*831+Number(h)*401+Number(cross)*83;
  const R=n=>(seed=seed*48271%2147483647)%n;
  const shuffle=xs=>{let a=xs.slice();for(let i=a.length-1;i>0;i--){const k=R(i+1);[a[k],a[i]]=[a[i],a[k]]}return a};
@@ -94,7 +94,8 @@ function foundation({s,j,h,w,put,shuffle,R,ask,num}){
  }
 }
 function courseLesson(id,j){
- const hard=id[0]==='X',s=hard?+id[1]:'dMLAN'.indexOf(id[0]),n=+id.slice(hard?2:1)-10000,w=Math.floor(n/1000);
+ const hard=id[0]==='X',s=hard?+id[1]:'dMLAN'.indexOf(id[0]),n=+id.slice(hard?2:1)-20000,w=Math.floor(n/1000);
+ if(n<0)return priorLesson(id,j);
  const t=n%1000>=500?bridgeRows(s,j,w)[n%500]:library(s,j,hard).find(t=>t.id===id);
  return {...t,choices:t.draw?t.choices:mix(t.choices)}
 }

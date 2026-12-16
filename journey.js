@@ -185,7 +185,10 @@ function bridgeLesson(id,j){
 function bridgeDeal(s,j,w){
  const all=bridgeRows(s,j,w);
  const rows=rankedStagePool(all,journal.stage(b.stage),b.stage,s,j).map(i=>all[i]);
- const pool=rows.filter(t=>!track.lastSeen.includes(t.id)&&!b.recent.includes(t.id));
- return choose(pool.length?pool:rows.filter(t=>t.id!==b.recent.at(-1))).id
+ const fresh=rows.filter(t=>!b.recent.includes(t.id)&&!track.lastSeen.includes(t.id));
+ const pool=fresh.length?fresh:rows.filter(t=>!b.recent.includes(t.id));
+ const different=pool.filter(t=>t.kind!==b.lastApplication);
+ const row=choose(different.length?different:pool.length?pool:rows);
+ b.lastApplication=row.kind;return row.id
 }
 

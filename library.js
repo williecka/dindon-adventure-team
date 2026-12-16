@@ -61,7 +61,7 @@ function nextLesson(){
  if(b.mode!=='quest')return b.ids[b.at];
  // One spaced review at most every fourth adventure. Never reinsert a question from this round.
  if(b.at===2&&track.visits%4===0){
-  const missed=track.miss.filter(id=>{const t=lesson(id,g);return t.tier===b.world&&Number(id.slice(b.hard?2:1))>=10000&&id.startsWith('X')===b.hard&&!b.recent.includes(id)&&!track.lastSeen.includes(id)});
+  const missed=track.miss.filter(id=>{const t=lesson(id,g);return t.tier===b.world&&Number(id.slice(b.hard?2:1))>=20000&&id.startsWith('X')===b.hard&&!b.recent.includes(id)&&!track.lastSeen.includes(id)});
   if(missed.length)return choose(missed)
  }
  // Interleave application tasks without changing the selected course or grade.

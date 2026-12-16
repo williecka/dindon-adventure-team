@@ -204,7 +204,7 @@ function spokenTW(t,solution=false){
  // A sequence is visual evidence. Never enumerate its pictures or give away the count.
  if(!solution&&t.label?.startsWith('找規律')&&!t.sequence)words=t.label+'。'+words;
  if(!solution&&subject===4&&g<2&&!t.choicePics&&!t.sequence&&!t.choices.some(c=>c in pictures))words+=' '+t.choices.join('，');
- return describe(words).replaceAll('數一數','鼠一鼠').replace(/(只|再|往前|往後|從兩端|一個一個|一起)數(?!字|量|學)/g,'$1鼠')
+ return describe(words).replace(/(食物鏈.*)/,v=>v.replaceAll('→','，下一位是')).replace(/從(前|後)數第/g,'從$1鼠第').replaceAll('數一數','鼠一鼠').replace(/(只|再|往前|往後|從兩端|一個一個|一起)數(?!字|量|學)/g,'$1鼠')
   .replace(/(^|[^0-9第.])2\s*(隻|條|個|顆|朵|張|輪|本|支|枚|人|台|格|組|次|袋|盒|杯)/g,'$1兩$2')
   .replace(/(\d+)\/(\d+)/g,'$2分之$1').replaceAll('＝','等於').replaceAll('□','空格').replaceAll('×','乘以').replaceAll('÷','除以').replaceAll('−','減').replaceAll('＋','加').replaceAll('↑','向上').replaceAll('→','向右').replaceAll('↓','向下').replaceAll('←','向左').replace(/\s+/g,' ').trim()
 }

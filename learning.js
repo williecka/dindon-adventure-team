@@ -98,7 +98,19 @@ function rankedStagePool(rows,stage,anchor,s,j){
  bucket.sort((a,b)=>(a.t.rank??challengeWeight(a.t,s,j))-(b.t.rank??challengeWeight(b.t,s,j)));
  const size=Math.min(bucket.length,Math.max(Math.min(14,bucket.length),Math.ceil(bucket.length*.60)));
  const progress=Math.max(0,Math.min(1,((anchor%6)+(stage-anchor)/3)/5));
- const start=Math.round((bucket.length-size)*progress);
- return bucket.slice(start,start+size).map(o=>o.i)
+ // Select a fixed quota per strategy, advancing within each sorted list.
+ // A harder band cannot lose a high-ranked strategy at the boundary.
+ const byKind=new Map();
+ for(const row of bucket){
+  if(!byKind.has(row.t.kind))byKind.set(row.t.kind,[]);
+  byKind.get(row.t.kind).push(row)
+ }
+ const selected=[];
+ for(const group of byKind.values()){
+  const take=Math.ceil(size*group.length/bucket.length);
+  const start=Math.round((group.length-take)*progress);
+  selected.push(...group.slice(start,start+take))
+ }
+ return selected.map(o=>o.i)
 }
 
