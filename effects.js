@@ -45,6 +45,7 @@ function burst(root,k,ms,token){
  cv.width=w*ratio;cv.height=h*ratio;root.append(cv);
  const c=cv.getContext('2d');c.scale(ratio,ratio);
  const r=Math.min(w/12,h/4,76),right=k<5;
+ const empowered=right&&worn(specialty()),fusion=S.form===4;
  if(!right){c.translate(w,0);c.scale(-1,1)}
  const colors=['#2adaff','#d9f3ff','#6fdf36','#f6af34','#ff5c16','#ad5bff','#ff90cf','#1cd9bb','#7838da'],tint=colors[k];
  const circle=(x,y,d,color,edge)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,Math.max(.1,d),0,Math.PI*2);c.fill();if(edge){c.strokeStyle=edge;c.lineWidth=1.7;c.stroke()}};
@@ -85,8 +86,58 @@ function burst(root,k,ms,token){
  circle(x,y,r*.32,k===4?'#ffcc36':tint,'white');circle(x,y,r*.16,'#fff9c4');
  if(k===4)for(let i=0;i<12;i++)circle(x-i*r*.12,y-r*.8*Math.abs(Math.sin(i+t*6)),r*.07,'#ffb235')
  }
+ if(empowered)relicStrike(c,fusion?5:k,S.form,x,y,r,t,v);
  if(t>.56)for(let i=0;i<20;i++){let a=i*2.4,dist=r*(t-.56)*(2+i%4);circle(w*.78+Math.cos(a)*dist,h*.65+Math.sin(a)*dist,r*tail*.23,i%2?'white':tint)}
  c.restore();if(t<1)requestAnimationFrame(draw);else cv.remove()
  }
  requestAnimationFrame(draw)
+}
+
+// Alternate arcs, facets and flight paths are drawn in field coordinates, independent of the pose.
+function relicStrike(c,element,form,x,y,r,t,v){
+ const blade=(a,length,color)=>{
+  c.save();c.rotate(a);c.fillStyle=color;c.strokeStyle='#ffffe9';c.lineWidth=.038;
+  c.beginPath();c.moveTo(-length,-.06);c.quadraticCurveTo(-.18,-.33,length,.04);
+  c.quadraticCurveTo(0,-.08,-length,-.06);c.fill();c.stroke();c.restore()
+ };
+ const color=elementLight[element],impact=Math.min(1,Math.max(0,(t-.52)*4));
+ c.save();c.translate(x,y);
+ const size=r*(form===2?.78:1.06)*(1+impact*.5);
+ c.scale(size,size);c.lineWidth=.065;c.shadowColor=color;c.shadowBlur=9;
+ c.strokeStyle=color;c.fillStyle=color;
+ switch(element){
+ case 0:
+  for(let a=0;a<3;a++){
+   c.rotate(Math.PI*2/3);c.beginPath();c.arc(0,0,.56+t*.1,t*9,t*9+1.71);c.stroke();
+   blade(t*9,.48,'#9fffff')
+  }break;
+ case 1:
+  for(let j=0;j<3;j++){
+   c.beginPath();c.ellipse(-.54+j*.46,0,.18,.8-.2*j,.24,0,Math.PI*2);c.stroke();
+   blade(t*10+j,.41,'#ffe949')
+  }break;
+ case 2:
+  for(let j=-1;j<=1;j++){
+   c.save();c.translate(0,j*(.45-.2*v));blade(-.62+j*.17,.94,'#b2ff3d');c.restore()
+  }break;
+ case 3:
+  for(let j=0;j<2;j++){
+   c.rotate(Math.PI/6);c.beginPath();
+   for(let m=0;m<=6;m++)c.lineTo((.63+j*.19)*Math.cos(m*Math.PI/3),(.63+j*.19)*Math.sin(m*Math.PI/3));
+   c.stroke()
+  }break;
+ case 4:
+  for(let s of [-1,1])blade(s*(1.32-.64*v),1.16,'#ff9b14');
+  break;
+ case 5:
+  for(let j=0;j<5;j++){
+   c.save();c.rotate(t*6+j*Math.PI*.4);
+   c.translate(.54,0);blade(.85,.59,gearColors[j]);c.restore()
+  }
+  if(t>.44){
+   c.rotate(-1.18+impact*.62);
+   gearColors.forEach((col,j)=>{c.translate(0,.075);c.shadowColor=col;blade(0,1.72-j*.09,col)})
+  }
+ }
+ c.restore()
 }

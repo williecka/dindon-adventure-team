@@ -1,6 +1,6 @@
 'use strict';
 function lifeBar(hp,max,hero){
- const bottle=hero&&S.revive&&b.mode==='quest'?token(170,'有復活果露'):'';
+ const bottle=hero&&S.revive&&b.mode==='quest'?relicIcon(13,'有復活果露'):'';
  return `<div class="meter ${hero?'heroBar':''}" aria-label="體力 ${hp} / ${max}">${icon('heart')}<div><i style="width:${100*hp/max}%"></i><b>${hp} / ${max}</b></div>${bottle}</div>`
 }
 function skillPlan(){
