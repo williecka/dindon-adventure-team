@@ -315,3 +315,5 @@ nav button .dressed{width:2.05em;height:2.05em;flex:none}
 
 
 #pop .dressed.mysteryForm{filter:brightness(0) saturate(100%) invert(18%) sepia(35%) saturate(1176%) hue-rotate(172deg) drop-shadow(0 2px 1px #576f9080)}
+
+.loot.breastplate{border-radius:50%;overflow:hidden;background:#fff4be;box-shadow:0 0 0 2px #c28d38}

@@ -3,7 +3,10 @@
 // Columns are egg, dinosaur, vehicle, upgraded vehicle, mecha, upgraded mecha. Fusion has its own pair.
 const poseSize=[[[320,399],[362,434],[479,435],[481,488],[432,506],[497,506]],[[296,361],[373,402],[407,436],[537,435],[450,608],[535,608]],[[278,371],[374,426],[448,409],[513,433],[431,570],[575,570]],[[306,389],[480,333],[487,401],[509,411],[442,460],[486,458]],[[292,361],[547,356],[467,322],[507,419],[464,585],[518,585]],[[619,740],[681,740]]];
 const artFile=(i,k)=>i===2&&k>=4?'wood51-'+(k-4)+'.webp':'r48-'+i+'-'+k+'.webp';
+const dinoWidth=[347,361,387,417,445];
+const dinoFile=i=>'dino52-'+i+'.webp';
 function asset(i,n,on=false){
+ if(n===1&&on)return dinoFile(i);
  if(i===0&&n===3)on=false;
  return n===4?'king491.webp':artFile(i,n<2?n:(n-1)*2+Number(on))
 }
@@ -11,6 +14,10 @@ const gearColors=['#00caff','#c780ff','#96eb19','#ffb415','#ff4b1d'];
 const elementLight=[...gearColors,'#ffda48'];
 const relicIcon=(k,label)=>sprite('relics48.webp',k%4*192,Math.floor(k/4)*192,192,192,768,768,label,'loot');
 function kitIcon(key,i,n){
+ if(!key&&n===1){
+  const [x,y,d]=[[198,211,101],[219,219,94],[253,224,104],[267,169,98],[244,172,92]][i];
+  return sprite(dinoFile(i),x,y,d,d,dinoWidth[i],poseSize[i][1][1],dinoNames[i],'loot breastplate')
+ }
  if(!key&&(n===4||i===0&&n===3))return '<img class="loot '+(n===4?'greatBlade':'')+'" src="'+(n===4?'blade491':'aqua49')+'.webp" alt="'+special(i,n).title+'">';
  return relicIcon(key?10+key:n===4?10:i+5*(n-2),slotTypes[key].item(i,n).title)
 }
@@ -39,21 +46,22 @@ function armament(king){
  const cannon='<image x="0" y="0" width="444" height="296" href="aqua49.webp"/>';
  return '<g class="aqua49" transform="translate(42 113) rotate(-2 30 180)">'+cannon+polish(cannon,[6,10,436,275],'#70edff')+'</g>'
 }
-function dressed(i,n,on=n>=2&&worn(specialty(i,n)),homeView=false,armor=worn(16),charm=worn(17)){
+function dressed(i,n,on=n>=1&&worn(specialty(i,n)),homeView=false,armor=worn(16),charm=worn(17)){
  if(!n)return art(i,0);
  const king=n===4,custom=king||n===3&&i===0,id=king?5:i;
  const k=king?0:n===1?1:(n-1)*2,poses=poseSize[id];
- const [w,h]=poses[k+Number(on&&!custom)],[uw,uh]=poses[k],[ew,eh]=poses[n===1?k:k+1];
+ const [uw,uh]=poses[k],[ew,eh]=n===1?[dinoWidth[i],uh]:poses[k+1];
+ const [w,h]=on&&!custom?[ew,eh]:[uw,uh];
  const W=Math.max(uw,ew),H=Math.max(uh,eh);
- const left=n===2&&i===4&&!on?15:n===3&&i===4&&!on?10:0;
+ const left=n===1?(W-w)/2:n===2&&i===4&&!on?15:n===3&&i===4&&!on?10:0;
  const label=[king?'五龍王':crew[i][1]+'・'+formName(i,n),on&&special(i,n).title,armor&&slotTypes[1].item().title,charm&&slotTypes[2].item().title].filter(Boolean).join('，');
  const source='<image x="'+left+'" y="'+(H-h)+'" width="'+w+'" height="'+h+'" href="'+asset(i,n,on)+'"/>';
  let layer=source.replace('<image ','<image class="bodyArt" ');
  if(on&&custom)layer+=armament(king);
  else if(on){
-  const [x,y,a,b]=reflectionAreas[i][n-2];
+  const [x,y,a,b]=n===1?[0,.4,1,.47]:reflectionAreas[i][n-2];
   layer+=polish(source,[x*W,y*H,a*W,b*H],elementLight[i]);
-  if(i===4)layer+=polish(source,[(1-a)*W,y*H,a*W,b*H],elementLight[i])
+  if(i===4&&n>1)layer+=polish(source,[(1-a)*W,y*H,a*W,b*H],elementLight[i])
  }
  return '<svg class="dressed'+(on?' mounted':'')+'" data-form="'+n+'" data-equipped="'+on+'" data-armor="'+armor+'" data-charm="'+charm+'" data-soul="'+id+'" style="--shine:'+elementLight[id]+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMax meet" role="img" aria-label="'+label+'">'+layer+'</svg>'
 }

@@ -1,7 +1,7 @@
 'use strict';
 // A turn may contain two sequential casts. A new screen cancels the previous turn.
-function animateTurn({hit,loss,healed,blocked,revived,skill,drain}){
- const token=++fxToken,root=$('fx'),back=loss||blocked;
+function animateTurn({hit,loss,healed,blocked,reduced,revived,skill,drain}){
+ const token=++fxToken,root=$('fx'),back=loss||blocked||reduced;
  const nextButton=$('feedback').querySelector('button');
  const frames=data.motion?1:0;
  const speed=hit&&back?565:680;
@@ -23,13 +23,14 @@ function animateTurn({hit,loss,healed,blocked,revived,skill,drain}){
  if(frames)burst(root,retaliation?5+b.enemy:S.hero,speed,token);
  wait(speed*.57,()=>{
  $(source).classList.remove('attack');
- if(!(retaliation&&blocked))$(target).classList.add('ouch');
- let num=document.createElement('b');num.className=retaliation?'bad':'';num.textContent=retaliation?(blocked?'盾':'−'+loss):'−'+hit;root.append(num);
+ if(!retaliation||loss)$(target).classList.add('ouch');
+ let num=document.createElement('b');num.className=retaliation?'bad':'';num.textContent=retaliation?(blocked?'盾':loss?'−'+loss:'擋'):'−'+hit;root.append(num);
  if(retaliation){
  const move=skill||['果凍彈','蝶翼旋風','晶石衝擊','暗夜波'][b.enemy];
- report(move+(blocked?' · 被擋下':' −'+loss+' ♥')+(drain?'<br>首領回復 '+drain+' 點':''),true);
+ report(move+(blocked?' · 被擋下':loss?' −'+loss+' ♥':' · 不扣心')+(drain?'<br>首領回復 '+drain+' 點':''),true);
+ if(reduced&&!revived)report('土系減傷 '+reduced+' 點');
  if(revived||blocked)report(revived?'復活果露 · 滿心！':'護盾格擋！');
- sound(blocked||revived);
+ sound(!loss||revived);
  }else report(activeSkill()+(healed?' +'+healed+' ♥':b.shield?' ＋護盾':''));
  if(retaliation||!back)update();
  else{const fill=$('enemy').querySelector('.meter div');fill.firstChild.style.width=b.mp/b.total*100+'%';fill.lastChild.textContent=b.mp+' / '+b.total}

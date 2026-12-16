@@ -94,7 +94,7 @@ function unlockTestGrade(previous){
  state.drawings??=[];
  initKit(state);
  for(let i=0;i<crew.length;i++){
-  for(const n of [2,3])state.kit[specialty(i,n)]||=1
+  for(const n of [1,2,3])state.kit[specialty(i,n)]||=1
  }
  for(const id of [15,16,17])state.kit[id]||=1;
  state.revive=true;

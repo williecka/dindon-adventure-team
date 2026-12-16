@@ -8,6 +8,9 @@ function skillPlan(){
  const damage=(b.hard?3:2);
  return {heavy,name:heavy?'夜翼重擊':'吸星術',damage,heal:heavy?0:8}
 }
+function damageAfterEarth(damage){
+ return Math.max(0,damage-power(3))
+}
 function showIntent(){
  const root=$('intent');
  root.className='cue';
@@ -20,6 +23,10 @@ function showIntent(){
  main=(soon?'這回合':'再'+b.clock+'回合')+'・'+plan.name;
  sub=b.shield?'護盾能擋下技能':soon?'答對扣 1，答錯扣 '+plan.damage:plan.heavy?'答錯會被反擊':'吸星術能幫首領回血';
  }
+ if(!b.shield&&power(3)){
+  const onMiss=damageAfterEarth(soon&&boss(b.stage)?skillPlan().damage:b.hard?2:1);
+  sub=soon?(onMiss?'答對不扣，答錯扣 '+onMiss:'土系守護，不扣心'):(onMiss?'答錯反擊扣 '+onMiss+' 點':'土系擋住反擊')
+ }
  root.classList.toggle('bigCast',boss(b.stage));
  root.innerHTML=`<div class="warning ${soon?'danger':''}"><strong>${main}</strong><small>${sub}</small></div>`
 }
@@ -31,13 +38,14 @@ function counter(ok){
  const blocked=b.shield;b.shield=false;
  if(skill)b.strikes++;
  if(!isBoss||skill)b.clock=2;
- const power=ok?1:skill?plan.damage:b.hard?2:1;
- const loss=blocked?0:Math.min(b.hp,power);
+ const raw=ok?1:skill?plan.damage:b.hard?2:1;
+ const reduced=blocked?0:raw-damageAfterEarth(raw);
+ const loss=blocked?0:Math.min(b.hp,raw-reduced);
  const drain=skill&&!ok&&!blocked?Math.min(b.total-b.mp,plan.heal):0;
  b.hp-=loss;b.mp+=drain;
  const revived=!b.hp&&!!S.revive;
  if(revived){S.revive=false;b.hp=b.max}
- return {blocked,loss,revived,drain,skill:skill?plan.name:''}
+ return {blocked,reduced,loss,revived,drain,skill:skill?plan.name:''}
 }
 function reportAnswer(i,ok,end,revived){
  const right='ABCD'[q.choices.indexOf(q.a)],picked='ABCD'[i];

@@ -1,44 +1,47 @@
 'use strict';
-// Each child's grade owns 10 elemental pieces (the 5 retired dinosaur slots stay reserved), one shared fusion and two universal slots.
+// Slots 0–14 hold three specialties per partner, followed by the shared king, armor and charm.
 // Inventory values are 0 missing, 1 stored, 2 equipped.
-const specialty=(i=S.hero,n=S.form)=>n<2?-1:n===4?15:3*i+n-1;
+const specialty=(i=S.hero,n=S.form)=>n<1?-1:n===4?15:3*i+n-1;
 const houseId=()=>S.form===4?5:S.hero;
 const homeScene=i=>(i===5?'team':crew[i][0])+'-arena.webp';
 const partner=()=>S.form===4?'五龍王':H[1];
 const activeSkill=()=>worn(specialty())?special().title:S.form===4?'五行星光':skills[S.hero];
 const worn=(id)=>S.kit[id]===2;
-const elementalPower=(i)=>worn(specialty())&&(S.form===4||S.hero===i)?S.form:0;
+const dinoNames=['湧泉波紋鎧','金角星鑽鎧','翠葉幸運鎧','琥珀岩盾鎧','焰羽鳳凰鎧'];
 const vehicleNames=['海龍浪潮炮','星環螺旋鑽','翠藤龍爪','琥珀龍牙鏟','赤焰鳳凰翼'];
 // Columns are egg, dinosaur, vehicle, mecha and the shared dragon king.
 const innate=[
- [0,1,2,3,4], // recovery per two correct answers
- [0,2,3,4,5], // extra damage per answer
- [0,2,3,4,5], // coins
- [0,2,3,4,5], // health
- [0,5,6,7,8]  // extra damage per two correct answers
+ [0,1,2,3,4], // water: every third correct answer, including interrupted runs
+ [0,1,2,3,4], // metal: extra damage per answer
+ [0,1,2,3,4], // wood: extra coins per answer
+ [0,1,2,3,4], // earth: damage reduction per hit
+ [0,3,6,8,11] // fire: consecutive pairs
 ];
-const fireBonus=tier=>[0,0,8,11,15][tier];
-const equipmentBonus=(i,tier)=>!tier?0:i===4?fireBonus(tier):tier+Number(i===1);
-const power=i=>(S.hero===i?innate[i][S.form]:0)+equipmentBonus(i,elementalPower(i));
-const bonusText=(i,v)=>['每連對 2 題回復 '+v+' 點體力','答對多打 '+v+' 點','答對多得 '+v+' 枚金幣','體力上限增加 '+v+' 點','每連對 2 題多打 '+v+' 點'][i];
-const elementalText=(i,n)=>bonusText(i,equipmentBonus(i,n));
+// The sword follows the team leader. Only the matching innate ability is doubled.
+const power=i=>S.hero===i?innate[i][S.form]*(worn(specialty())?2:1):0;
+const bonusText=(i,v)=>['每答對 3 題回復 '+v+' 顆心','答對多打 '+v+' 點','答對多得 '+v+' 枚金幣','每次受傷少扣 '+v+' 點','每連對 2 題多打 '+v+' 點'][i];
 function initKit(state=S){
  if(!state.kit){
  const legacy=k=>state.slot===k?2:state.items.includes(k)?1:0;
  state.kit=[...Array(16).fill(legacy(3)),legacy(0),legacy(2)];
  state.slot=-1
  }
- // Imported legacy unlocks were free. Refund actual v4.4 dinosaur purchases once.
- for(let id=0;id<15;id+=3){
-  if(state.kit[id]&&!state.items.includes(3))state.coins+=30;
-  state.kit[id]=0
+ // Retired dinosaur equipment used these slots before the new armor was introduced.
+ if(!state.dinoArmor){
+  for(let id=0;id<15;id+=3){
+   if(state.kit[id]&&!state.items.includes(3))state.coins+=30;
+   state.kit[id]=0
+  }
+  state.dinoArmor=true
  }
  state.gardens[5]??=[];state.ownedDecor[5]??=[]
 }
 function special(i=S.hero,n=S.form){
- if(n<2)return null;
- return {id:specialty(i,n),title:n===4?'五行擎天劍':n===2?vehicleNames[i]:crew[i][8],price:[0,0,55,90,150][n],
- desc:n===4?'體力 +4。答對多打 5 點、多得 4 枚金幣。每連對 2 題再多打 '+fireBonus(n)+' 點、多回復 4 點體力。':elementalText(i,n)}
+ if(n<1)return null;
+ const v=innate[i][n];
+ return {id:specialty(i,n),title:n===4?'五行擎天劍':n===3?crew[i][8]:n===2?vehicleNames[i]:dinoNames[i],price:[0,30,55,90,150][n],
+ desc:crew[i][3]+'系加倍 · '+bonusText(i,v*2)}
+
 }
 const slotTypes=[
  {label:'專屬',item:special},
@@ -64,12 +67,12 @@ function fittingAction(a,k){
 }
 function kitView(key){
  const {i,n}=fitting,hero=crew[i],scene=homeScene(n===4?5:i);
- if(n===1&&!key)key=1;
+
  const {id,title,price,desc}=slotTypes[key].item(i,n),eq=worn(id),owned=!!S.kit[id];
  const heads=crew.map((r,k)=>fittingButton('fitHero',k,art(k,maxForm(k)?1:0)+r[1],k===i,!maxForm(k))).join('');
  const forms=[1,2,3,4].map(k=>fittingButton('fitForm',k,formName(i,k),n===k,k>maxForm(i))).join('');
  const slots=slotTypes.map(({label,item},k)=>{
- if(!k&&n===1)return '';
+
  const gear=item(i,n),equipped=worn(gear.id);
  return action('showSlot',kitIcon(k,i,n)+'<span><strong>'+label+'</strong><small>'+(equipped?'✓ 已穿戴':S.kit[gear.id]?'已收起':'未購買')+'</small></span>',k,'kitSlot '+(k===key?'selected ':'')+(equipped?'equipped':''))
  }).join('');
@@ -79,7 +82,7 @@ function kitView(key){
  const preview='<div class="kitCard" data-slot="'+key+'" style="background-image:url('+scene+')">'+medallion(n===4?5:i)+control+trialNote(flags,i,n)+dressed(i,n,flags[0],false,flags[1],flags[2])+'</div>';
  return '<div class="fitHeads">'+heads+'</div><div class="fitForms">'+forms+'</div><div class="fitPreview">'+preview+'</div><div class="slots">'+slots+'</div>'+
  '<div class="gearInfo"><div><strong>'+title+'</strong><small>'+desc+'</small></div>'+action('kit',eq?'卸下':owned?'穿戴':'購買<br>'+icon('coin')+price,key,eq?'':'primary')+'</div>'+
- '<p class="kitHint">試穿不扣金幣。'+(n===1?'恐龍不需要專屬裝備。':n===4?'五色星光合在一起，點亮擎天劍！':'專屬裝備只給這台'+formName(i,n)+'使用。')+'護甲和飾品跨型態生效，不會遮住角色。</p>'+
+ '<p class="kitHint">試穿不扣金幣。'+(n===4?'擎天劍讓帶隊恐龍的特性加倍。':'專屬裝備只給'+crew[i][1]+'的'+formName(i,n)+'型態使用。')+'護甲和飾品跨型態生效，不會遮住角色。</p>'+
  '<div class="item"><span>'+relicIcon(13,'復活果露')+'</span><div><b>復活果露</b><small>體力用完時自動回滿一次。</small></div>'+(S.revive?'<b>已帶 1 瓶</b>':action('potion','購買<br>'+icon('coin')+'45',1))+'</div>'
 }
 function kitFooter(){
@@ -88,7 +91,7 @@ function kitFooter(){
 }
 function changeKit(key,confirmed=false){
  const {i,n}=fitting;
- if(!slotTypes[key]||n>maxForm(i)||n<1||(!key&&n===1))return;
+ if(!slotTypes[key]||n>maxForm(i)||n<1)return;
  const {id,title,price,desc}=slotTypes[key].item(i,n),owned=!!S.kit[id];
  if(!owned&&S.coins<price)return notice('還差 '+(price-S.coins)+' 枚金幣，先去冒險吧！');
  if(!owned&&!confirmed)return panel('購買並穿戴','<div class="kitConfirm">'+kitIcon(key,i,n)+'</div><h3>'+title+'</h3><p>'+(key?'所有型態共用':n===4?'五龍王專屬':crew[i][1]+'的'+formName(i,n)+'專屬')+'<br>'+desc+'</p><p>花 '+price+' 枚金幣，還剩 '+(S.coins-price)+' 枚。</p><div class="bottomActions">'+action('showSlot','取消',key)+action('acceptKit','確認購買',key,'primary')+'</div>');
