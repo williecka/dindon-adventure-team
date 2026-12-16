@@ -44,16 +44,10 @@ function formPreview(i,n){
  if(!locked)return dressed(i,n);
  return dressed(i,n,false,false,false,false).replace('class="dressed','class="mysteryForm dressed')
 }
-function fusionProgress(){
- const pending=crew.map((c,i)=>S.xp[i]<5?c[1]:null).filter(Boolean);
- return '機甲 '+(crew.length-pending.length)+' / 5　'+(pending.length?'還差'+pending.join('、')+'。':'全員到齊！')
-}
 function unlockText(i,n){
- if(n===4&&maxForm(i)<4)return '每隻恐龍成長值達 5 點就能合體。<br>'+fusionProgress();
-
  if(!maxForm(i))return '再通過 '+Math.max(0,i-S.clears)+' 關，讓'+crew[i][1]+'孵化。';
  if(!n)return '已孵化，選擇右邊的夥伴就能出動。';
- if(n>maxForm(i))return '再拿 '+((n===2?2:5)-S.xp[i])+' 點成長值就能解鎖。每次通關可得 1 點。';
+ if(n>maxForm(i))return requirement(i,n);
  return [null,'', '搭乘載具，多 1 顆心。','機甲多 1 顆心，每次攻擊再加 2 點。','合體多 1 顆心，每次攻擊再加 6 點。'][n]
 }
 let candidate,stepChoice,worldChoice;
@@ -65,9 +59,9 @@ function team(i=S.hero,n=i===S.hero?S.form:Math.min(1,maxForm(i))){
  const introBox=`<div class="bio">${formPreview(i,n)}<div><b>${n===4?'五龍王 · '+c[1]+'帶隊':c[1]+' '+c[2]+' · '+c[3]+'系'+formName(i,n)}</b><strong>「${line}」</strong><span>${intro}</span></div></div>`;
  const equipped=n>=1&&worn(specialty(i,n))?'<br>已穿戴 '+special(i,n).title+' · '+special(i,n).desc:'';
  const skill=n?'天生 · '+skills[i]+' · '+bonusText(i,innate[i][n])+'<br>':'';
- const info='<p class="perk">'+skill+(n===4&&f<4?'':'成長值 '+S.xp[i]+'　')+unlockText(i,n)+equipped+'</p>';
- const buttons=available?action('deploy','選擇出動',i,'primary'):action('petBack',f?'選回已解鎖形態':'選回目前夥伴');
- panel('恐龍小隊',`<div class="tabs pets">${heads}</div>${introBox}<div class="forms">${forms}</div>${info}<div class="bottomActions">${action('close','取消')}${buttons}</div>`)
+ const info='<p class="perk">'+skill+(n===4&&f<4?'':'累積 '+S.xp[i]+' 勝'+'　')+unlockText(i,n)+equipped+'</p>';
+ const buttons=available?action('deploy','確認出動',i,'primary'):f&&n>f?action('growHero','升級進化',i,'primary'):action('petBack',f?'選回已解鎖形態':'選回目前夥伴');
+ panel('冒險小隊',`<div class="tabs pets">${heads}</div>${introBox}<div class="forms">${forms}</div>${info}<div class="bottomActions">${action('close','取消')}${buttons}</div>`)
 }
 function approveDeploy(){
  const {i,n}=candidate;
@@ -92,7 +86,7 @@ function mapPanel(w=Math.floor(track.stage/6),step=Math.min(track.stage,w*6+5)){
 }
 function gradesPanel(choice=g){
  const rows=grades.map((n,i)=>action('pickGrade',n+'<small>'+pathways[subject][i]+'</small>',i,i===choice?'selected':'')).join('');
- panel('選擇學習年級','<p>每個年級各自存檔。選好後按「確定年級」。</p><div class="grid">'+rows+'</div><div class="bottomActions">'+action('map','取消')+action('switch','確定年級',choice,'primary')+'</div>')
+ panel('選擇學習年級','<p>每個年級各自存檔。選好後按「確定年級」。<br><a href="curriculum.html" target="_blank" rel="noopener">家長看這裡・各年級學什麼？</a></p><div class="grid">'+rows+'</div><div class="bottomActions">'+action('map','取消')+action('switch','確定年級',choice,'primary')+'</div>')
 }
 const exitNames={home:'回到小屋',map:'打開冒險地圖',shop:'前往商店',review:'打開複習本',family:'切換小孩檔案'};
 function requestExit(a){

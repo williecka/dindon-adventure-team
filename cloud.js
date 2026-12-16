@@ -177,6 +177,13 @@ window.startQuestSync=function(){
  pop.addEventListener('cancel',e=>{if(switching)e.preventDefault()});
  window.addEventListener('online',flush);window.addEventListener('pagehide',flush);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
- if(ticket){panel('連接雲端','<p>正在確認進度…</p>',true);queueMicrotask(()=>connect().catch(err=>{pop.close();fail(err)}))}
- return {changed,render,panelCloud,get canChange(){return !!ticket&&!blocked&&!switching},get signedIn(){return !!ticket},get current(){return active},profileChanged(){}}
+ let restoring=!!ticket;
+ if(restoring){
+  game.inert=true;
+  const slow=setTimeout(()=>{if(restoring)notice('正在同步雲端進度…')},900);
+  queueMicrotask(()=>connect().catch(err=>{pop.close();fail(err)}).finally(()=>{
+   clearTimeout(slow);restoring=false;game.inert=false;parentTimer.check()
+  }))
+ }
+ return {get restoring(){return restoring},changed,render,panelCloud,get canChange(){return !!ticket&&!blocked&&!switching},get signedIn(){return !!ticket},get current(){return active},profileChanged(){}}
 };

@@ -87,7 +87,7 @@ function kitView(key){
 }
 function kitFooter(){
  const {i,n}=fitting;
- return i===S.hero&&n===S.form?action('close','完成，回小屋','','primary'):action('close','回小屋')+action('fitDeploy','選擇出動','','primary')
+ return i===S.hero&&n===S.form?action('close','完成，回小屋','','primary'):action('close','回小屋')+action('fitDeploy','確認出動','','primary')
 }
 function changeKit(key,confirmed=false){
  const {i,n}=fitting;

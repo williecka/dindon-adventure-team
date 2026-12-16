@@ -11,3 +11,5 @@
 #timerError{color:#aa1729;margin:10px auto;font-size:17px}.timerContent .action.primary{width:100%;margin:3px auto 10px}
 @media(max-height:680px){.timerContent{padding:8px 13px}.timerContent p{margin:4px 0}.timerContent label{margin:6px 0}#timerTitle{padding:8px}#parentTimer input{padding:6px}}
 
+
+#parentTimer:not([open]){display:none}

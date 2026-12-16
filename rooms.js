@@ -48,9 +48,9 @@ const house=(()=>{
     if(p>=0)prev[i]=z*100+p;
     else if(state.ownedDecor[z].includes(k))prev[i]=-1
    }
-   for(const i of [8,9,10,11,12,15])prev[i]=0
+   for(const i of [8,9,10,11,12,15])prev[i]=-1
   }
-  state.house={layout:2,copies:[],level:old?.level||0,films:old?.films||[false,false],placed:prev.map(p=>p===-2?-2:-1),turn:goods.map(()=>false),frame:state.drawings.findIndex(Boolean)};
+  state.house={layout:2,copies:[],level:old?.level||0,films:old?.films||[false,false],placed:prev.map(p=>p===-2?-2:-1),turn:goods.map(()=>false),frame:state.drawings.some(Boolean)?state.drawings.findIndex(Boolean):-2};
   const n=size(state.house),spots={0:[n-2,1],1:[0,1],3:[2,0],4:[0,n-3],8:[1,2],9:[0,n-2],10:[0,0],11:[3,0],12:[n-2,3],15:[n-3,n-2]};
   const ids=goods.map((_,i)=>i).filter(i=>prev[i]>=0).sort((a,b)=>span(b).reduce((x,y)=>x*y)-span(a).reduce((x,y)=>x*y));
   for(const id of ids){

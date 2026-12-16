@@ -88,7 +88,10 @@ function playerTools(){
 }
 function unlockTestGrade(previous){
  const state=previous?structuredClone(previous):fresh();
- state.xp=state.xp.map(n=>Math.max(5,n));
+ state.forms=crew.map(()=>4);
+ // Opening the map never creates stars, clears or wins.
+ state.stage=41;
+ state.tracks=subjects.map((_,i)=>({...blankPath(),...state.tracks?.[i],stage:41}));
  state.gardens??=crew.map(()=>[]);
  state.ownedDecor??=crew.map(()=>[]);
  state.drawings??=[];
@@ -130,13 +133,13 @@ function childToolsAction(a){
  next.grade=0;message='已重置「'+name+'」的遊戲進度。'
  }else if(code==='test123'){
  next.saves=grades.map((_,i)=>unlockTestGrade(data.saves[i]));
- message='所有年級都已解鎖五龍王和全部型態！<br>已領取全部裝備、家具、擺飾、影片和復活果露。<br>小屋已擴建到最大 20 × 20 格。<br>每個年級有 9,999 枚金幣。'
+ message='所有年級都已解鎖五龍王和全部型態！<br>五科各 42 關全開，原本的星星和勝場不變。<br>已領取全部裝備、家具、擺飾、影片和復活果露。<br>小屋已擴建到最大 20 × 20 格。<br>每個年級有 9,999 枚金幣。'
  }else{
  next.saves[g]={...S,coins:S.coins+9999};
  message=grades[g]+'獲得 9,999 枚金幣！<br>現在有 '+next.saves[g].coins.toLocaleString('zh-TW')+' 枚。'
  }
  try{persistPlayer(next)}catch{notice('無法儲存，這次變更沒有生效。');return true}
  data=next;loadGrade(data.grade);
- panel(reset?'重置完成':'兌換成功','<div class="result">'+art(S.hero,1)+'<p>'+message+'</p></div><div class="bottomActions">'+(code==='test123'?action('team','選擇出動','','primary'):code==='money9999'?action('shop','逛商店','','primary'):'')+action('close','回小屋')+'</div>');
+ panel(reset?'重置完成':'兌換成功','<div class="result">'+art(S.hero,1)+'<p>'+message+'</p></div><div class="bottomActions">'+(code==='test123'?action('team','冒險小隊','','primary'):code==='money9999'?action('shop','逛商店','','primary'):'')+action('close','回小屋')+'</div>');
  return true
 }

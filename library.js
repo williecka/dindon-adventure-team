@@ -86,7 +86,7 @@ function mathSet({j,hard,rand,rows,num}){
   const k=z%6,put=(p,r,w,u)=>num(p,r,w,label,null,k,u);
   const a=2+rand(8),b=2+rand(8),c=1+rand(7),x=11+rand(69),y=10+rand(29);
   if(j<3){
-   const cap=j===1?10:20,t=2+rand(cap-1),m=1+rand(t-1),n=t-m,f=1+rand(m);
+   const cap=j===1?10:20,t=2+rand(cap-1),m=1+rand(t-1),n=t-m,f=Math.min(1+rand(m),20-m);
    if(!hard){
     const p=[m+' ＋ '+n+' ＝ ？',t+' − '+m+' ＝ ？','有 '+m+' 顆球，又買 '+n+' 顆，共有幾顆？','原有 '+t+' 顆糖，吃掉 '+n+' 顆，剩幾顆？',m+' 和 '+t+'，哪個數比較大？',t+' 和 '+n+'，哪個數比較小？'][k];
     put(p,[t,n,t,m,t,n][k],k===1?t+' − '+m+' ＝ '+n+'。':k===3?t+' − '+n+' ＝ '+m+'。':k<4?m+' ＋ '+n+' ＝ '+t+'。':t+' 比 '+(k===4?m:n)+' 大。')

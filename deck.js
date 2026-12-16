@@ -52,5 +52,11 @@ function renderChoices(t){
  const key='ABCD'[i],image=t.choicePics?token(t.choicePics[c]-1,c):c in pictures?token(pictures[c]):arrows.includes(c)?direction(arrows.indexOf(c)):'';
  return `<button data-act="answer" data-i="${i}" aria-label="${key} ${describe(c)}"><small>${key}</small>${image||c}</button>`
  });
- $('question').innerHTML=`<div class="ribbon">${icon('star')}${t.label}${icon('star')}</div><div class="ask ${size}">${read}${t.prompt?'<h1>'+t.prompt+'</h1>':''}${prompt}</div><div class="answers ${styles.join(' ')}">${buttons.join('')}</div><div id="feedback" role="status"></div>`
+ const sum=g===1&&!prompt&&t.prompt&&t.prompt.match(/^(\d+) ([＋−]) (\d+) ＝ [？?]$/);
+ let dots='';
+ if(sum){
+  const plus=sum[2]==='＋',a=Number(sum[1]),c=Number(sum[3]),n=plus?a:a-c;
+  if(n>=0&&n+c<=10)dots='<span aria-hidden="true" class="numberDots '+(plus?'add':'take')+'">'+'<i></i>'.repeat(n)+'<i class="piece"></i>'.repeat(c)+'</span>'
+ }
+ $('question').innerHTML=`<div class="ribbon">${icon('star')}${t.label}${icon('star')}</div><div class="ask ${size}">${read}${t.prompt?'<h1>'+t.prompt+dots+'</h1>':''}${prompt}</div><div class="answers ${styles.join(' ')}">${buttons.join('')}</div><div id="feedback" role="status"></div>`
 }

@@ -116,12 +116,12 @@ We left before noon but arrived after noon. When could we arrive?|1 p.m.|11 a.m.
 Last Monday we ___ two new trees in our garden.|planted|plant|plants|planting|上週一要用過去式 planted。
 Sue lost her key. I found it under a chair. What did I find?|A key.|A chair.|A bag.|A map.|it 指前一句的 key。`,
 `If the bus leaves at 8:20 and takes 45 minutes, when will it arrive?|9:05.|9:15.|8:55.|8:45.|八點二十分加四十五分鐘是九點零五分。
-I had packed my bag before the phone rang. What happened first?|I packed.|It rang.|I answered.|I unpacked.|before 表示在電話響之前已收好包。
+I packed my bag. Then the phone rang. What happened first?|I packed.|It rang.|I answered.|I unpacked.|Then 是「接著」，先收好包，電話才響。
 The trail was closed, so we took a longer route. Why did we change routes?|It was closed.|We got lost.|We were late.|It was short.|原來的步道關閉了，所以必須改道。
-We will plant trees unless it rains. What will we do if it stays dry?|Plant trees.|Stay home.|Buy water.|Cancel plans.|unless 表示除非，沒下雨就會種樹。
+If it rains, we stay home. If not, we plant trees. What will we do if it stays dry?|Plant trees.|Stay home.|Buy water.|Cancel plans.|stays dry 表示沒有下雨，所以會種樹。
 The book costs $30. I saved $6 a week for four weeks. How much more do I need?|$6.|$4.|$12.|$24.|先算六乘四等於二十四，還差六元。
-Neither the map nor the keys ___ in my bag now.|are|is|am|was|動詞和較近的複數主詞 keys 一致。
-Sue has lived here since 2020. It is now 2025. About how many years is that?|Five.|Four.|Six.|Twenty.|從二〇二〇年到二〇二五年約五年。
+My keys ___ in my bag now.|are|is|am|was|keys 是複數，現在式用 are。
+Sue moved here in 2020. It is now 2025. How many years ago was that?|Five.|Four.|Six.|Twenty.|從二〇二〇年到二〇二五年約五年。
 Even though it was windy, the boat sailed. What happened?|It sailed.|It sank.|It stayed.|It was sold.|even though 表示雖然，船仍出航了。
 Ben turned off the tap while brushing. What did he save?|Water.|Paper.|Fuel.|Food.|tap 是水龍頭，關掉可以節水。
 After the show, we ate. Before the show, we swam. What was last?|Eating.|Swimming.|The show.|A race.|先游泳，再看表演，最後才吃飯。`

@@ -169,7 +169,7 @@ function bridgeRows(s,j,w){
     const growth=1+rnd(w+3),more=band+1;
     number(['豆苗','玉米苗','小樹苗'][rnd(3)]+'從 '+a+' 公分長到 '+(a+growth+more)+' 公分。'+(band?'比長高 '+more+' 公分的乙苗多長幾公分？':'長高幾公分？'),growth+(band?0:more),'先用末高減原高，長了 '+(growth+more)+' 公分。'+(band?'再減乙苗的 '+more+' 公分。':''))
    }else if(j===4){
-    number('水原有 '+(a*10)+' 毫升。放入 '+(band+1)+' 顆相同石頭並完全沉沒，水位到 '+(a*10+k*(band+1))+' 毫升。每顆幾立方公分？',k,'上升 '+k*(band+1)+' 毫升，平分給 '+(band+1)+' 顆。')
+    number('水原有 '+(a*10)+' 毫升。放入 '+(band+1)+' 顆相同石頭並完全沉沒，水位到 '+(a*10+k*(band+1))+' 毫升。每顆讓讀數增加幾毫升？',k,'上升 '+k*(band+1)+' 毫升，平分給 '+(band+1)+' 顆。')
    }else if(j===5){
     const d=a+c+band;
     number('人離平面鏡 '+d+' 公尺，往前走 '+c+' 公尺。人和鏡像相距幾公尺？',2*(d-c),'像在鏡後等距處，所以剩餘距離乘 2。')

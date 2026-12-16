@@ -41,7 +41,6 @@ function showIntent(){
  let sub=soon?'答對扣 '+hit+'，答錯扣 '+miss:'答錯反擊扣 '+miss+' 點';
  if(elite&&!soon)sub=plan.hint;
  if(!miss)sub=soon?'土系守護，不扣心':'土系擋住反擊';
- if(b.shield)sub='護盾能擋下這一擊';
  if(b.guard)$('heroAction').innerHTML='<span class="warning resultText">護壁擋 '+b.guard+' 點</span>';
  root.classList.toggle('bigCast',elite);
  root.innerHTML='<div class="warning '+(soon?'danger':'')+'"><strong>'+main+'</strong><small>'+sub+'</small></div>'
@@ -51,14 +50,14 @@ function counter(ok){
  b.clock--;
  const cast=elite&&b.clock===0;
  if(ok&&b.clock>0)return {};
- const blocked=b.shield;b.shield=false;
+
  if(cast)b.strikes++;
  if(!elite||cast)b.clock=2;
  const {damage,reduced}=incoming(ok,cast);
  // A charged attack is spent even when deflected.
  b.charge=0;
- const loss=blocked?0:Math.min(b.hp,damage);
- const proc=cast&&!ok&&!blocked;
+ const loss=Math.min(b.hp,damage);
+ const proc=cast&&!ok;
  const drain=proc?Math.min(b.total-b.mp,plan.heal||0):0;
  let effect='';
  if(proc){
@@ -69,7 +68,7 @@ function counter(ok){
  b.hp-=loss;b.mp+=drain;
  const revived=!b.hp&&!!S.revive;
  if(revived){S.revive=false;b.hp=b.max}
- return {blocked,reduced:blocked?0:reduced,loss,revived,drain,effect,skill:cast?plan.name:''}
+ return {reduced,loss,revived,drain,effect,skill:cast?plan.name:''}
 }
 
 function reportAnswer(i,ok,end,revived){

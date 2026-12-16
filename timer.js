@@ -2,8 +2,8 @@
 const parentTimer=(()=>{
  const box=document.createElement('dialog');
  box.id='parentTimer';box.setAttribute('aria-labelledby','timerTitle');document.body.append(box);
- let holder,forced=false,busy=false;
- const due=()=>data.limit&&Date.now()>=data.limit.until;
+ let holder,forced=false,busy=false,started=false;
+ const due=()=>started&&!syncAgent?.restoring&&Number.isFinite(data.limit?.until)&&Date.now()>=data.limit.until;
  const ongoing=()=>b&&!b.finished&&b.startedAt<data.limit?.until;
  const status=()=>!data.limit?'尚未開啟':due()?'這一場結束後休息':'剩下 '+Math.ceil((data.limit.until-Date.now())/60000)+' 分鐘';
  const settingsRow=()=>'<button class="timerEntry" data-act="timeSetup">'+icon('lock')+'<span>家長時間鎖<small id="limitState">'+status()+'</small></span><b>設定 ›</b></button>';
@@ -61,6 +61,7 @@ const parentTimer=(()=>{
   }catch{err.textContent='儲存失敗，請確認網站儲存權限。'}finally{busy=false}
  }
  function check(){
+  if(!started||syncAgent?.restoring)return;
   if(box.open&&holder!==data)box.close();
   const el=$('limitState');if(el)el.textContent=status();
   if(!due())return;
@@ -73,6 +74,7 @@ const parentTimer=(()=>{
  box.addEventListener('cancel',e=>{if(forced||busy)e.preventDefault()});
  box.addEventListener('close',()=>{if(!box.open)box.replaceChildren()});
  function guard(e){
+  if(!started||syncAgent?.restoring){e.preventDefault();e.stopImmediatePropagation();return}
   if(box.contains(e.target))return;
   if(due()&&ongoing()&&e.target.closest?.('[data-act="leave"]')){
    e.preventDefault();e.stopImmediatePropagation();home();check();return
@@ -84,5 +86,5 @@ const parentTimer=(()=>{
  setInterval(check,750);
  window.addEventListener('pageshow',check);
  document.addEventListener('visibilitychange',check);
- return {settingsRow,check,setup:()=>open(false)}
+ return {settingsRow,check,start(){started=true;check()},setup:()=>open(false)}
 })();

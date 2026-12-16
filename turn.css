@@ -72,3 +72,23 @@
 @media(max-height:540px) and (orientation:landscape){
  #game #question .answers.compare button{font-size:18px;padding:3px 2px 2px 22px}
 }
+
+#game .ribbon.castTitle{max-width:98%;padding-inline:10px;letter-spacing:0}
+#game .castTitle #heroAction .resultText{letter-spacing:0}
+@media(max-width:360px){#game .ribbon.castTitle{font-size:13px}}
+.growthCard{display:grid;grid-template-columns:19% 1fr auto;align-items:center;gap:10px;margin:9px 0;background:#fffefa;border:2px solid #e2c581;border-radius:16px;padding:8px 9px;text-align:left}
+.growthCard .dressed{width:100%;height:76px}
+.growthCard b,.growthCard small{display:block}
+.growthCard b{font-size:19px;color:#18486a}
+.growthCard small{font-size:15px;line-height:1.35}
+.growthCard progress{display:block;accent-color:#018263;height:13px;width:100%;margin:3px 0}
+.growthCard .action{min-width:74px;display:block;font-size:16px;padding:6px}
+.growthCard .coin{width:20px;height:20px;vertical-align:middle}
+.growthCard .action:disabled{opacity:.78}
+.growTip{font-size:16px}
+@media(max-width:360px){.growthCard{gap:5px;padding:6px}.growthCard small{font-size:14px}}
+
+.numberDots{display:flex;justify-content:center;gap:3px;margin-top:3px}
+.numberDots i{width:clamp(10px,min(4vw,2.3svh),20px);aspect-ratio:1;border-radius:50%;background:#229ee5;box-shadow:inset 0 -2px #17487152}
+.numberDots.add .piece{background:#ffb119}
+.numberDots.take .piece{background:linear-gradient(135deg,#ffd6c8 41%,#bd2538 42% 57%,#ffd6c8 58%)}

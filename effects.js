@@ -1,7 +1,18 @@
 'use strict';
+// Show the bonus that was actually applied, including equipment and advanced coin multipliers.
+function elementMessage(ok,healed,reduced){
+ if(reduced)return '土元素 · 減傷 '+reduced+' 點';
+ if(!ok)return '';
+ if(S.hero===2)return '木元素 · 答對多拿 '+power(2)*(b.mode==='quest'&&b.hard?2:1)+' 金幣';
+ if(S.hero===0&&b.correct%3===0)return '水元素 · 答對 3 題，'+(healed?'恢復 '+healed+' 顆心':'已滿血');
+ if(b.mode!=='quest')return '';
+ if(S.hero===1)return '金元素 · 答對多打 '+power(1)+' 點';
+ if(S.hero===4&&b.combo%2===0)return '火元素 · 連對 2 題，多打 '+power(4)+' 點';
+ return ''
+}
 // A turn may contain two sequential casts. A new screen cancels the previous turn.
-function animateTurn({hit,loss,healed,blocked,reduced,revived,skill,drain,effect}){
- const token=++fxToken,root=$('fx'),back=loss||blocked||reduced;
+function animateTurn({hit,loss,bonus,reduced,revived,skill,drain,effect}){
+ const token=++fxToken,root=$('fx'),back=loss||reduced;
  const nextButton=$('feedback').querySelector('button');
  const frames=data.motion?1:0;
  const speed=hit&&back?730:890;
@@ -24,18 +35,18 @@ function animateTurn({hit,loss,healed,blocked,reduced,revived,skill,drain,effect
  const source=retaliation?'enemy':'hero',target=retaliation?'hero':'enemy';
  $(source).classList.remove('ouch');$(source).classList.add('attack');
  if(retaliation)report(skill||['果凍彈','蝶翼旋風','晶石衝擊','暗夜波'][b.enemy],true);
- if(frames)burst(root,retaliation?5+b.enemy:S.hero,speed,token,retaliation?skill:null,retaliation&&blocked);
+ if(frames)burst(root,retaliation?5+b.enemy:S.hero,speed,token,retaliation?skill:null);
  wait(speed*.57,()=>{
  $(source).classList.remove('attack');
  if(!retaliation||loss)$(target).classList.add('ouch');
- let num=document.createElement('b');num.className=retaliation?'bad':'';num.textContent=retaliation?(blocked?'盾':loss?'−'+loss:'擋'):'−'+hit;root.append(num);
+ let num=document.createElement('b');num.className=retaliation?'bad':'';num.textContent=retaliation?(loss?'−'+loss:'擋'):'−'+hit;root.append(num);
  if(retaliation){
  const move=skill||['果凍彈','蝶翼旋風','晶石衝擊','暗夜波'][b.enemy];
- report(move+(blocked?' · 被擋下':loss?' −'+loss+' ♥':' · 不扣心')+(drain||effect?'<br>':'')+(drain?'回血 '+drain+' ':'')+(effect||''),true);
- if(reduced&&!revived)report('土系減傷 '+reduced+' 點');
- if(revived||blocked)report(revived?'復活果露 · 滿心！':'護盾格擋！');
+ report(move+(loss?' −'+loss+' ♥':' · 不扣心')+(drain||effect?'<br>':'')+(drain?'回血 '+drain+' ':'')+(effect||''),true);
+ if(reduced)report(bonus);
+ if(revived)report((reduced?bonus+' · ':'')+'滿血復活！');
  sound(!loss||revived);
- }else report(activeSkill()+(healed?' +'+healed+' ♥':b.shield?' ＋護盾':''));
+ }else report(bonus||activeSkill());
  if(retaliation||!back)update();
  else{const fill=$('enemy').querySelector('.meter div');fill.firstChild.style.width=b.mp/b.total*100+'%';fill.lastChild.textContent=b.mp+' / '+b.total}
  })
@@ -48,7 +59,7 @@ function animateTurn({hit,loss,healed,blocked,reduced,revived,skill,drain,effect
 
 // Draw the effect in the free space between the actors, in units of the available sprite height.
 const kingBlade=new Image();kingBlade.src='blade491.webp';
-function burst(root,k,ms,token,skill='',blocked=false){
+function burst(root,k,ms,token,skill=''){
  const cv=document.createElement('canvas'),rect=root.getBoundingClientRect(),w=rect.width,h=rect.height;
  if(!w||!h)return;
  const side=k>=5,king=!side&&S.form===4,armed=!side&&worn(specialty());
@@ -263,10 +274,7 @@ function burst(root,k,ms,token,skill='',blocked=false){
    const radius=r*(king||skill?1.37:1)*strength;
    glow(end,y0,radius*1.44*(1-hit*.7),light);
    at(end,y0,radius,0,()=>{
-    if(blocked){
-     const hex=Array.from({length:6},(_,i)=>[Math.sin(i*pi/3)*.9,-Math.cos(i*pi/3)*1.04]);
-     poly(hex,'#58deff77','#deffff',.057);arc(.6,0,tau,.05,'#adffff')
-    }else{
+    {
      for(let i=0;i<3;i++){
       const a=i*tau/3+t*4;arc(.12+boom*.94,a,1.64,.092*(1-hit),white)
      }

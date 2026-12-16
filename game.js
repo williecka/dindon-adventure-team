@@ -33,7 +33,6 @@ function notice(s){
 function mix(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const choose=a=>a[Math.floor(Math.random()*a.length)];
 const level=()=>1+Math.floor(S.xp[S.hero]/3);
-const maxForm=i=>S.xp.every(x=>x>=5)?4:S.xp[i]>=5?3:S.xp[i]>=2?2:(i===0||S.clears>=i)?1:0;
 const formName=(i,n)=>['恐龍蛋',crew[i][4],crew[i][5],'機甲','五龍王'][n];
 const art=(i,n)=>n===4||n===3&&i===0?dressed(i,n):'<img src="'+asset(i,n,n>=1&&worn(specialty(i,n)))+'" alt="'+crew[i][1]+formName(i,n)+'">';
 const stageName=n=>(1+Math.floor(n/6))+'-'+(1+n%6)+'　'+worlds[Math.floor(n/6)][0];
@@ -118,8 +117,8 @@ function loadGrade(n){
  S.miss=distinctMistakes(S.miss);S.tracks??=subjects.map(()=>blankPath());S.gardens??=crew.map(()=>[]);S.drawings??=[];
  // A legacy purchase covered all five homes. Keep both ownership and placement.
  S.ownedDecor??=crew.map((_,i)=>[...new Set([...(S.decor||[]),...S.gardens[i]])]);
- initKit();house.init();
- subject=S.subject||0;track=pathFor(subject);H=crew[S.hero];save();home()
+ initKit();house.init();initGrowth(S);
+ subject=S.subject||0;track=pathFor(subject);H=crew[S.hero];save();home();queueMicrotask(parentTimer.check)
 }
 function selectSubject(i){
  subject=S.subject=i;track=pathFor(i);save();
@@ -131,7 +130,7 @@ function bar(){
  $('help').innerHTML=icon('gear');
  game.classList.toggle('still',!data.motion);game.style.setProperty('--element',S.form===4?'#ffe675':H[9]);
  const missed=subjects.reduce((total,_,i)=>total+pathFor(i).miss.length,0);
- const options=b?[['home','回小屋','<img src="'+cabinArt(houseId())+'" alt="">'],['map','冒險地圖',icon('map')],['shop','商店',icon('shop')],['review','複習本',icon('book')]]:[['team','選擇出動',art(S.hero,S.form)],['shop','商店',icon('shop')],['rmEnter','恐龍小屋','<img src="'+cabinArt(houseId())+'" alt="">'],['review','複習本',icon('book')]];
+ const options=b?[['home','回小屋','<img src="'+cabinArt(houseId())+'" alt="">'],['map','冒險地圖',icon('map')],['shop','商店',icon('shop')],['review','複習本',icon('book')]]:[['team','冒險小隊',art(S.hero,S.form)],['shop','商店',icon('shop')],['rmEnter','恐龍小屋','<img src="'+cabinArt(houseId())+'" alt="">'],['review','複習本',icon('book')]];
  $('nav').innerHTML=options.map(([id,n,p])=>'<button data-act="'+id+'">'+p+n+(id==='review'&&missed?'<em>'+missed+'</em>':'')+'</button>').join('');
  if(!b)return;
  $('stage').innerHTML='<strong>'+(b.mode==='quest'?(b.hard?'進階 ':'')+subjects[subject]+' '+stageName(b.stage):b.mode==='exam'?'十題小測驗':'錯題複習')+'</strong><span class="steps">'+(b.mode==='quest'?Array.from({length:6},(_,i)=>'<i class="'+(i===b.stage%6?'now':track.stars[b.world*6+i]?'done':'')+'"></i>').join(''):Math.min(b.ids.length,b.at+1)+' / '+b.ids.length)+'</span>';
@@ -162,44 +161,23 @@ function talk(){
 function tabs(a,chosen){
  return '<div class="subjects">'+subjects.map((name,i)=>action(a,tile(i)+name,i,i===chosen?'selected':'')).join('')+'</div>'
 }
-function shop(tab=0,slot=0,stay=false){
+function shop(tab=0,slot=0,stay=false,growIndex=S.hero){
  if(tab===2)return house.open(true);
  if(tab===0&&!stay)fitting={i:S.hero,n:S.form};
- const i=S.hero,n=S.xp[i],f=maxForm(i);
+
  let body='<div class="tabs store">'+['裝備','升級進化','小屋裝飾'].map((t,k)=>action('shopTab',t,k,k===tab?'selected':'')).join('')+'</div>';
  const item=(asset,title,desc,btn)=>'<div class="item"><span>'+asset+'</span><div><b>'+title+'</b><small>'+desc+'</small></div>'+btn+'</div>';
  const pay=n=>icon('coin')+n;
  if(tab===0)body+=kitView(slot);
- if(tab===1){
- body+='<p>'+H[1]+' · Lv.'+level()+'　成長值 '+n+'<br>每次通關加 1 點，每 3 點升一級。等級 3、5、7 各增加 1 顆心。</p>';
- const goal=f<2?2:5;
- body+=item(dressed(i,1),'夥伴訓練','成長值 +1，達標自動進化。',n>=18?'訓練完成':action('train','訓練<br>'+pay(12),1));
- if(f<3&&goal-n>1)body+=item(formPreview(i,f+1),'進化成'+formName(i,f+1),'補足 '+(goal-n)+' 點成長值並選用。',action('train','進化<br>'+pay((goal-n)*12),goal-n));
- if(f<3&&goal-n===1)body+=item(dressed(i,f+1),'進化成'+formName(i,f+1),'再訓練或通關 1 次自動進化。','');
- if(f>=3)body+=item(formPreview(i,4),'五龍王',fusionProgress(),f===4?action('fusion','選用'):'待解鎖');
- body+='<p>可免費靠闖關進化。去恐龍小隊切換要訓練的夥伴。</p>'+action('team','恐龍小隊')
- }
+ if(tab===1)body+=growthShop(growIndex);
  panel('商店　'+pay(S.coins),body+'<div class="bottomActions">'+(tab===0?kitFooter():action('close','完成，回小屋','','primary'))+'</div>')
 }
 function buy(a,i,confirmed=false){
- if(a==='potion'&&S.revive)return;
- const tab=['fusion','train'].includes(a)?1:0;
- let cost=0,j=S.hero,what='';
-
- if(a==='potion')cost=45;
- if(a==='train')cost=i*12;
+ if(a!=='potion'||S.revive)return;
+ const cost=45;
  if(cost>S.coins)return notice('還差 '+(cost-S.coins)+' 枚金幣，先去冒險吧！');
- if(cost&&!confirmed){
- const name=a==='train'?H[1]+'訓練，成長值 +'+i:'<span class="kitConfirm">'+relicIcon(13,'復活果露')+'</span>復活果露';
- return panel('確認購買','<p>'+name+'</p><p>要花 '+cost+' 枚金幣嗎？<br>買好會自動儲存，剩下 '+(S.coins-cost)+' 枚。</p><div class="bottomActions">'+action('shopTab','取消',tab)+action('pay','確定購買',a+'-'+i,'primary')+'</div>')
- }
- S.coins-=cost;
- if(a==='potion'){S.revive=true;save();home();return notice('已帶上復活果露，愛心用完就會自動補滿！')}
- if(a==='train'){
- const old=maxForm(j);S.xp[j]+=i;const f=maxForm(j);if(f>old)S.form=f;
- what=f>old?'解鎖 '+formName(j,f)+'！':H[1]+' 成長值 +'+i
- }else if(a==='fusion'){S.form=4;what='五龍王！'}
- save();home();notice(what);sound()
+ if(!confirmed)return panel('確認購買','<p>'+relicIcon(13,'復活果露')+' 復活果露</p><p>花 45 枚金幣，還剩 '+(S.coins-cost)+' 枚。</p><div class="bottomActions">'+action('shopTab','取消',0)+action('pay','確定購買','potion-1','primary')+'</div>');
+ S.coins-=cost;S.revive=true;save();home();notice('已帶上復活果露，愛心用完就會自動補滿！')
 }
 
 
@@ -214,7 +192,7 @@ function review(){
  panel('複習本',tabs('reviewSubject',subject)+'<p>答錯的題目會在冒險時再出現，答對就能從這裡移除。</p><div class="row">'+(track.miss.length?action('practice','複習 '+Math.min(track.miss.length,10)+' 題','','primary'):'')+action('exam','十題小測驗')+'</div><p>'+subjects[subject]+'測驗最佳成績 '+track.record+' / 10</p>'+(rows.join('')||'<div class="result">'+dressed(S.hero,S.form)+'<p>目前沒有錯題！</p></div>'))
 }
 function settings(){
- panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p>'+parentTimer.settingsRow()+playerTools()+'<p>戰鬥動畫控制換裝特效、恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>越後面的關卡，敵人的體力和攻擊力越高。敵人通常每兩回合出招，答錯會提早反擊。首領出招時答對最多扣 1 點，還能避開回血、護壁、蓄力和追擊。每連對 3 題可獲得護盾，抵擋下一擊。沃特每場累計答對 3 題就回血，答錯也會接著算。厄提每次挨打都能減傷，最少扣 0 點。法亞要連續答對 2 題才會加強攻擊。穿戴當前型態的專屬裝備，天生能力加倍。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵人更強，還會遇到跨科任務，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在「恐龍小屋」點「掛畫」再選「畫畫」。</p><p>各科依關卡難度選題。冒險偶爾會帶你複習錯題。每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
+ panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p>'+parentTimer.settingsRow()+playerTools()+'<p>戰鬥動畫控制換裝特效、恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>越後面的關卡，敵人的體力和攻擊力越高。長戰鬥會補足最低出戰體力，讓全答對的夥伴都能過關。敵人通常每兩回合出招，答錯會提早反擊。首領出招時答對最多扣 1 點，還能避開回血、護壁、蓄力和追擊。沃特每場累計答對 3 題就回血，答錯也會接著算。厄提每次挨打都能減傷，最少扣 0 點。法亞要連續答對 2 題才會加強攻擊。穿戴當前型態的專屬裝備，天生能力加倍。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵人更強，還會遇到跨科任務，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在「恐龍小屋」點「掛畫」再選「畫畫」。</p><p>各科依關卡難度選題。冒險偶爾會帶你複習錯題。每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
 }
 function readAloud(t,manual=false,solution=false){
  if(!t||t.draw||(!manual&&!data.sound))return;
@@ -229,13 +207,16 @@ function readAloud(t,manual=false,solution=false){
  const u=new SpeechSynthesisUtterance(words);u.lang='zh-TW';u.rate=data.slow?.84:1;
  u.onerror=e=>{if(manual&&!['interrupted','canceled'].includes(e.error))notice('這個裝置暫時無法朗讀中文。')};speechSynthesis.speak(u)
 }
+function questHP(base,stats){return Math.max(base,Math.ceil(stats.hp/20))}
 function start(stage=track.stage,mode='quest',ids=[]){
  clearCombat();clearTimeout(toastTimer);$('toast').classList.remove('show');game.classList.remove('atHome');$('home').replaceChildren();
- const world=Math.floor(stage/6),hp=physical(),artRound=subject===3;
+ const world=Math.floor(stage/6),artRound=subject===3;
  const stats=enemyStats(stage,g,S.hard,artRound);
+ // Ten base damage per answer, one guaranteed counter every two turns. No perfect run can be lethal.
+ const hp=mode==='quest'?questHP(physical(),stats):physical();
  if(mode==='quest')track.visits=(track.visits||0)+1;
  track.lastSeen??=[];
- b={startedAt:Date.now(),stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,shield:false,clock:2,strikes:0,hp,max:hp,stats,guard:0,charge:0,mp:stats.hp,total:stats.hp,money:0,enemy:boss(stage)?3:stage%3,recent:[],correct:0};
+ b={startedAt:Date.now(),stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,clock:2,strikes:0,hp,max:hp,stats,guard:0,charge:0,mp:stats.hp,total:stats.hp,money:0,enemy:boss(stage)?3:stage%3,recent:[],correct:0};
  if(mode!=='quest'){b.mp=b.total=ids.length*10;b.enemy=mode==='exam'?3:1}
  game.dataset.world=world;
  let sky=document.createElement('div');sky.id='motes';sky.setAttribute('aria-hidden','true');game.prepend(sky);
@@ -277,7 +258,7 @@ function answer(i){
  b.combo++;b.correct++;b.money+=(2+power(2))*(b.mode==='quest'&&b.hard?2:1);
  const water=b.correct%3===0?power(0):0;
  if(water&&b.hp<b.max){healed=Math.min(b.max-b.hp,water);b.hp+=healed}
- if(b.combo%3===0&&b.mode==='quest')b.shield=true;
+
  const dmg=b.mode==='quest'?10+power(1)+(b.combo%2===0?power(4):0)+(S.form>=3?S.form===4?6:2:0)+(b.combo%3===0?3:0):10;
  hit=Math.min(Math.max(1,dmg-b.guard),b.mp);b.guard=0;b.mp-=hit;
  track.miss=track.miss.filter(v=>v!==q.id&&(!q.word||lesson(v,g).word!==q.word))
@@ -289,7 +270,8 @@ function answer(i){
  save();$('cash').innerHTML=icon('coin')+(S.coins+b.money);
  const end=!b.mp||b.mode!=='quest'&&b.at+1===b.ids.length||b.hp<=0;
  reportAnswer(i,ok,end,back.revived);
- animateTurn({hit,healed,...back});
+ const bonus=elementMessage(ok,healed,back.reduced);
+ animateTurn({hit,bonus,...back});
  if(!q.draw&&(!q.zh||g<2))readAloud(q,false,true)
 }
 function advance(){
@@ -311,6 +293,8 @@ function finish(){
  notes+='<div class="reward">'+art(i,f)+'<span>'+(f===1?c[1]+' 孵化了！':'解鎖 '+formName(i,f))+'</span></div>';
  if(i===S.hero)S.form=f
  }});
+ const goal=maxForm(S.hero)+1;
+ if(goal<=4)notes+='<p>'+H[1]+' 累積 '+S.xp[S.hero]+' 勝 · '+(readyFor(S.hero,goal)?'回小屋到商店升級'+formName(S.hero,goal)+'！':requirement(S.hero,goal))+'</p>';
  if(boss(b.stage))notes+='<p>'+worlds[b.world][0]+'的故事頁已找回！</p>';
  if(level()>was)notes+='<p>'+H[1]+' 升到 Lv.'+level()+'！'+([3,5,7].includes(level())?' 體力上限 +1':'')+'</p>'
  }
@@ -363,7 +347,9 @@ document.addEventListener('click',e=>{
  if(['fitHero','fitForm','fitDeploy'].includes(a))return fittingAction(a,i);
  if(a==='showSlot')return shop(0,i,true);
  if(a==='kit'||a==='acceptKit')return changeKit(i,a==='acceptKit');
- if(['potion','train','fusion'].includes(a))return buy(a,i);
+ if(a==='potion')return buy(a,i);
+ if(a==='growHero'&&maxForm(i))return shop(1,0,false,i);
+ if(['evolve','approveGrowth','useForm'].includes(a))return growthAction(a,i);
  if(a==='review')return review();
  if(a==='listen')return readAloud(lesson(track.miss[i],g),true);
  if(a==='practice')return start(track.stage,'review',mix(track.miss).slice(0,10));
@@ -379,4 +365,4 @@ document.addEventListener('keydown',e=>{
  if(i>=0&&!q.draw){voiceReady=true;answer(i)}
  if(e.key==='Enter'&&locked&&(!e.target.closest?.('button')||e.target.dataset.act==='continue')){e.preventDefault();advance()}
 });
-loadGrade(data.grade);initFamily();parentTimer.check();
+loadGrade(data.grade);initFamily();parentTimer.start();
