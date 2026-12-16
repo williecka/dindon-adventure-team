@@ -72,3 +72,11 @@
 .loft50.editing .prop50 .prop image{pointer-events:none}
 
 
+
+.houseUI .roomTools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px auto 4px}
+.houseUI .roomTools .action{min-height:46px;padding:5px 7px;min-width:0;white-space:nowrap;font-size:clamp(14px,4vw,18px);gap:4px}
+.roomTools .primary{flex:1}
+.roomTools .putAll{color:#843b1c;border-color:#c48851;background:#fff9ea;box-shadow:0 3px #aa7454}
+.roomTools b{flex:1;color:#215d50}
+@media(max-width:350px){.houseUI .roomTools .action{font-size:13px;padding:4px}.houseUI .roomTools{gap:5px}}
+.roomConfirm>img,.roomConfirm>.prop{display:block;margin:0 auto}.roomConfirm .row .action{min-width:100px}

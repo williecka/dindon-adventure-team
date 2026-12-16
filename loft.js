@@ -15,7 +15,7 @@ const loft=(()=>{
     <path d="M-6 -5H66Q42 58 17 69L42 115H-8Z M212 -5H140Q164 58 189 69L165 115H214Z" fill="#149c9e" stroke="#086775" stroke-width="4"/>
     <path d="M7 -2Q41 56 65 -3M141 -3Q165 56 198 -2" fill="#60d8bd"/>
     ${rect(-16,119,238,10,'#854425',3)}${rect(-16,113,238,10,'#ffe294',3)}</g>`;
-  const artwork=`<g transform="translate(128 32)" role="button" tabindex="0" aria-label="選擇掛畫" data-act="rmGallery">
+  const artwork=frame===null?'':`<g transform="translate(128 32)" role="button" tabindex="0" aria-label="選擇掛畫" data-act="rmGallery">
    ${rect(-12,-13,209,150,'#713622',9)}${rect(-7,-9,199,140,'#ffbb4a',7)}${rect(0,0,185,122,'#fff6cf',3)}
    ${frame?`<image x="5" y="4" width="175" height="114" href="${frame}"/>`:`<image x="5" y="4" width="175" height="114" href="meadow.webp" preserveAspectRatio="xMidYMid slice"/>${seq(5,i=>`<image href="${asset(i,1)}" x="${[53,10,103,87,20][i]}" y="${[58,62,27,73,8][i]}" width="${[60,48,71,53,60][i]}" height="${[60,48,71,42,60][i]}"/>`)}`}</g>`;
   const light=x=>`<g transform="translate(${x} 0)"><path d="M0 0V54" stroke="#693925" stroke-width="5"/><circle cy="67" r="51" fill="url(#shine)"/><circle cy="74" r="15" fill="#ffffb3"/><path d="M-26 68Q0 17 26 68Z" fill="#ef8b26" stroke="#96421f" stroke-width="4"/>${rect(-27,65,54,6,'#ffdf68',3)}</g>`;

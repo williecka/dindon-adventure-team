@@ -70,7 +70,21 @@ const house=(()=>{
   const n=size(),list=placed(draft?.id),clear=draft?null:find(-1,false,Math.floor(n/2),Math.floor(n/2));
   const filled=placed().reduce((s,o)=>s+o.w*o.h,0);
   return `<div class="roomInfo"><b>${n} × ${n} 格</b><span>空位 ${n*n-filled} 格</span>${action('rmZoom',zoom?'看全屋':'放大') }${action('rmGallery','掛畫')}</div>`+
-   loft.scene({n,list:list.map(describe),draft:draft&&{...describe(draft),ok:fits(draft)},frame:S.drawings[S.house.frame],hero:S.hero,clear:clear&&[clear.x,clear.y],zoom})
+   loft.scene({n,list:list.map(describe),draft:draft&&{...describe(draft),ok:fits(draft)},frame:S.house.frame===-2?null:S.drawings[S.house.frame],hero:S.hero,clear:clear&&[clear.x,clear.y],zoom})
+ }
+ function roomTools(){
+  if(shop||draft)return '';
+  const next=S.house.level+1,n=size()+2;
+  const extend=fees[next]?action('rmExtend','擴建 '+n+' × '+n+'　'+icon('coin')+fees[next],next,'primary'):'<b>已擴建到最大</b>';
+  const clear=action('rmClear','全部清空','','putAll');
+  return '<div class="roomTools">'+extend+clear+'</div>'
+ }
+ function askClear(){
+  const count=placed().length,framed=S.house.frame!==-2;
+  if(!count&&!framed)return notice('已經全部收好了！');
+  scroll=pop.scrollTop;confirming={kind:'clear'};
+  const list=[count?count+' 件物品':'',framed?'牆上的畫':''].filter(Boolean).join('和');
+  panel('要全部收起來嗎？','<div class="roomConfirm">'+art(S.hero,1)+'<p>要把'+list+'都收起來嗎？</p><p>物品和畫作都會保留，之後可以重新布置。</p><div class="row">'+action('rmNo','取消')+action('rmClearYes','確定收起','','primary')+'</div></div>')
  }
  function controls(note){
   if(!draft)return '<div class="roomNote" role="status">'+(note||'點家具可移動、轉向或收起。')+'</div>';
@@ -114,7 +128,7 @@ const house=(()=>{
   const view=pop.querySelector('.isoViewport'),sx=view?.scrollLeft,sy=view?.scrollTop;
   const tabs=shop&&!draft?'<div class="tabs store">'+['裝備','升級進化','小屋裝飾'].map((t,k)=>action('shopTab',t,k,k===2?'selected':'')).join('')+'</div>':'';
   const menu=shop?action('rmToggle','進屋布置','','primary'):action('rmStock',stock?'關閉家具':'我的家具')+action('rmToggle','買家具','','primary');
-  panel((shop&&!draft?'小島商店':'恐龍之家')+'　'+icon('coin')+S.coins,'<div class="houseUI">'+tabs+scene()+controls(note)+
+  panel((shop&&!draft?'小島商店':'恐龍之家')+'　'+icon('coin')+S.coins,'<div class="houseUI">'+tabs+scene()+controls(note)+roomTools()+
     ((shop||stock)&&!draft?shelf():'')+(draft?'':'<div class="bottomActions">'+action('close','回屋外')+menu+'</div>')+'</div>');
   if(zoom){
    const el=pop.querySelector('.isoViewport');
@@ -174,7 +188,7 @@ const house=(()=>{
   }
  }
  function gallery(){
-  panel('共用小屋的掛畫','<p>選一幅畫掛到牆上，或挑一位夥伴一起畫。</p><div class="roomCards">'+decor.map((_,i)=>`<div class="furnCard">${S.drawings[i]?'<img src="'+S.drawings[i]+'" alt="畫作">':formPreview(i===5?S.hero:i,i===5?4:1)}<b>${zoneName(i)}</b>${S.drawings[i]?action('rmFrame','掛上',i,'primary'):''}${action('rmDraw','畫畫',i)}</div>`).join('')+'</div>'+action('rmBack','回小屋'))
+  panel('共用小屋的掛畫','<p>選一幅畫掛到牆上，或挑一位夥伴一起畫。</p><div class="roomCards">'+decor.map((_,i)=>`<div class="furnCard">${S.drawings[i]?'<img src="'+S.drawings[i]+'" alt="畫作">':formPreview(i===5?S.hero:i,i===5?4:1)}<b>${zoneName(i)}</b>${S.drawings[i]?action('rmFrame',S.house.frame===i?'取下':'掛上',i,S.house.frame===i?'selected':'primary'):''}${action('rmDraw','畫畫',i)}</div>`).join('')+'</div>'+action('rmBack','回小屋'))
  }
  function act(a,i){
   if(a==='rmEnter')return open();
@@ -184,7 +198,15 @@ const house=(()=>{
   if(a==='rmStock'){stock=!stock;render();if(stock)pop.querySelector('.roomCards')?.scrollIntoView({block:'nearest'});return}
   if(a==='rmZoom'){zoom=!zoom;render('',pop.scrollTop);if(draft)centerView();return}
   if(a==='rmGallery')return draft?notice('請先放好家具或取消。'):gallery();
-  if(a==='rmFrame')return commit(()=>{S.house.frame=i},'掛好了！');
+  if(a==='rmFrame'&&S.drawings[i]){
+   const remove=S.house.frame===i;
+   return commit(()=>{S.house.frame=remove?-2:i},remove?'已取下，作品留在掛畫裡。':'掛好了！')
+  }
+  if(a==='rmClear'&&!draft&&!shop)return askClear();
+  if(a==='rmClearYes'&&confirming?.kind==='clear')return commit(()=>{
+   S.house.placed=S.house.placed.map(p=>p>=0?-1:p);
+   S.house.frame=-2
+  },'收好了！從「我的家具」或「掛畫」重新布置。');
   if(a==='rmDraw')return studio(i);
   if(a==='rmBack')return render();
   if(a==='rmCell'){
@@ -230,3 +252,4 @@ const house=(()=>{
  }
  return {init,open,act,unlockItems}
 })();
+
