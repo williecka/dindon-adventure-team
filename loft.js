@@ -49,19 +49,17 @@ const loft=(()=>{
    <path d="M40 508L500 750 960 508" fill="none" stroke="#ffe3a3" stroke-width="7"/>`
  }
  // Keep the same projection for the tappable footprint, soft contact shadow and the item's feet.
- function scene({n,list,draft,frame,hero,clear,zoom}){
+ function tiles(o,n,ok){
+  const {x,y,w,h}=o,color=ok?'#087345':'#ad102a';
+  return '<g class="footprint" pointer-events="none" data-ok="'+ok+'">'+seq(w*h,i=>'<polygon points="'+path(x+i%w,y+Math.floor(i/w),1,1,n)+'" fill="'+(ok?'#45fb86':'#ff4258')+'" fill-opacity=".83" stroke="white" stroke-width="3"/>')+
+   '<polygon points="'+path(x,y,w,h,n)+'" stroke="'+color+'" stroke-width="6" fill="none"/></g>'
+ }
+ function scene({n,list,draft,frame,hero,zoom}){
   let items='',cells='';
   const inEdit=!!draft,u=920/n;
   for(let j=0;j<n*n;j++){
    const x=j%n,y=Math.floor(j/n);
    cells+=`<polygon class="tile50" points="${path(x,y,1,1,n)}" data-act="rmCell" data-i="${y*32+x}"/>`
-  }
-  if(!inEdit&&clear){
-   const [x,y]=tile(clear[0]+.5,clear[1]+.5,n);
-   items+=`<g pointer-events="none" transform="translate(${x} ${y}) scale(${u/100})">
-   <ellipse ry="47" rx="93" fill="#905236"/><ellipse ry="43" rx="90" cy="-5" fill="#1f9294" stroke="#ffd865" stroke-width="5"/>
-   <ellipse ry="33" rx="77" cy="-5" fill="#67d3bc" stroke="#fff4a8" stroke-dasharray="8 6" stroke-width="3"/>
-   <image href="${asset(hero,1)}" x="-63" y="-126" width="126" height="142" preserveAspectRatio="xMidYMax meet"/></g>`
   }
   const draw=o=>{
    const {x,y,w,h,id,pic,name,turn}=o;
@@ -75,18 +73,101 @@ const loft=(()=>{
     <g transform="translate(${cx} ${top}) scale(${turn?-1:1} 1)">
      <svg x="${-width/2}" y="${-height}" width="${width}" height="${height}">${pic}</svg>
     </g>
-    ${inEdit?'':`<g data-act="rmPick" data-i="${id}" role="button" aria-label="${name}" tabindex="0" pointer-events="all" fill="transparent">
+    ${inEdit&&o!==draft?'':`<g data-drag="${id}" ${inEdit?'':'data-act="rmPick" role="button" tabindex="0"'} data-i="${id}" aria-label="${name}" pointer-events="all" fill="transparent">
      <polygon points="${path(x,y,w,h,n)}"/>
      <ellipse cx="${cx}" cy="${top-height*.45}" rx="${width*.38}" ry="${height*.42}"/></g>`}</g>`
   };
   list.sort((a,b)=>a.x+a.y+(a.w+a.h)/2-(b.x+b.y+(b.w+b.h)/2));
   items+=list.map(draw).join('');
   if(draft){
-   const {x,y,w,h,ok}=draft,c=ok?'#058255':'#bd253b';
-   cells+=`<polygon points="${path(x,y,w,h,n)}" stroke="${c}" stroke-width="8" fill="${ok?'#72ffad':'#ff6b79'}" fill-opacity=".8" pointer-events="none"/>`;
-   items+=`<g class="ghost50" opacity=".9" pointer-events="none">${draw(draft)}</g>`
+   items+=tiles(draft,n,draft.ok)+`<g class="ghost50" opacity=".9" pointer-events="none">${draw(draft)}</g>`
   }
-  return `<div class="isoViewport ${zoom?'zoomed':''}"><svg class="loft50 ${inEdit?'editing':''}" viewBox="0 0 1000 819" aria-label="共用小屋，${n} 乘 ${n} 格">${shell(n,frame)}${cells}${items}</svg></div>`
+  if(!inEdit)items+=`<g class="roomPet" pointer-events="none" aria-label="${crew[hero][1]}"><ellipse rx="54" ry="19" fill="url(#shadow)"/><image href="${asset(hero,1)}" x="-57" y="-122" width="114" height="129" preserveAspectRatio="xMidYMax meet"/></g>`;
+  return `<div class="isoViewport ${zoom?'zoomed':''}"><svg class="loft50 ${inEdit?'editing':''}" viewBox="0 0 1000 819" aria-label="共用小屋，${n} 乘 ${n} 格">${shell(n,frame)}${cells}${items}</svg><span hidden class="petChat"></span></div>`
  }
- return {scene}
+ // Walk only between adjacent floor tiles. Pick the largest connected area so
+ // a bed or a row of cabinets cannot trap a new resident in an isolated gap.
+ function paths(n,list){
+  const free=new Set(Array.from({length:n*n},(_,i)=>i));
+  for(const o of list)for(let y=o.y;y<o.y+o.h;y++)for(let x=o.x;x<o.x+o.w;x++)free.delete(y*n+x);
+  const links=new Map();
+  for(const i of free){
+   const side=i%n;
+   links.set(i,[i-n,i+n,side?i-1:-1,side<n-1?i+1:-1].filter(v=>free.has(v)))
+  }
+  let area=[];
+  for(const start of free){
+   const group=[start];free.delete(start);
+   for(const i of group)for(const v of links.get(i))if(free.delete(v))group.push(v);
+   if(group.length>area.length)area=group
+  }
+  return {area,links}
+ }
+ const chatter=[
+  ['踏踏踏，我來巡邏！','一起去找水花吧！','我聞到點心的味道！','我會踮腳走喔！'],
+  ['看我的三根角！','咚咚，我走得穩！','找到亮晶晶的石頭了！','要跟我一起探險嗎？'],
+  ['高處的葉子好香！','我看得到窗外！','伸長脖子找找看！','這裡好適合種花！'],
+  ['慢慢爬也會到！','我的背甲硬邦邦！','地板好涼快喔！','小心我的大尾巴！'],
+  ['呼，我在低空飛！','翅膀搧起微風囉！','我看見一朵小雲！','想跟我去兜風嗎？']
+ ];
+ function roam(view,n,list,hero,animate){
+  const svg=view.querySelector('.loft50'),pet=svg.querySelector('.roomPet');
+  if(!pet)return;
+  const {area,links}=paths(n,list);
+  if(!area.length){pet.remove();return}
+  const u=920/n,center=i=>tile(i%n+.5,Math.floor(i/n)+.5,n);
+  const near=i=>Math.abs(i%n-n/2)+Math.abs(Math.floor(i/n)-n/2);
+  let at=area.reduce((a,b)=>near(a)<near(b)?a:b),prev=-1,next=at,face=1;
+  let elapsed=0,steps=0,last=0,pause=550,say=1800,talk=0,sentence=-1;
+  const period=[540,750,885,1020,610][hero],body=pet.querySelector('image'),bubble=view.querySelector('.petChat');
+  function draw(t){
+   const [ax,ay]=center(at),[bx,by]=center(next);
+   const gait=[.084,.065,.045,.075,0][hero];
+   const f=t-Math.sin(2*Math.PI*t)*gait;
+   const x=ax+(bx-ax)*f,y=ay+(by-ay)*f;
+   const phase=elapsed/period*Math.PI*2,wave=hero===4?Math.sin(phase):Math.sin(t*Math.PI*2),step=t>0?Math.sin(Math.PI*t):0;
+   const rise=[step*13,step*5,step*7,step*1.5,34+wave*7][hero];
+   const tilt=[5*wave,3*wave,-4*wave,1.5*wave,-4*wave][hero];
+   pet.setAttribute('transform','translate('+x+' '+y+') scale('+(u/100)+')');
+   body.setAttribute('transform','translate(0 '+(-rise)+') scale('+face+' 1) rotate('+tilt+')');
+   pet.dataset.cell=at;pet.dataset.next=next;
+   if(talk>0){
+    const left=svg.clientWidth*x/1000,top=svg.clientHeight*y/819-(rise+[125,115,125,84,84][hero])*u*svg.clientWidth/100000;
+    const offset=Math.min(view.clientWidth-bubble.offsetWidth/2-3,Math.max(bubble.offsetWidth/2+3,left-view.scrollLeft));
+    bubble.style.left=(offset+view.scrollLeft)+'px';
+    bubble.style.top=Math.max(view.scrollTop+bubble.offsetHeight+2,top)+'px';
+    bubble.style.visibility=left<view.scrollLeft||left>view.scrollLeft+view.clientWidth||top+35<view.scrollTop?'hidden':'visible'
+   }
+  }
+  function frame(now){
+   if(!view.isConnected||!view.closest('dialog')?.open)return;
+   const dt=last?Math.min(65,now-last):0;last=now;
+   if(!svg.classList.contains('moving')){
+    if(animate)elapsed+=dt;say-=dt;talk-=dt;
+    if(say<=0){
+     const lines=chatter[hero];
+     sentence=sentence<0?Math.floor(Math.random()*lines.length):(sentence+1+Math.floor(Math.random()*(lines.length-1)))%lines.length;
+     bubble.textContent=lines[sentence];bubble.hidden=false;
+     talk=2650;say=7000+Math.random()*4900
+    }else if(talk<=0)bubble.hidden=true;
+    if(animate&&pause<=0&&links.get(at).length){
+     if(at===next){
+      const neighbors=links.get(at),options=neighbors.length>1?neighbors.filter(v=>v!==prev):neighbors;
+      next=options[Math.floor(Math.random()*options.length)];
+      face=center(next)[0]>center(at)[0]?1:-1
+     }
+     steps+=dt;
+     if(steps>=period){
+      prev=at;at=next;steps=0;
+      if(Math.random()<.27)pause=450+Math.random()*1050
+     }
+    }else pause-=dt;
+    draw(steps/period)
+   }
+   requestAnimationFrame(frame)
+  }
+  draw(0);requestAnimationFrame(frame)
+ }
+
+ return {scene,tiles,roam,paths}
 })();

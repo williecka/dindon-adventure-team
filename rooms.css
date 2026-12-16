@@ -1,5 +1,5 @@
 /* Shared clubhouse */
-.yard .cottage .doorLabel{position:absolute;bottom:-7%;right:17%;white-space:nowrap;padding:5px 13px;color:#fffdea;background:linear-gradient(#278cbd,#123c77);border:2px solid #ffedba;border-radius:22px;box-shadow:0 3px #60360c,0 4px 9px #32180e66;text-shadow:0 2px #0c3058;font-weight:900;font-size:clamp(16px,2.3vw,22px)}
+
 #pop:has(.houseUI){max-height:95svh;width:min(660px,96vw)}
 #pop:has(.houseUI) .inside{padding:10px 14px 12px}
 .houseUI .tabs.store{margin:0 0 10px}
@@ -26,7 +26,7 @@
  .roomName{font-size:17px}
  .furnCard{font-size:15px}
  .roomNote,.roomMove{font-size:15px}
- .yard .cottage .doorLabel{right:9%}
+
 }
 @media(max-width:350px){.furnCard,.furnCard .action{font-size:13px}.roomKinds{gap:3px}}
 @media(orientation:landscape) and (max-height:530px){
@@ -80,3 +80,17 @@
 .roomTools b{flex:1;color:#215d50}
 @media(max-width:350px){.houseUI .roomTools .action{font-size:13px;padding:4px}.houseUI .roomTools{gap:5px}}
 .roomConfirm>img,.roomConfirm>.prop{display:block;margin:0 auto}.roomConfirm .row .action{min-width:100px}
+
+.yard .cottage{position:absolute;pointer-events:none}
+.loft50 [data-drag]{touch-action:none;cursor:grab;-webkit-touch-callout:none;user-select:none}
+.loft50.moving,.loft50.moving *{cursor:grabbing;user-select:none}
+.loft50.moving .lifted{opacity:.83;filter:drop-shadow(0 10px 6px #51312c7a)}
+.loft50.moving .lifted *{pointer-events:none}
+.loft50.moving .tile50{stroke:#fff2bc;stroke-width:2}
+.roomNote.valid50{color:#065931;background:#d5ffdd}
+.roomNote.bad50{color:#a1182a;background:#ffe6e1}
+
+.isoViewport .petChat{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;padding:4px 9px;background:#fffef3;color:#164475;border:2px solid #235c80;border-radius:16px;box-shadow:0 2px 3px #52391d60;font-size:clamp(14px,3.7vw,18px);font-weight:900;line-height:1.25;pointer-events:none}
+.isoViewport .petChat:after{content:"";position:absolute;left:48%;bottom:-7px;width:10px;height:10px;border:solid #235c80;border-width:0 2px 2px 0;background:#fffef3;transform:rotate(45deg)}
+.loft50.moving .roomPet,.loft50.moving+.petChat{display:none}
+.loft50 [data-drag]>*{touch-action:none}

@@ -115,6 +115,7 @@ function questionId(s,j,stage,turn,hard=false){
  return list[(stage*12+turn)%list.length].id
 }
 function lesson(id,j){
+ if(/^X[0-4]C/.test(id))return bridgeLesson(id,j);
  if(Number(id.slice(id[0]==="X"?2:1))>=5000)return expanded(id,j);
  if(id[0]==="X")return expert(id,j);
  const n=+id.slice(1),kind=id[0];

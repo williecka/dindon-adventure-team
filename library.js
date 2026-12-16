@@ -61,12 +61,12 @@ function nextLesson(){
   const missed=track.miss.filter(id=>id.startsWith('X')===b.hard&&!b.recent.includes(id)&&!track.lastSeen.includes(id));
   if(missed.length)return choose(missed)
  }
- let id;
- for(let i=0;i<32;i++){
-  id=deal(subject,g,b.hard,track);
-  if(!track.lastSeen.includes(id)&&!b.recent.includes(id))break
+ // Interleave application tasks without changing the selected course or grade.
+ if(b.hard){
+  const interval=b.world<2?4:b.world<5?3:2;
+  if(b.at%interval===(subject===3||boss(b.stage)?0:1))return bridgeDeal(subject,g,b.world)
  }
- return id
+ return trailDeal(subject,g,b.hard,track,b.stage)
 }
 function mathSet({j,hard,rand,rows,num}){
  const objects=['🍎','🍓','🐟','🌷','⭐','🐱','🐸','🐘','🐥','🐢','🐝','🦋','🦁','🐰','🐌','🐙','🐦','🐬','🐼','🦆'];

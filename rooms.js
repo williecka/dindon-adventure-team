@@ -67,10 +67,10 @@ const house=(()=>{
  }
  const describe=o=>({...o,pic:picture(base(o.id)),kind:base(o.id),name:labelOf(o.id)});
  function scene(){
-  const n=size(),list=placed(draft?.id),clear=draft?null:find(-1,false,Math.floor(n/2),Math.floor(n/2));
+  const n=size(),list=placed(draft?.id);
   const filled=placed().reduce((s,o)=>s+o.w*o.h,0);
   return `<div class="roomInfo"><b>${n} × ${n} 格</b><span>空位 ${n*n-filled} 格</span>${action('rmZoom',zoom?'看全屋':'放大') }${action('rmGallery','掛畫')}</div>`+
-   loft.scene({n,list:list.map(describe),draft:draft&&{...describe(draft),ok:fits(draft)},frame:S.house.frame===-2?null:S.drawings[S.house.frame],hero:S.hero,clear:clear&&[clear.x,clear.y],zoom})
+   loft.scene({n,list:list.map(describe),draft:draft&&{...describe(draft),ok:fits(draft)},frame:S.house.frame===-2?null:S.drawings[S.house.frame],hero:S.hero,zoom})
  }
  function roomTools(){
   if(shop||draft)return '';
@@ -87,11 +87,11 @@ const house=(()=>{
   panel('要全部收起來嗎？','<div class="roomConfirm">'+art(S.hero,1)+'<p>要把'+list+'都收起來嗎？</p><p>物品和畫作都會保留，之後可以重新布置。</p><div class="row">'+action('rmNo','取消')+action('rmClearYes','確定收起','','primary')+'</div></div>')
  }
  function controls(note){
-  if(!draft)return '<div class="roomNote" role="status">'+(note||'點家具可移動、轉向或收起。')+'</div>';
+  if(!draft)return '<div class="roomNote" role="status">'+(note||'按住家具拖曳，放開擺好。輕點可轉向或收起。')+'</div>';
   const {id,w,h}=draft,ok=fits(draft);
   return `<div class="roomMove">
-    <b>${goods[id]}　${w} × ${h}</b>
-    <div role="status" class="${ok?'valid50':'bad50'}">${ok?'點地板選位置，再按「放這裡」。':'這裡有東西，請選別的位置。'}</div>
+    <b>${labelOf(id)}　${w} × ${h}</b>
+    <div role="status" class="${ok?'valid50':'bad50'}">${ok?'拖曳到綠格後放開，或點地板選位置。':'這裡有東西，請選別的位置。'}</div>
     <div class="nudges">${['↖','↗','↙','↘'].map((a,k)=>action('rmNudge',a,k).replace('<button','<button aria-label="往'+['左上','右上','左下','右下'][k]+'一格"')).join('')}${action('rmTurn','轉向')}</div>
     <div class="placeRow">${action('rmCancel','取消')}${S.house.placed[id]>=0?action('rmStore','收起',id):''}${base(id)===4&&S.house.placed[id]>=0?action('rmCinema','影片'):''}${action('rmPlace','放這裡','','primary').replace('<button',ok?'<button':'<button disabled')}</div></div>`
  }
@@ -128,20 +128,21 @@ const house=(()=>{
   const view=pop.querySelector('.isoViewport'),sx=view?.scrollLeft,sy=view?.scrollTop;
   const tabs=shop&&!draft?'<div class="tabs store">'+['裝備','升級進化','小屋裝飾'].map((t,k)=>action('shopTab',t,k,k===2?'selected':'')).join('')+'</div>':'';
   const menu=shop?action('rmToggle','進屋布置','','primary'):action('rmStock',stock?'關閉家具':'我的家具')+action('rmToggle','買家具','','primary');
-  panel((shop&&!draft?'小島商店':'恐龍之家')+'　'+icon('coin')+S.coins,'<div class="houseUI">'+tabs+scene()+controls(note)+roomTools()+
+  panel((shop&&!draft?'商店':'恐龍小屋')+'　'+icon('coin')+S.coins,'<div class="houseUI">'+tabs+scene()+controls(note)+roomTools()+
     ((shop||stock)&&!draft?shelf():'')+(draft?'':'<div class="bottomActions">'+action('close','回屋外')+menu+'</div>')+'</div>');
   if(zoom){
    const el=pop.querySelector('.isoViewport');
    el.scrollLeft=keep?sx:(el.scrollWidth-el.clientWidth)/2;
    el.scrollTop=keep?sy:(el.scrollHeight-el.clientHeight)*.67
   }
+  if(!draft)loft.roam(pop.querySelector(".isoViewport"),size(),placed(),S.hero,data.motion);
   pop.scrollTop=restore
  }
- function commit(fn,note,restore=0){
+ function commit(fn,note,restore=0,keep=false){
   const before=S.house,cash=S.coins;
   S.house=structuredClone(before);
   try{fn();persistPlayer(data)}catch{S.house=before;S.coins=cash;notice('無法儲存，這次沒有變動。');return}
-  draft=confirming=null;bar();render(note,restore);sound()
+  draft=confirming=null;bar();render(note,restore,keep);sound()
  }
  function confirmBuy(kind,id,cost,label,pic){
   if(cost>S.coins)return notice('還差 '+(cost-S.coins)+' 枚金幣。');
@@ -183,7 +184,7 @@ const house=(()=>{
   render('',pop.scrollTop,true);
   const el=pop.querySelector('.zoomed');
   if(el){
-   const bounds=el.getBoundingClientRect(),spot=el.querySelector('.editing>polygon:last-of-type').getBoundingClientRect();
+   const bounds=el.getBoundingClientRect(),spot=el.querySelector('.editing .footprint polygon:last-of-type').getBoundingClientRect();
    if(spot.left<bounds.left||spot.right>bounds.right||spot.top<bounds.top||spot.bottom>bounds.bottom)centerView()
   }
  }
@@ -237,9 +238,81 @@ const house=(()=>{
  }
  const dialog=document.querySelector('#pop');
  dialog.addEventListener('close',()=>document.querySelector('.roomVideo')?.pause());
+ // Capture the touched furniture, preserving the grab offset even on tall items.
+ let drag=null;
+ const floorPoint=(svg,e)=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ function preview(e){
+  const d=drag;
+  if(!d||e.pointerId!==d.pointer||!d.svg.isConnected)return;
+  if(!d.active){
+   if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<5)return;
+   d.active=true;d.note.style.minHeight=d.note.offsetHeight+'px';
+   d.svg.classList.add('moving');
+   d.clone=d.prop.cloneNode(true);
+   d.clone.classList.add('lifted');
+   d.prop.style.opacity=0;
+   d.layer=document.createElementNS(d.svg.namespaceURI,'g');
+   d.layer.setAttribute('pointer-events','none');
+   d.svg.append(d.layer,d.clone);
+   d.svg.querySelector('.footprint')?.setAttribute('visibility','hidden')
+  }
+  const p=floorPoint(d.svg,e),dx=p.x-d.from.x,dy=p.y-d.from.y;
+  const {x,y}=d.origin,n=size();
+  const tx=Math.round((dx/460+dy/242)*n/2),ty=Math.round((dy/242-dx/460)*n/2);
+  const o={...d.origin,x:x+tx,y:y+ty},box=d.svg.parentNode.getBoundingClientRect();
+  const ok=fits(o,d.others,n)&&e.clientX>=box.left&&e.clientX<=box.right&&e.clientY>=box.top&&e.clientY<=box.bottom;
+  d.clone.setAttribute('transform','translate('+dx+' '+(dy-42)+')');
+  if(d.dest?.x===o.x&&d.dest.y===o.y&&ok===d.ok)return;
+  d.dest=o;d.ok=ok;
+  d.layer.innerHTML=loft.tiles(o,n,ok);
+  d.note.className=(d.noteClass==='roomNote'?'roomNote ':'')+(ok?'valid50':'bad50');
+  d.note.textContent=ok?'綠格可以放，放開就擺好！':'紅格不能放，請換個位置。'
+ }
+ function finish(e,cancel=false){
+  const d=drag;
+  if(!d||(e&&e.pointerId!==d.pointer))return;
+  if(!cancel)preview(e);
+  drag=null;
+  if(!d.active||!d.svg.isConnected)return;
+  d.clone.remove();
+  d.prop.style.opacity='';
+  if(!cancel){
+   const block=click=>{if(click.detail){click.preventDefault();click.stopImmediatePropagation()}};
+   document.addEventListener('click',block,true);
+   setTimeout(()=>document.removeEventListener('click',block,true),0)
+  }
+  d.svg.classList.remove('moving');
+  d.layer.remove();
+  d.svg.querySelector('.footprint')?.removeAttribute('visibility');
+  d.note.style.minHeight='';d.note.className=d.noteClass;
+  d.note.textContent=d.message;
+  if(cancel||d.room!==S.house)return;
+  if(!d.ok){d.note.textContent='這裡放不下，已回到原位。';return}
+  const {id,x,y,turn}=d.dest;
+  commit(()=>{S.house.placed[id]=pack(x,y);S.house.turn[id]=turn},'擺好了，已自動儲存。',draft?scroll:pop.scrollTop,true)
+ }
+ dialog.addEventListener('pointerdown',e=>{
+  const hit=e.target.closest('.loft50 [data-drag]');
+  if(!hit||drag||!e.isPrimary||e.button!==0)return;
+  const id=+hit.dataset.drag,svg=hit.closest('.loft50'),prop=hit.closest('.ghost50')||hit.closest('.prop50');
+  const note=dialog.querySelector('.houseUI [role=status]');
+  drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,svg,from:floorPoint(svg,e),prop,
+    room:S.house,origin:draft||item(id,S.house.placed[id],S.house.turn[id]),others:placed(id),
+    note,message:note.textContent,noteClass:note.className};
+  hit.setPointerCapture(e.pointerId)
+ });
+ dialog.addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});
+ dialog.addEventListener('pointermove',preview);
+ dialog.addEventListener('pointerup',e=>finish(e));
+ for(const type of ['pointercancel','lostpointercapture'])dialog.addEventListener(type,e=>finish(e,true));
+ window.addEventListener('blur',()=>finish(null,true));
+ dialog.addEventListener('close',()=>finish(null,true));
+ dialog.addEventListener('contextmenu',e=>{if(e.target.closest('[data-drag]'))e.preventDefault()});
+
  dialog.addEventListener('keydown',e=>{
   if(!dialog.querySelector('.loft50'))return;
-  if(e.target.closest('svg [role=button]')&&[' ','Enter'].includes(e.key)){e.preventDefault();const el=e.target.closest('[data-act]');act(el.dataset.act,+el.dataset.i)}
+  if(drag){if(e.key==='Escape'){e.preventDefault();finish(null,true)}return}
+  if(e.target.closest('svg [role=button][data-act]')&&[' ','Enter'].includes(e.key)){e.preventDefault();const el=e.target.closest('[data-act]');act(el.dataset.act,+el.dataset.i)}
   if(!draft)return;
   const k=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].indexOf(e.key);
   if(k>=0){e.preventDefault();act('rmNudge',k)}
@@ -252,4 +325,5 @@ const house=(()=>{
  }
  return {init,open,act,unlockItems}
 })();
+
 

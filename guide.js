@@ -83,9 +83,11 @@ function mapPanel(w=Math.floor(track.stage/6),step=Math.min(track.stage,w*6+5)){
  const n=w*6+i;
  return `<button class="action ${n===step?'selected':''}" aria-pressed="${n===step}" data-act="chooseStage" data-i="${n}" ${n>track.stage?'disabled':''}>${w+1}-${i+1}${i===5?' 首領':''}<small>${n>track.stage?icon('lock'):starRow(track.stars[n]||0)}</small></button>`
  }).join('');
- const status=unlocked?'已選 '+subjects[subject]+' '+(w+1)+'-'+(step%6+1)+'，按「出發冒險」開始！':'先通過前一區的首領關，就能來這裡。';
+ const stats=enemyStats(step,g,S.hard,subject===3);
+ const threat=boss(step)?bossArts[w].name+' · '+bossArts[w].hint:'體力 '+stats.hp+' · 答錯最多扣 '+stats.attack+' 點';
+ const status=unlocked?(boss(step)?threat:story):'先通過前一區的首領關，就能來這裡。';
  const go=unlocked?action('launch','出發冒險','','primary depart'):action('goLatest','回到可玩關卡','','primary');
- panel('冒險地圖',action('grades',icon('grade')+' 年級　'+grades[g]+' '+icon('down'),'','mapGrade')+tabs('subject',subject)+`<p class="course">${S.hard?challenges[subject][g]:pathways[subject][g]} · ${library(subject,g,S.hard).length} 題<br>已通過 ${Object.keys(track.stars).length} / 42 關　${icon('star')}${Object.values(track.stars).reduce((a,c)=>a+c,0)} / 126</p><div class="tabs">${regions}</div><div class="land" style="background-image:url(${worlds[w][1]}.webp)">${worlds[w][0]}</div><p class="mission">${story}</p><div class="stages">${rows}</div><p class="mission" role="status">${status}</p><div class="bottomActions launchRow">${S.hard?'<strong class="bonus" role="status">進階挑戰 · 答題和通關都得 2 倍金幣</strong>':''}${action('hard',S.hard?'進階模式':'一般模式','',S.hard?'expert':'standard')}${go}</div>`);
+ panel('冒險地圖',action('grades',icon('grade')+' 年級　'+grades[g]+' '+icon('down'),'','mapGrade')+tabs('subject',subject)+`<p class="course">${S.hard?challenges[subject][g]:pathways[subject][g]} · 本關題池 ${trailPool(subject,g,S.hard,step).length+(S.hard?bridgeRows(subject,g,w).length:0)} 題<br>已通過 ${Object.keys(track.stars).length} / 42 關　${icon('star')}${Object.values(track.stars).reduce((a,c)=>a+c,0)} / 126</p><div class="tabs">${regions}</div><div class="land" style="background-image:url(${worlds[w][1]}.webp)">${worlds[w][0]}</div><p class="mission" role="status">${status}${S.hard?"<br>跨科任務 · "+bridges[subject]:""}</p><div class="stages">${rows}</div><div class="bottomActions launchRow">${S.hard?'<strong class="bonus" role="status">進階跨科挑戰 · 2 倍金幣</strong>':''}${action('hard',S.hard?'進階模式':'一般模式','',S.hard?'expert':'standard')}${go}</div>`);
  const mode=pop.querySelector('[data-act=hard]');mode.setAttribute('aria-pressed',S.hard);mode.title='點一下切換難度'
 }
 function gradesPanel(choice=g){

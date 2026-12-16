@@ -29,7 +29,7 @@ function gridArt(values,size,edit=false){
 function paintTask(){
  const root=$('question');root.classList.add('drawing');
  const same=paint?.id===q.id&&paint?.retry;
- if(!same)paint={id:q.id,values:q.model.map(()=>false),retry:false};
+ if(!same)paint={id:q.id,values:q.starter?q.model.slice():q.model.map(()=>false),retry:false};
  paint.retry=false;
  root.innerHTML='<div class="ribbon">'+icon('star')+q.mode+icon('star')+'</div><div class="drawingBody"><div>範例'+gridArt(q.model,q.size)+'</div><div>你的圖'+gridArt(paint.values,q.size,true)+'</div><div class="brushes"><span>點格子上色<br>再點可擦掉</span>'+action('clearGrid','重畫')+action('checkGrid','完成送出','','primary')+'</div></div><div id="feedback" role="status"></div>';
  const area=root.querySelector('.edit');
