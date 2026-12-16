@@ -128,7 +128,7 @@ window.startQuestSync=function(){
  async function act(a,i){
  if(a==='refresh')return connect();
  if(a==='login'){
- popup=window.open(server+'/quest/connect','_blank','popup,width=500,height=670');
+ popup=window.open(server+'/quest/connect'+(location.origin==='https://afa-mahjong.com'?'?site=afa':''),'_blank','popup,width=500,height=670');
  if(!popup)notice('請允許登入視窗，再試一次。');
  return
  }

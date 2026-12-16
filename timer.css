@@ -1,0 +1,13 @@
+.timerEntry{display:flex;align-items:center;gap:12px;padding:12px 15px;margin:8px auto 16px;width:100%;border:2px solid #b77715;border-radius:17px;background:linear-gradient(#fff9c8,#ffdf86);color:#503507;box-shadow:0 4px #a9651a;font-size:20px;font-weight:900;text-align:left}
+.timerEntry .icon,#timerTitle .icon{width:33px;height:33px;vertical-align:middle}
+.timerEntry small{display:block;margin-top:3px;font-size:16px}.timerEntry b{margin-left:auto;font-size:17px}
+#parentTimer{border-radius:24px;width:min(92vw,438px);max-height:94svh;margin:auto;padding:0;color:#183755;background:#fffbed;border:4px solid #965323;box-shadow:0 7px #562a17;overscroll-behavior:contain;text-align:center;font-size:18px;font-weight:800;overflow:auto}
+#parentTimer::backdrop{background:#051e3edb;backdrop-filter:blur(5px)}
+#timerTitle{margin:0;background:linear-gradient(#2689cb,#14508f);color:white;font-size:23px;padding:14px 8px;border-bottom:4px solid #f7bb51;outline:none}
+#timerTitle .icon{margin-right:8px}
+.timerContent{padding:16px 18px}.timerContent p{font-size:16px;line-height:1.45;margin:8px 0}.timerContent label{display:block;text-align:left;margin:12px 0 6px}
+#parentTimer input{display:block;background:white;color:#102e4e;font-size:19px;border:2px solid #8caec5;border-radius:12px;margin-top:5px;width:100%;padding:9px 12px;box-sizing:border-box}
+.quickTime{display:flex;gap:6px}.quickTime button{background:#e1f4ff;font-size:16px;color:#163c67;min-height:42px;border-radius:12px;flex:1;border:2px solid #8cbad4;font-weight:800}
+#timerError{color:#aa1729;margin:10px auto;font-size:17px}.timerContent .action.primary{width:100%;margin:3px auto 10px}
+@media(max-height:680px){.timerContent{padding:8px 13px}.timerContent p{margin:4px 0}.timerContent label{margin:6px 0}#timerTitle{padding:8px}#parentTimer input{padding:6px}}
+

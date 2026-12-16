@@ -109,14 +109,13 @@ function wordClass(word){
  ];
  return sets.find(([_,s])=>s.split(' ').includes(word))?.[0]||'名詞'
 }
-function questionId(subject,j,stage,turn,hard){
- if(hard)return "X"+subject+(stage*11+turn);
- if(!subject)return makeId(j,stage,turn,hard);
- let n=stage*5+turn;
- if(subject===4)n=(stage*3+turn)%facts[j].length;
- return ['','M','L','A','N'][subject]+n
+// Stable catalogue lookup for a specific stage and turn. Live sessions use deal() instead.
+function questionId(s,j,stage,turn,hard=false){
+ const list=library(s,j,hard);
+ return list[(stage*12+turn)%list.length].id
 }
 function lesson(id,j){
+ if(Number(id.slice(id[0]==="X"?2:1))>=5000)return expanded(id,j);
  if(id[0]==="X")return expert(id,j);
  const n=+id.slice(1),kind=id[0];
  if(kind==='A')return drawingTask(id,n,j);

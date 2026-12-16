@@ -71,17 +71,6 @@ function pool(grade){
  const bounds=[[0,30],[15,60],[35,95],[65,120],[85,150],[100,150],[110,150],[120,150]][grade];
  return cards.slice(...bounds).concat(extras[grade])
 }
-function makeId(grade,stage,turn,hard=false){
- const list=pool(grade),d=drills[grade],n=stage*7+turn;
- const step=stage*3+Math.floor(stage/3)+turn;
- if(d.length&&(turn%3===1||grade>=5&&turn%3===2||hard&&turn%2===1))return 'd'+((stage+Math.floor(turn/3)*5+(turn%3===2?3:0)+(turn%3===0?7:0))%d.length);
- const len=grade<2?list.length:grade<4?list.length:extras[grade].length;
- let idx=(grade<4?step:stage+Math.floor(turn/3)*11+turn)%len+(grade>=4?list.length-len:0);
- if(grade>=4&&turn%5===3)idx=stage%(list.length-len);
- let type=grade===0?'p':grade===1?['p','p','w','p','l'][n%5]:grade===2?['w','p','l','w','t'][n%5]:grade===3?['t','w','s','p'][n%4]:['t','e','s','e'][n%4];
- if(!list[idx][2]&&'pw'.includes(type))type='t';
- return type+idx;
-}
 function build(id,grade=g){
  const count=grade<2?3:4,i=+id.slice(1),type=id[0],list=pool(grade);
  if(type==='d'){
@@ -239,7 +228,7 @@ function review(){
  panel('複習本',tabs('reviewSubject',subject)+'<p>答錯的題目會在冒險時再出現，答對就能從這裡移除。</p><div class="row">'+(track.miss.length?action('practice','複習 '+Math.min(track.miss.length,10)+' 題','','primary'):'')+action('exam','十題小測驗')+'</div><p>'+subjects[subject]+'測驗最佳成績 '+track.record+' / 10</p>'+(rows.join('')||'<div class="result">'+dressed(S.hero,S.form)+'<p>目前沒有錯題！</p></div>'))
 }
 function settings(){
- panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p>'+playerTools()+'<p>戰鬥動畫控制恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>敵人每 2 回合出招。小怪遇到答錯會提早攻擊，重新倒數。首領每兩回合交替施放夜翼重擊與吸星術，蓄力時答錯也會被反擊。出招時答對只扣 1 點，答錯扣 2 點（進階 3 點），吸星術還會讓首領回復最多 8 點，同一回合最多攻擊一次。每連對 3 題可獲得護盾，抵擋下一擊。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵方體力提高，題目更難，普通攻擊答錯扣 2 點，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在自由畫室畫畫。</p><p>每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
+ panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p>'+parentTimer.settingsRow()+playerTools()+'<p>戰鬥動畫控制恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>敵人每 2 回合出招。小怪遇到答錯會提早攻擊，重新倒數。首領每兩回合交替施放夜翼重擊與吸星術，蓄力時答錯也會被反擊。出招時答對只扣 1 點，答錯扣 2 點（進階 3 點），吸星術還會讓首領回復最多 8 點，同一回合最多攻擊一次。每連對 3 題可獲得護盾，抵擋下一擊。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵方體力提高，題目更難，普通攻擊答錯扣 2 點，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在自由畫室畫畫。</p><p>每組題目洗牌後輪流出現。冒險偶爾會帶你複習錯題。每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
 }
 function readAloud(t,manual=false,solution=false){
  if(!t||t.draw||(!manual&&!data.sound))return;
@@ -249,7 +238,7 @@ function readAloud(t,manual=false,solution=false){
  let words=solution?t.why:t.prompt;
  if(!solution&&t.label.startsWith('找規律'))words=t.label+words;
  if(!solution&&t.sequence)words+=' '+t.sequence.join('，');
- if(!solution&&t.id[0]==='N'&&g<2)words+=' '+t.choices.join('，');
+ if(!solution&&subject===4&&g<2&&!t.choicePics)words+=' '+t.choices.join('，');
  words=describe(words).replaceAll('×','乘').replaceAll('÷','除以').replaceAll('−','減').replaceAll('＋','加').replaceAll('↑','向上').replaceAll('→','向右').replaceAll('↓','向下').replaceAll('←','向左');
  const u=new SpeechSynthesisUtterance(words);u.lang='zh-TW';u.rate=data.slow?.84:1;
  u.onerror=e=>{if(manual&&!['interrupted','canceled'].includes(e.error))notice('這個裝置暫時無法朗讀中文。')};speechSynthesis.speak(u)
@@ -258,7 +247,9 @@ function start(stage=track.stage,mode='quest',ids=[]){
  clearCombat();clearTimeout(toastTimer);$('toast').classList.remove('show');game.classList.remove('atHome');$('home').replaceChildren();
  const world=Math.floor(stage/6),hp=physical(),artRound=subject===3;
  const blows=artRound?1+Number(boss(stage))+Number(S.hard):(g<2?3:4)+(boss(stage)?2:stage%6>=3?1:0)+(S.hard?2:0);
- b={stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,shield:false,clock:2,strikes:0,hp,max:hp,mp:blows*10,total:blows*10,money:0,enemy:boss(stage)?3:stage%3,recent:[],correct:0};
+ if(mode==='quest')track.visits=(track.visits||0)+1;
+ track.lastSeen??=[];
+ b={startedAt:Date.now(),stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,shield:false,clock:2,strikes:0,hp,max:hp,mp:blows*10,total:blows*10,money:0,enemy:boss(stage)?3:stage%3,recent:[],correct:0};
  if(mode!=='quest'){b.mp=b.total=ids.length*10;b.enemy=mode==='exam'?3:1}
  game.dataset.world=world;
  let sky=document.createElement('div');sky.id='motes';sky.setAttribute('aria-hidden','true');game.prepend(sky);
@@ -280,18 +271,14 @@ function fighters(){
 }
 function next(){
  locked=false;
- let id=b.ids[b.at]||questionId(subject,g,b.stage,b.at,b.hard);
- if(b.mode==='quest'&&b.at===2){const missed=track.miss.filter(x=>x.startsWith('X')===b.hard);if(missed.length)id=choose(missed)}
- if(b.mode==='quest'&&b.recent.includes(id))for(let j=1;j<=8&&b.recent.includes(id);j++)id=questionId(subject,g,b.stage,b.at+j,b.hard);
- if(subject===3&&paint?.retry)id=paint.id;
+ const id=nextLesson();
  q=lesson(id,g);
- if(!b.hard&&!subject&&g===0&&b.stage===0&&b.at===0&&b.mode==='quest'&&S.clears===0){
- q.choices=['banana','apple','strawberry'];q.choicePics=Object.fromEntries(cards.filter(c=>q.choices.includes(c[0])).map(c=>[c[0],c[2]]))
- }
- b.recent.push(id);b.recent=b.recent.slice(-3);bar();
+ b.recent.push(id);
+ track.lastSeen=[id,...track.lastSeen.slice(0,15)];
+ save();bar();
  if(q.draw)return paintTask();
  renderChoices(q);
- if(b.mode!=='exam'&&(['p','l','s','t'].includes(id[0])||q.expert&&!subject&&g<3||q.zh&&g<2))readAloud(q)
+ if(b.mode!=='exam'&&!q.silent&&(!subject||q.zh&&g<2))readAloud(q)
 }
 function answer(i){
  if(locked||!q||i<0||i>=q.choices.length)return;
@@ -341,7 +328,7 @@ function finish(){
  if(level()>was)notes+='<p>'+H[1]+' 升到 Lv.'+level()+'！'+([3,5,7].includes(level())?' 體力上限 +1':'')+'</p>'
  }
  if(b.mode==='exam')track.record=Math.max(track.record,b.correct);
- S.coins+=earned;b.money=0;save();bar();
+ S.coins+=earned;b.money=0;b.finished=true;b.earned=earned;save();bar();queueMicrotask(parentTimer.check);
  const complete=b.stage===41&&won&&b.mode==='quest';
  const title=b.mode==='exam'?'小測驗 '+b.correct+' / 10':b.mode==='review'?'複習完成':!won?'愛心用完了，休息再出發':complete?subjects[subject]+'全通關！':'關卡勝利！';
  panel(title,'<div class="result">'+(won&&b.mode==='quest'?'<div class="stars">'+starRow(stars)+'</div>':dressed(S.hero,S.form))+'<p>答對 '+b.correct+' 題　'+icon('coin')+' +'+earned+(b.hard&&b.mode==='quest'?'（已加倍）':'')+'</p>'+notes+'<p>'+(track.miss.length?'這科還有 '+track.miss.length+' 道錯題，隨時可以再練習。':partner()+'說「'+forForm(S.hero,S.form)[0]+'」')+'</p><div class="row">'+action('home','回小屋')+(b.mode==='quest'?action('restart','再玩一次',b.stage):action('openMap','選擇關卡'))+(won&&b.mode==='quest'&&!complete?action('restart','下一關 ›',b.stage+1,'primary'):track.miss.length?action('practice','練習錯題','','primary'):'')+'</div></div>',true)
@@ -363,6 +350,7 @@ document.addEventListener('click',e=>{
  if(a==='studio')return studio();
  if(['color','thick','blank','undo','hang'].includes(a))return studioAction(a,i,el);
  if(q?.draw&&['clearGrid','checkGrid'].includes(a))return drawAction(a);
+ if(a==='timeSetup')return parentTimer.setup();
  if(a==='settings')return settings();
  if(a==='slow'||a==='motion'){data[a]=!data[a];game.classList.toggle('still',!data.motion);save();return settings()}
  if(childToolsAction(a)||familyAction(a,i,el))return;
@@ -392,10 +380,8 @@ document.addEventListener('click',e=>{
  if(a==='listen')return readAloud(lesson(track.miss[i],g),true);
  if(a==='practice')return start(track.stage,'review',mix(track.miss).slice(0,10));
  if(a==='exam'){
- const ids=new Set();let offset=Math.floor(Math.random()*42);
- for(let j=0;ids.size<10&&j<100;j++)ids.add(questionId(subject,g,(offset+j)%42,j%5,S.hard));
- if(subject===4&&!S.hard)return start(track.stage,'exam',mix(facts[g].map((_,i)=>'N'+i)).slice(0,10));
- return start(track.stage,'exam',mix(ids))
+ const ids=Array.from({length:10},()=>deal(subject,g,S.hard,track));
+ return start(track.stage,'exam',ids)
  }
 });
 pop.addEventListener('cancel',e=>{if(pop.dataset.done==='yes'||$('paper')&&strokes.length&&!confirm('還沒儲存畫作，確定要離開嗎？'))e.preventDefault();else if(b)selectSubject(b.subject)});
@@ -405,4 +391,4 @@ document.addEventListener('keydown',e=>{
  if(i>=0&&!q.draw){voiceReady=true;answer(i)}
  if(e.key==='Enter'&&locked&&(!e.target.closest?.('button')||e.target.dataset.act==='continue')){e.preventDefault();advance()}
 });
-loadGrade(data.grade);initFamily();
+loadGrade(data.grade);initFamily();parentTimer.check();
