@@ -1,0 +1,74 @@
+/* Keep the same two tracks through the whole turn. Both explanations and questions occupy row 1. */
+#game:not(.atHome) #question:not(.drawing){
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:45% minmax(0,1fr);
+ justify-items:center;align-items:stretch
+}
+#game #question:not(.drawing) .ask,#game #question.answered:not(.drawing) #feedback{
+ grid-area:1/1;min-height:0;max-height:none;width:100%;height:100%;padding:1px 0 7px;box-sizing:border-box
+}
+#game #question:not(.drawing) .answers{grid-area:2/1;margin:0;grid-auto-rows:minmax(0,1fr)}
+#game #question.answered:not(.drawing) #feedback{justify-content:space-between;gap:8px;font-size:clamp(16px,2.22svh,22px);line-height:1.24}
+#feedback .explain{max-height:100%;overflow:auto;overscroll-behavior:contain}
+#feedback .explain strong{font-size:1em;line-height:1.24}
+#feedback .explain span{font-size:.96em}
+#game #question.answered:not(.drawing) #feedback button{padding:6px 11px;min-height:43px;font-size:clamp(16px,2.1svh,20px);white-space:nowrap}
+#game #question .answers button:is(.right,.wrong){border-width:3px!important}
+#game #question .ask:has(.sequence){grid-template-columns:auto minmax(0,auto);grid-template-rows:minmax(0,auto) minmax(0,auto)}
+#game #question .ask:has(.sequence) h1{font-size:clamp(15px,2.15svh,21px);line-height:1.1}
+#game #question .sequence .token{width:min(4.8svh,calc(68vw / var(--count) - 2px),50px)}
+#game #question .ask>.token{width:min(8.5svh,18vw,84px)}
+#game #question .ask h1{overflow-wrap:anywhere}
+#game #question.drawing .drawingBody{margin:0}
+#game .field .unit .stat{flex:none}
+#game:not(.atHome) .field .unit .cue{margin:0;flex:none;align-items:center;justify-content:center;padding:0}
+#game:not(.atHome) .field #enemy #intent{height:clamp(58px,7.9svh,82px)}
+/* Hero's callout floats below the life meter. It never occupies sprite space. */
+#game:not(.atHome) .field #hero #heroAction{height:0;display:flex;align-items:start;top:6px}
+#game #heroAction .resultText,#game #intent .resultText{font-size:clamp(14px,1.85svh,20px);line-height:1.18;box-shadow:0 2px 3px #182f526e}
+#game #heroAction .resultText{background:linear-gradient(#176d9e,#083465);border-color:#fff4bc;color:#fff5bb}
+#game .field .actor .dressed,#game .field .actor>img{animation:none}
+#game:not(.atHome) .field .attack .actor{animation:cast54 .53s ease-in-out}
+#game:not(.atHome) .field .ouch .actor{animation:recoil54 .33s ease-out}
+#enemy{--facing:-1}#hero{--facing:1}
+@keyframes cast54{0%,100%{transform:none}31%{transform:translateX(calc(-3% * var(--facing)))}67%{transform:translateX(calc(6% * var(--facing)))}}
+@keyframes recoil54{0%,100%{transform:none}24%{transform:translateX(calc(-5% * var(--facing)));filter:brightness(1.36)}55%{transform:translateX(calc(1% * var(--facing)))}}
+#fx b{top:50%;font-size:clamp(27px,5svh,52px);pointer-events:none;text-shadow:0 3px 1px #602918,0 0 8px #fff6da}
+#game #fx.bossCast:before{display:none}
+@media(max-width:540px){
+ #game #question .answers button:is(.right,.wrong){border-width:2px!important}
+ #game:not(.atHome) #question:not(.drawing){grid-template-rows:44% minmax(0,1fr)}
+ #game #question.answered:not(.drawing) #feedback{font-size:clamp(15px,4.35vw,19px);gap:5px}
+ #game #question.answered:not(.drawing) #feedback button{padding:5px 8px;min-height:40px;font-size:16px}
+ #game:not(.atHome) .field #enemy #intent{height:clamp(51px,7.9svh,65px)}
+ #game #heroAction .resultText,#game #intent .resultText{font-size:clamp(13px,3.65vw,16px)}
+}
+@media(max-width:660px) and (orientation:portrait){
+ #game #question.drawing .drawingBody>div:not(.brushes){height:calc(100% - 48px)}
+ #game #question.drawing.answered #feedback{height:46px;bottom:7px}
+ #game #question .ask.long h1{font-size:clamp(14px,3.95vw,18px)}
+}
+@media(max-height:630px){
+ #game #question .ask:has(.sequence) h1{font-size:14px}
+ #game #question .sequence .token{width:min(4svh,calc(65vw / var(--count) - 2px))}
+ #game #question.answered:not(.drawing) #feedback{font-size:15px;line-height:1.14}
+ #game #question.answered:not(.drawing) #feedback button{min-height:35px;padding:4px 7px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #game:not(.atHome) .field #enemy #intent{height:clamp(28px,9svh,44px)}
+ #game #heroAction .resultText,#game #intent .resultText{font-size:12px}
+ #game #question .ask:has(.sequence) h1{font-size:13px}
+ #game #question .sequence .token{width:5.6svh}
+ #game #question.answered:not(.drawing) #feedback,#game #question:not(.drawing) .ask{padding:0 0 3px}
+ #game #question:not(.drawing) .ask.long h1{font-size:14px}
+}
+
+#game .ribbon.castTitle{background:linear-gradient(#27518d,#183466);border-color:#102649;color:#fff6b6;box-shadow:inset 0 2px #91e9ff,0 3px #132c4c}
+#game .castTitle #heroAction .resultText{display:block;position:static;transform:none;inset:auto;color:#fff6bd;background:none;box-shadow:none;border:0;padding:0;font:inherit;letter-spacing:1px}
+#game .castTitle #heroAction .resultText:after{display:none}
+
+#question .answers.compare button{padding:5px 3px 2px}
+#question .answers.compare button{font-size:clamp(20px,6vw,32px)}
+#game #question .answers.compare button{white-space:nowrap}
+@media(max-height:540px) and (orientation:landscape){
+ #game #question .answers.compare button{font-size:18px;padding:3px 2px 2px 22px}
+}

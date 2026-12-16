@@ -74,8 +74,10 @@ function counter(ok){
 
 function reportAnswer(i,ok,end,revived){
  const right='ABCD'[q.choices.indexOf(q.a)],picked='ABCD'[i];
- const note=q.draw?(ok?'畫對了！':'再看看橘色格子'):(ok?'✓ 答對了！':'<em>✕ 你選了 '+picked+'</em>　✓ ')+'答案是 '+right;
- const text=revived?'滿血復活！'+q.why:q.why;
+ const answerText=describe(q.a);
+ const note=q.draw?(ok?'畫對了！':'看看橘色格子'):(ok?'✓ 答對了！':'<em>✕ 選了 '+picked+'</em>　')+'答案 '+right+' · '+answerText;
+ const hint=q.word&&q.a===q.word?q.zhWord:q.word&&q.a===q.zhWord?q.word:q.why;
+ const text=(revived?'滿血復活！':'')+(q.draw&&ok?'':hint);
  const go=end?'看結果':q.draw&&paint.retry?'再試一次':'下一題';
  $('feedback').innerHTML=`<div class="explain"><strong>${note}</strong><span>${text}</span></div><button data-act="continue">${go} ›</button>`;
  document.querySelectorAll('.answers button').forEach((el,k)=>{

@@ -104,7 +104,7 @@ function bridgeRows(s,j,w){
     else if(j>=6&&m===2){
      const start=7+rnd(6),min=10+rnd(40),time=60+10*w+rnd(35);
      number('From '+start+':'+min+' to '+(start+Math.floor((min+time)/60))+':'+String((min+time)%60).padStart(2,'0')+', how many minutes pass?',time,'算出相隔幾小時，再換成分鐘並調整分差。共 '+time+' 分鐘。')
-    }else number(name+' has '+a+' bags of '+k+' '+fruit+' each. '+(band===3?'One bag is lost. ':'')+'How many after adding '+c+'?',(a-Number(band===3))*k+c,'剩 '+(a-Number(band===3))+' 袋，每袋 '+k+' 個，最後再加 '+c+'。')
+    }else number(name+' has '+a+' bags of '+k+' '+fruit+' each. '+(band===3?'One bag is lost. ':'')+'How many pieces of fruit after adding '+c+'?',(a-Number(band===3))*k+c,'剩 '+(a-Number(band===3))+' 袋，每袋 '+k+' 個，最後再加 '+c+'。')
    }
   }else if(s===1){
    if(j<2){
@@ -180,6 +180,7 @@ function bridgeRows(s,j,w){
    }
   }
  }
+ rows.forEach(t=>alignChoices(t,j));
  bridgeCache.set(key,rows);return rows
 }
 function bridgeLesson(id,j){

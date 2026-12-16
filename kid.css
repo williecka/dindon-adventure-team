@@ -43,8 +43,6 @@
 #question.answered:not(.drawing) #feedback{height:46%}
 #question.answered:not(.drawing) .answers{margin-top:4px}
 @media(max-width:900px) and (min-height:541px){
- #game:has(#question.answered:not(.drawing)){--q:clamp(259px,37svh,370px)}
- #game:has(#question.answered.four),#game:has(#question.answered .four){--q:clamp(273px,39svh,375px)}
 }
 @media(max-width:660px) and (orientation:portrait){
  .logo{width:35vw;max-width:153px}
@@ -61,14 +59,11 @@
  .unit .actor{max-height:44vw}
  #question.answered #feedback{font-size:clamp(17px,4.65vw,21px);gap:5px;line-height:1.29}
  #question.answered #feedback button{font-size:17px;padding:6px 9px}
- #question.answered .four button:not(:has(.token)){padding:3px 4px 3px 27px}
- #question.answered .four.verbose button:not(:has(.token)){font-size:14px}
  .ask:has(>.token) h1{font-size:18px}
  .ask:has(>.token) h1:empty{display:none}
  .inside p{font-size:16px}
 }
 @media(min-width:901px) and (max-height:800px){
- #game:has(#question.answered:not(.drawing)){--q:238px}
 }
 @media(max-width:360px) and (orientation:portrait){
  .logo{width:32vw}
@@ -87,34 +82,26 @@
  #question.answered #feedback{font-size:16px;line-height:1.13;padding:6px 0 0}
  #question.answered #feedback button{font-size:16px;min-height:36px}
  #question.answered:not(.drawing) #feedback{height:50%}
- #question.answered .answers button:not(:has(.token)){font-size:14px;padding:0 2px 0 22px}
  .answers .right small,.answers .wrong small{font:900 15px/18px Arial;width:18px;height:18px}
 }
 
 
 #question.answered .answers :is(.wrong,.right) small{font-size:14px;width:30px;line-height:21px;height:21px;border-radius:8px;top:2px;left:2px}
-#question.answered .four button:not(:has(.token)){padding-left:32px}
 #question.drawing.answered #feedback{line-height:1.17;font-size:17px;padding:0 4px}
 #question.drawing.answered #feedback button{min-height:37px}
 #question.drawing.answered .explain span{font-size:16px}
 @media(max-width:660px) and (orientation:portrait){
- #question.drawing.answered .drawingBody>div:not(.brushes){height:calc(100% - 58px)}
  #question.drawing.answered #feedback{height:54px;font-size:16px}
  #question.drawing.answered .explain span{font-size:15px}
- #game:has(.answered) .unit{gap:28px}
- #game:has(.answered) .unit .actor{max-height:39vw}
  #game:has(.answered) #intent .warning{padding:2px 8px}
 }
 @media(orientation:portrait) and (max-height:710px){
- #game:has(.answered .four){--q:248px}
  #game:not(.atHome) .field{bottom:calc(var(--under) + 25px);top:129px}
  #game:not(.atHome) #stage{top:65px}
  #game:not(.atHome) .steps{display:none}
  #game:not(.atHome) .field{top:110px}
  #game:not(.atHome) .unit{gap:37px}
  #game #intent .warning{padding:2px 7px}
- #game:has(.answered) .unit{gap:27px}
- #game:has(.answered) .unit .stat{padding-top:2px;padding-bottom:4px}
 }
 @media(orientation:landscape) and (max-height:540px){
  #question.drawing.answered #feedback,#question.drawing.answered .explain span{font-size:14px}
@@ -146,15 +133,12 @@
  #game .unit .cue .warning{padding:4px 5px;border-radius:13px}
  #game .unit .cue small{font-size:clamp(12px,3.46vw,15px)}
  #game .unit .cue strong{letter-spacing:0}
- #game:has(.answered) .unit .cue{height:52px;font-size:clamp(14px,3.85vw,17px)}
- #game:has(.answered) .unit .cue:has(br){height:66px}
  #cloudBox{padding:10px}
  #cloudBox .player{column-gap:6px;grid-template-columns:38px minmax(0,1fr) auto}
  #cloudBox .player img{width:38px;height:42px}
 }
 @media(orientation:landscape) and (max-height:540px){
  #game .unit .cue{font-size:14px;height:54px;padding-bottom:8px}
- #game:has(.answered) .unit .cue{height:43px}
  #game .unit .cue .warning{padding:2px 5px;border-width:1px;border-radius:10px}
  #game .unit .cue small{font-size:12px}
  #game .unit .cue .warning::after{border-width:5px;border-top-width:7px}

@@ -34,6 +34,7 @@ function library(s,j,hard){
  [englishSet,mathSet,logicSet,pixelSet,natureSet][s](ctx);
  if(s===0&&hard&&j>=4)wordClues(ctx);
  if(s===2&&j>=3)reasoning(ctx);
+ rows.forEach(t=>alignChoices(t,j));
  libraries.set(key,rows);return rows
 }
 function expanded(id,j){
@@ -88,7 +89,7 @@ function mathSet({j,hard,rand,rows,num}){
    const cap=j===1?10:20,t=2+rand(cap-1),m=1+rand(t-1),n=t-m,f=1+rand(m);
    if(!hard){
     const p=[m+' ＋ '+n+' ＝ ？',t+' − '+m+' ＝ ？','有 '+m+' 顆球，又買 '+n+' 顆，共有幾顆？','原有 '+t+' 顆糖，吃掉 '+n+' 顆，剩幾顆？',m+' 和 '+t+'，哪個數比較大？',t+' 和 '+n+'，哪個數比較小？'][k];
-    put(p,[t,n,t,m,t,n][k],k<4?m+' ＋ '+n+' ＝ '+t+'，所以 '+t+' − '+n+' ＝ '+m+'。':t+' 比 '+(k===4?m:n)+' 大。')
+    put(p,[t,n,t,m,t,n][k],k===1?t+' − '+m+' ＝ '+n+'。':k===3?t+' − '+n+' ＝ '+m+'。':k<4?m+' ＋ '+n+' ＝ '+t+'。':t+' 比 '+(k===4?m:n)+' 大。')
    }else if(j===1){
     put(['□ ＋ '+n+' ＝ '+t,t+' − □ ＝ '+n,'有 '+n+' 顆星，要幾顆才湊到 '+t+' 顆？','原有幾顆球？送出 '+m+' 顆後剩 '+n+' 顆。','小藍有 '+t+' 顆糖，比小紅的 '+m+' 顆多幾顆？','排第 '+t+'，前面有幾個人？'][k],[m,m,m,t,n,t-1][k],k===5?t+' 減掉自己 1 人。':m+' ＋ '+n+' ＝ '+t+'。')
    }else{
@@ -102,7 +103,7 @@ function mathSet({j,hard,rand,rows,num}){
     if(k<2)put(a+' × '+b+' ＝ ？',a*b,a+' 組，每組 '+b+' 個。');
     else if(k===2)put(x+' ＋ '+y+' ＝ ？',x+y,'先把 '+x+' 加 '+(y-y%10)+'，再加 '+y%10+'。');
     else if(k===3)put(x+y+' − '+x+' ＝ ？',y,x+' ＋ '+y+' ＝ '+(x+y)+'。');
-    else if(k===4)put(a+' 張十元和 '+b+' 個一元，共幾元？',10*a+b,a+' × 10 ＋ '+b+'。');
+    else if(k===4)put(a+' 枚十元和 '+b+' 個一元，共幾元？',10*a+b,a+' × 10 ＋ '+b+'。');
     else put('每盒 '+b+' 片，'+a+' 盒共幾片？',a*b,b+' × '+a+' ＝ '+a*b+'。')
    }else if(j===4){
     if(k===0)put('邊長 '+x+' 公分的正方形，周長幾公分？',4*x,'四邊都相等，'+x+' × 4。');
@@ -140,13 +141,13 @@ function mathSet({j,hard,rand,rows,num}){
   }else if(j===5){
    if(k<2)put('長方形周長 '+2*(x+b)+' 公分，寬 '+b+' 公分。面積幾平方公分？',x*b,'周長除以 2 再減寬，長 '+x+'，最後乘寬。');
    else if(k<4)put('邊長 '+x+' 公分的正方形剪掉邊長 '+a+' 公分的小正方形，剩幾平方公分？',x*x-a*a,x+' × '+x+' − '+a+' × '+a+'。');
-   else put('每瓶 '+x/10+' 公升，'+b+' 瓶倒出 '+a/10+' 公升後共剩幾公升？',(x*b-a)/10,'先乘瓶數，再扣掉倒出的量。',.1)
+   else put('每瓶 '+x/10+' 公升，'+b+' 瓶共倒出 '+a/10+' 公升後共剩幾公升？',(x*b-a)/10,'先乘瓶數，再扣掉倒出的量。',.1)
   }else if(j===6){
    if(k<2)put('書有 '+x*(a+b)+' 頁，讀完 '+a+'/'+(a+b)+' 後再讀 '+c+' 頁，還剩幾頁？',x*b-c,'剩下 '+b+' 份，每份 '+x+' 頁，再扣 '+c+' 頁。');
    else if(k<4)put('長方體底面長 '+x+'、寬 '+a+' 公分，高從 '+b+' 增至 '+(b+c)+' 公分，體積多幾立方公分？',x*a*c,'底面積乘增加的高度 '+c+'。');
    else put('一箱有 '+(a+b)*c+' 顆梨，取出 '+a+'/'+(a+b)+' 平分給 '+a+' 人，一人得幾顆？',c,'每份 '+c+' 顆，取出 '+a+' 份分給 '+a+' 人。')
   }else{
-   if(k<2)put('原價 '+x*100+' 元，先付原價的 '+a*10+'%，再打九折。付幾元？',x*a*9,'先算 '+x*a*10+' 元，再乘 0.9。',10);
+   if(k<2)put('原價 '+x*100+' 元，先降到原價的 '+a*10+'%，再打九折。付幾元？',x*a*9,'先算 '+x*a*10+' 元，再乘 0.9。',10);
    else if(k<4)put('去程時速 '+x+' 公里，回程時速 '+y+' 公里，各行駛 '+a+' 小時。共走幾公里？',(x+y)*a,'兩段時間相同，速率相加後乘 '+a+'。');
    else put('甲乙分 '+(a+b)*x+' 元，比例 '+a+'：'+b+'。乙花掉 '+c+' 元後剩幾元？',b*x-c,'每份 '+x+' 元，乙分到 '+b+' 份，再減 '+c+'。')
   }
@@ -269,7 +270,7 @@ function englishSet({j,hard,count,pick,rand,add,quiz}){
  const fruit=['pears','apples','oranges','plums','lemons','peaches','mangoes','grapes','bananas','cherries','berries','melons'];
  const places=['the zoo','the park','the farm','the shop','the beach','the lake','the library','the museum','the station','the garden','the pool','the market'];
  const weekdays=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
- const things=['pen','hat','ball','bag','cup','book','toy','key','kite','box','watch','bike'];
+ const things=['pen','hat','ball','bag','cup','book','toy','key','kite','coin','watch','doll'];
  const colors=['red','green','blue','yellow','white','pink','purple','black'];
  for(let i=0;i<12;i++){
   const x=who[i],y=who[(i+3)%12],z=who[(i+7)%12],member=[x,y,z,who[(i+1)%12]];
@@ -389,3 +390,80 @@ To save someone from danger.|rescue|救援`
  ][j-4].split('\n').map(line=>line.split('|'));
  for(const [prompt,a,why] of clues)quiz(prompt,a,clues.map(v=>v[1]),a+' · '+why+'。','讀線索，猜單字',{zh:false,voice:prompt,full:prompt+' '+a},15)
 }
+
+// Applied after generating IDs, so improving distractors cannot reorder saved notebook entries.
+function alignChoices(t,j){
+ if(t.draw)return;
+ const p=t.prompt||'',count=j<2?3:4;
+ const fill=values=>[...new Set([t.a,...values,...t.choices])].slice(0,count);
+ const revise=(prompt,why)=>{t.topic=t.prompt=prompt;t.why=why};
+ const pair=p.match(/^(\d+) 和 (\d+)，哪個數比較(大|小)？$/);
+ if(pair){
+  const x=+pair[1],y=+pair[2],high=pair[3]==='大';
+  if(j<2)t.choices=[String(x),String(y),'一樣大'];
+  else{
+   const values=[x,y];
+   // Keep both original numbers. Extend the comparison to the four numbers actually shown.
+   for(let d=1;values.length<count;d++){
+    const v=high?Math.max(x,y)-d:Math.min(x,y)+d;
+    if(v<0||v>20)break;
+    if(!values.includes(v))values.push(v)
+   }
+   for(let d=0;values.length<count;d++)if(!values.includes(d))values.push(d);
+   if((x+y)%2)values.reverse();else values.push(values.shift());
+   const sorted=values.slice().sort((a,b)=>a-b);
+   t.a=String(high?sorted.at(-1):sorted[0]);t.choices=values.map(String);
+   revise(values.join('、')+'，哪個數最'+pair[3]+'？','由小到大是 '+sorted.join('、')+'。')
+  }
+  return
+ }
+ const rem=p.match(/^(\d+) ÷ (\d+)，餘數是多少？$/),bags=p.match(/^(\d+) 盒筆，每盒 (\d+) 支。另有 (\d+) 支，平分給/);
+ if(rem||bags){
+  const total=rem?+rem[1]:bags[1]*bags[2]+Number(bags[3]),d=+(rem?rem[2]:bags[1]);
+  const q=Math.floor(total/d),r=total%d;
+  if(d<count){
+   const label=(x,y)=>rem?'商 '+x+' 餘 '+y:x+' 支剩 '+y;
+   const v=(r+1)%d;
+   t.a=label(q,r);t.choices=[t.a,label(q,v),label(q-1,r),label(q+1,v)];
+   revise(rem?total+' ÷ '+d+'，商和餘數是？':p.replace('平分給','盡量平分給').replace('後剩幾支？','，每人幾支、剩幾支？'),total+' ＝ '+d+' × '+q+' ＋ '+r+'。')
+  }else t.choices=Array.from({length:count},(_,k)=>String((r+k)%d));
+  return
+ }
+ // Picture patterns should include the visible pieces, not a set of unrelated icons.
+ if(t.sequence&&t.a in pictures)t.choices=fill(t.sequence.filter(c=>c in pictures));
+ if(t.sequence&&/^\d+$/.test(t.a)&&!t.prompt.includes('組')&&!/重複|排到|第 |＋/.test(t.prompt)){
+  const n=t.sequence.length,a=+t.a,low=Number(!/其他|只數|條腿|How many/.test(p));
+  const choices=[a];
+  for(let d=1;choices.length<count;d++){
+   for(const v of [a-d,a+d])if(v>=low&&v<=Math.max(n+1,count-1+low))choices.push(v)
+  }
+  t.choices=choices.slice(0,count).map(String)
+ }
+ // Avoid zero for positive measurements and use common multiplication mistakes.
+ if(+t.a>0&&t.choices.includes('0')&&/體積|體重|長高|公克|公尺|公分|幾條腿|高度|的密度/.test(p)&&!p.includes('剩')){
+  t.choices=t.choices.map(v=>v==='0'?String(1+Math.max(...t.choices.map(Number))):v)
+ }
+ const product=p.match(/^(\d+) × (\d+) ＝/);
+ if(product){
+  const x=+product[1],y=+product[2];
+  t.choices=fill([x*(y-1),(x+1)*y,x+y,x*(y+1)].filter(n=>n>0).map(String))
+ }
+ if(!t.zh&&!t.word&&!t.choicePics){
+  const words=p.toLowerCase().replace(/[’']s\b/g,'');
+
+  if(/Who |Which color|What color|What does|What was sold|Where .*first|Where will|Where is/.test(p)){
+   const pool=['Amy','Ben','Lily','Roy','Nina','Max','Tina','Leo','Mia','Ken','Sue','Tom',
+    'the zoo','the park','the farm','the shop','the beach','the lake','the library','the museum','the station','the garden','the pool','the market',
+    'red','green','blue','yellow','white','pink','purple','black',
+    'pears','apples','oranges','plums','lemons','peaches','mangoes','grapes','bananas','cherries','berries','melons',
+    'under the chair','on the desk','in the bag','on the chair','under the table','in the box'];
+   if(pool.includes(t.a)){
+    const group=v=>{const i=pool.indexOf(v);return i<12?0:i<24?1:i<32?2:i<44?3:4};
+    const has=v=>(' '+words.replace(/[^a-z ]/g,' ')+' ').includes(' '+v.toLowerCase()+' ');
+    t.choices=fill(pool.filter(v=>group(v)===group(t.a)&&has(v)))
+   }
+  }
+ }
+}
+
+

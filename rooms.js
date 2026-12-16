@@ -321,6 +321,7 @@ const house=(()=>{
   init(state);
   // Missing furniture goes into storage, preserving existing positions, rotations and duplicates.
   state.house.placed=state.house.placed.map(p=>p===-2?-1:p);
+  state.house.level=fees.length-1;
   state.house.films=films.map(()=>true)
  }
  return {init,open,act,unlockItems}

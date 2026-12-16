@@ -65,7 +65,6 @@
 }
 @media(min-width:541px) and (min-height:541px) and (max-height:850px){
  #game:not(.atHome):has(#question:not(.drawing)){--q:clamp(185px,28svh,235px);--bottom:clamp(70px,10.8svh,91px)}
- #game:not(.atHome):has(#question.answered:not(.drawing)){--q:clamp(203px,30svh,252px)}
  #game:not(.atHome) #question:not(.drawing){width:min(93vw,900px);padding:18px 16px 14px}
  #game:not(.atHome) #question:not(.drawing) .answers.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
  #game #question .answers.four button:not(:has(.token)){padding:12px 4px 2px;font-size:clamp(16px,2vw,21px);overflow-wrap:anywhere}
@@ -128,7 +127,6 @@
  #game:not(.atHome) #enemy .warning small{white-space:nowrap}
 }
 @media(max-height:710px) and (orientation:portrait) and (max-width:540px){
- #game:not(.atHome):has(#question.answered .answers.four){--q:clamp(210px,35svh,246px)}
  #game .field .unit .cue{padding:6px 0 9px}
  #game .field .unit .cue .warning{padding:2px 4px}
 }
@@ -143,7 +141,6 @@
 @media(max-height:630px) and (max-width:540px) and (orientation:portrait){
  #game:not(.atHome){min-height:580px;--bottom:68px}
  #game:not(.atHome):has(#question .four){--q:216px}
- #game:not(.atHome):has(#question.answered .four){--q:213px}
  #game:not(.atHome) nav button{height:49px;min-height:47px}
  #game:not(.atHome) nav{padding:0}
  #game .field .unit .cue .warning{font-size:13px}
@@ -161,7 +158,6 @@
  #game:not(.atHome) #stage{top:69px}
  #game:not(.atHome) .steps{display:none}
  #game:not(.atHome) .field{top:117px}
- #game:not(.atHome):has(#question.answered .four){--q:35svh}
  #game:not(.atHome) .logo{max-width:121px}
 }
 #game.atHome[data-palace="true"] .sign b{letter-spacing:.025em}

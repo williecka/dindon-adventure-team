@@ -83,8 +83,8 @@ function initFamily(){
 }
 
 function playerTools(){
- if(b)return '<p>回小屋後，可以輸入優惠碼或重置帳號。</p>';
- return '<div class="playerTools"><strong>'+escapeName(currentPlayer().name)+' · '+grades[g]+'</strong><div class="row">'+action('coupon','輸入優惠碼','','primary')+action('resetChild','重置帳號','','caution')+'</div></div>'
+ if(b)return '<p>回小屋後，可以輸入兌換碼或重置帳號。</p>';
+ return '<div class="playerTools"><strong>'+escapeName(currentPlayer().name)+' · '+grades[g]+'</strong><div class="row">'+action('coupon','輸入兌換碼','','primary')+action('resetChild','重置帳號','','caution')+'</div></div>'
 }
 function unlockTestGrade(previous){
  const state=previous?structuredClone(previous):fresh();
@@ -106,7 +106,7 @@ function childToolsAction(a){
  if(b||!['coupon','redeem','resetChild','confirmReset'].includes(a))return false;
  const name=escapeName(currentPlayer().name);
  if(a==='coupon'){
- panel('輸入優惠碼','<p>'+name+' · '+grades[g]+'</p><label>優惠碼 <input class="toolInput" id="coupon" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40"></label><div class="bottomActions">'+action('settings','取消')+action('redeem','確認兌換','','primary')+'</div>');
+ panel('輸入兌換碼','<p>'+name+' · '+grades[g]+'</p><label>兌換碼 <input class="toolInput" id="coupon" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40"></label><div class="bottomActions">'+action('settings','取消')+action('redeem','確認兌換','','primary')+'</div>');
  $('coupon').focus();
  $('coupon').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();childToolsAction('redeem')}};
  return true
@@ -122,7 +122,7 @@ function childToolsAction(a){
  const reset=a==='confirmReset';
  if(reset&&$('resetText')?.value!=='重置')return true;
  const code=$('coupon')?.value.trim().toLowerCase();
- if(!reset&&!['test123','money9999'].includes(code)){notice('優惠碼不正確，請再檢查一次。');return true}
+ if(!reset&&!['test123','money9999'].includes(code)){notice('兌換碼不正確，請再檢查一次。');return true}
  if(syncAgent?.current&&!syncAgent.canChange){notice('請先在小孩檔案重新登入或處理同步問題。');return true}
  const next={...data,saves:reset?[]:data.saves.slice()};
  let message;
@@ -130,7 +130,7 @@ function childToolsAction(a){
  next.grade=0;message='已重置「'+name+'」的遊戲進度。'
  }else if(code==='test123'){
  next.saves=grades.map((_,i)=>unlockTestGrade(data.saves[i]));
- message='所有年級都已解鎖五龍王和全部型態！<br>已領取全部裝備、家具、擺飾、影片和復活果露。<br>每個年級有 9,999 枚金幣。'
+ message='所有年級都已解鎖五龍王和全部型態！<br>已領取全部裝備、家具、擺飾、影片和復活果露。<br>小屋已擴建到最大 20 × 20 格。<br>每個年級有 9,999 枚金幣。'
  }else{
  next.saves[g]={...S,coins:S.coins+9999};
  message=grades[g]+'獲得 9,999 枚金幣！<br>現在有 '+next.saves[g].coins.toLocaleString('zh-TW')+' 枚。'
