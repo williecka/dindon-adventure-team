@@ -92,3 +92,19 @@
 .numberDots i{width:clamp(10px,min(4vw,2.3svh),20px);aspect-ratio:1;border-radius:50%;background:#229ee5;box-shadow:inset 0 -2px #17487152}
 .numberDots.add .piece{background:#ffb119}
 .numberDots.take .piece{background:linear-gradient(135deg,#ffd6c8 41%,#bd2538 42% 57%,#ffd6c8 58%)}
+
+.mapTop58{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px}
+.mapTop58 .mapGrade{padding:5px;white-space:nowrap;margin:0;flex-shrink:0}
+.inside .mapTop58 .course{flex:1;margin:0;line-height:1.5;overflow-wrap:anywhere}
+.mapTop58~.tabs{margin-top:8px}
+.mapTop58~.land{line-height:2.25;margin:10px 0 5px}
+.inside .mapTop58~.mission{margin:5px auto}
+.launchRow .bonus{padding:2px}
+@media(max-height:800px){
+ .mapTop58+.subjects img{height:39px}
+ .mapTop58~.land{line-height:2;font-size:22px}
+ .mapTop58~.stages .action{padding:4px 1px}
+ .mapTop58~.tabs .action{padding:3px 0}
+ .inside .mapTop58 .course{font-size:13px}
+}
+@media(max-height:470px){.inside .launchRow{position:static}}

@@ -4,7 +4,7 @@ function lifeBar(hp,max,hero){
  return `<div class="meter ${hero?'heroBar':''}" aria-label="體力 ${hp} / ${max}">${icon('heart')}<div><i style="width:${100*hp/max}%"></i><b>${hp} / ${max}</b></div>${bottle}</div>`
 }
 // Enemy strength grows within a region as well as between regions.
-// A perfect run can always win with starting health, even without items.
+// Correct answers reduce damage but cannot erase progression.
 const bossArts=[
  {name:'夜翼重擊',hint:'答錯加重傷害'},
  {name:'森靈回春',hint:'答錯首領回血',heal:8},
@@ -14,32 +14,47 @@ const bossArts=[
  {name:'熔岩護甲',hint:'答錯回血又減傷',heal:6,guard:6},
  {name:'星蝕風暴',hint:'答錯回血又追擊',heal:10,quick:true}
 ];
+// Attack and life come from the current partner, never from the opponent.
+const formHP=[0,0,3,9,16],formHit=[0,0,2,5,10];
+const lifeGain=lv=>Math.min(6,Math.floor((lv-1)/2));
+const attackGain=lv=>Math.min(4,Math.floor((lv-1)/3));
+function lifeAt(i,n){return (g<2?6:4)+(worn(16)?2:0)+formHP[n]+lifeGain(level(i))}
+function baseAt(i,n){return 10+formHit[n]+attackGain(level(i))}
+function strike(combo){
+ return baseAt(S.hero,S.form)+power(1)+(combo%2===0?power(4):0)+(combo%3===0?3:0)
+}
 function enemyStats(stage,j,hard,art=false){
  const world=Math.floor(stage/6),step=stage%6,elite=step===5;
- const hp=art?10+world*5+step*2+(elite?10:0)+(hard?10:0):
-  (j<2?30:40)+world*12+step*2+(elite?16:0)+(hard?10+world*2:0);
- const attack=1+Math.floor(stage/11)+Number(hard);
- return {hp,attack,skill:elite?attack+1+Math.floor(world/3)+Number(world===6&&hard):0}
+ const ordinary=(j<2?30:40)+world*12+step*2;
+ const hp=elite?(art?[30,44,60,80,104,130,158][world]:ordinary+16+5*world)+(hard?10+4*world:0):
+  (art?10+world*5+step*2+(hard?10:0):ordinary+(hard?10+world*2:0));
+ const attack=[1,2,2,3,3,4,5][world]+Number(hard);
+ const hit=[1,1,1,1,2,2,3][world]+Number(hard&&world>=2);
+ const cast=[1,1,2,2,3,4,5][world]+Number(hard&&world>=1);
+ const skill=elite?2+world+Number(hard)*(world>=4?2:1):0;
+ return {hp,attack,hit,cast,skill}
+}
+function damageFrom(stats,ok,skill,charge=0){
+ const raw=(ok?(skill?stats.cast:stats.hit):(skill?stats.skill:stats.attack))+charge;
+ const reduced=Math.min(raw,power(3));
+ return {raw,reduced,damage:raw-reduced}
 }
 function skillPlan(){
  // Each region opens with its own move. Alternate it with earlier moves.
  const index=b.strikes%2===0?b.world:b.world<2?1-b.world:Math.floor(b.strikes/2)%b.world;
  return bossArts[index]
 }
-function incoming(ok,skill){
- const raw=ok?1:(skill?b.stats.skill:b.stats.attack)+(b.charge||0);
- const reduced=Math.min(raw,power(3));
- return {raw,reduced,damage:raw-reduced}
-}
+function incoming(ok,skill){return damageFrom(b.stats,ok,skill,b.charge||0)}
 function showIntent(){
  const root=$('intent');
  root.className='cue';
  if(b.mode!=='quest'){root.innerHTML='<span class="warning">練習不扣血</span>';return}
  const soon=b.clock===1,elite=boss(b.stage),plan=skillPlan();
  const main=elite?(soon?'這回合':'再 '+b.clock+' 回合')+'・'+plan.name:soon?'這回合會攻擊！':'再 '+b.clock+' 回合攻擊';
- const miss=incoming(false,soon&&elite).damage,hit=incoming(true,false).damage;
+ const miss=incoming(false,soon&&elite).damage,hit=incoming(true,soon&&elite).damage;
  let sub=soon?'答對扣 '+hit+'，答錯扣 '+miss:'答錯反擊扣 '+miss+' 點';
  if(elite&&!soon)sub=plan.hint;
+ if(b.charge)sub=soon?'答對扣 '+hit+'，答錯扣 '+miss:'蓄力中，答錯扣 '+miss+' 點';
  if(!miss)sub=soon?'土系守護，不扣心':'土系擋住反擊';
  if(b.guard)$('heroAction').innerHTML='<span class="warning resultText">護壁擋 '+b.guard+' 點</span>';
  root.classList.toggle('bigCast',elite);
@@ -87,5 +102,6 @@ function reportAnswer(i,ok,end,revived){
  });
  $('question').classList.add('answered')
 }
+
 
 

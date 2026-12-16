@@ -1,5 +1,15 @@
 'use strict';
 // History contains only counts, local calendar days and numeric choices. No raw answers.
+function initAlbum(state){
+ if(state.album?.length===wilds.length)return;
+ const legacy=state.album||[];
+ state.album=wilds.map(()=>0);
+ legacy.forEach((count,i)=>{
+  const k=legacy.length===10&&i>=3?(i-3)*6+5:i;
+  if(count&&k<wilds.length)state.album[k]=count
+ });
+ for(const track of [state,...(state.tracks||[]).slice(1)])for(const [k,v] of Object.entries(track?.stars||{}))if(v>0&&k>=0&&k<wilds.length)state.album[k]||=1
+}
 const journal=(()=>{
  const day=(now=new Date())=>Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000;
  const shortDate=d=>{const t=new Date(d*86400000);return (t.getUTCMonth()+1)+'/'+t.getUTCDate()};
@@ -7,13 +17,7 @@ const journal=(()=>{
  function init(){
   // Imported wins already earned eligibility for the next purchase.
   if(!S.trials)S.trials=S.xp.map((v,i)=>v>=18?(i===2?15:goals[i][1]):v>=6?(i===2?3:goals[i][0]):0);
-  if(S.album?.length!==42){
-   const legacy=S.album||[];
-   S.album=zeros(42);
-   // Old normal encounters were shared. Bosses and new records belong to their individual stages.
-   legacy.slice(0,10).forEach((count,i)=>{if(count)S.album[i<3?i:(i-3)*6+5]=count});
-   for(let s=0;s<5;s++)for(const [k,v] of Object.entries(pathFor(s).stars))if(v>0&&k>=0&&k<42)S.album[k]||=1
-  }
+  initAlbum(S);
  }
  function range(s=subject,hard=S.hard){
   const list=pathFor(s)[hard?'recentPlus':'recentBasic']||[];
@@ -94,7 +98,7 @@ const journal=(()=>{
   if(pick==null)pick=start+Math.max(0,local.findIndex(Boolean));
   const known=list[pick]>0,level=n=>(zone+1)+'-'+(n%6+1);
   const prev=(zone+6)%7,next=(zone+1)%7;
-  const heading='<div class="area57">'+action('region57','‹',prev).replace('<button','<button aria-label="上一區"')+'<div><b>'+(zone+1)+' · '+worlds[zone][0]+'</b><small>本區 '+local.filter(Boolean).length+' / 6　全部 '+total+' / 42</small></div>'+action('region57','›',next).replace('<button','<button aria-label="下一區"')+'</div>';
+  const heading='<div class="area57">'+action('region57','‹',prev).replace('<button','<button aria-label="上一區"')+'<div><b>'+(zone+1)+' · '+worlds[zone][0]+'</b><small>本區 '+local.filter(Boolean).length+' / 6　全部 '+total+' / '+wilds.length+'</small></div>'+action('region57','›',next).replace('<button','<button aria-label="下一區"')+'</div>';
   const special=boss(pick)?bossArts[zone].name:wilds[pick][1];
   const lead='<div class="field57" style="background-image:url('+worlds[zone][1]+'.webp)">'+wildArt(pick,!known)+'<div><b>'+(known?title(pick):level(pick)+' · '+(boss(pick)?'神祕首領':'神祕怪物'))+'</b><small>'+(known?special+' · '+level(pick):'打贏這一關就能發現牠！')+'</small></div></div>';
   const note=known?wilds[pick][4]:'在任一科通過 '+level(pick)+'，就能看到牠的模樣和小知識。';

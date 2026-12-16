@@ -86,25 +86,41 @@ function playerTools(){
  if(b)return '<p>回小屋後，可以輸入兌換碼或重置帳號。</p>';
  return '<div class="playerTools"><strong>'+escapeName(currentPlayer().name)+' · '+grades[g]+'</strong><div class="row">'+action('coupon','輸入兌換碼','','primary')+action('resetChild','重置帳號','','caution')+'</div></div>'
 }
-function unlockTestGrade(previous){
- const state=previous?structuredClone(previous):fresh();
- state.forms=crew.map(()=>4);
- // Opening the map never creates stars, clears or wins.
- state.stage=41;
- state.tracks=subjects.map((_,i)=>({...blankPath(),...state.tracks?.[i],stage:41}));
- state.gardens??=crew.map(()=>[]);
- state.ownedDecor??=crew.map(()=>[]);
- state.drawings??=[];
- initKit(state);
- for(let i=0;i<crew.length;i++){
-  for(const n of [1,2,3])state.kit[specialty(i,n)]||=1
- }
- for(const id of [15,16,17])state.kit[id]||=1;
- state.revive=true;
- house.unlockItems(state);
- state.coins=9999;
- return state
+// Idempotent content grants, applied on load to opted-in profiles. Never add
+// currency or refill a consumable here. New gated systems register their own grant.
+const testContent=new Map([
+ ['forms',state=>{state.forms=crew.map(()=>growthGoals.length-1)}],
+ ['map',state=>{
+  const last=worlds.length*6-1;
+  state.stage=last;
+  state.tracks=subjects.map((_,i)=>({...blankPath(),...state.tracks?.[i],stage:last}))
+ }],
+ ['album',state=>{
+  initAlbum(state);
+  state.album=wilds.map((_,i)=>state.album[i]||1)
+ }],
+ ['gear',state=>{
+  initKit(state);
+  crew.forEach((_,i)=>{
+   for(let n=1;n<=state.forms[i];n++)for(const slot of slotTypes){
+    const gear=slot.item(i,n);if(gear)state.kit[gear.id]||=1
+   }
+  })
+ }],
+ ['house',state=>house.unlockItems(state)]
+]);
+function grantTestContent(profile,redeem=false){
+ if(!profile.fullUnlock)return;
+ grades.forEach((_,j)=>{
+  const state=profile.saves[j]??=fresh();
+  state.gardens??=crew.map(()=>[]);
+  state.ownedDecor??=crew.map(()=>[]);
+  state.drawings??=[];
+  for(const grant of testContent.values())grant(state,j);
+  if(redeem){state.coins=9999;state.revive=true}
+ })
 }
+
 function childToolsAction(a){
  if(b||!['coupon','redeem','resetChild','confirmReset'].includes(a))return false;
  const name=escapeName(currentPlayer().name);
@@ -130,10 +146,12 @@ function childToolsAction(a){
  const next={...data,saves:reset?[]:data.saves.slice()};
  let message;
  if(reset){
- delete next.today;delete next.study;next.grade=0;message='已重置「'+name+'」的遊戲進度。'
+ delete next.fullUnlock;delete next.today;delete next.study;next.grade=0;message='已重置「'+name+'」的遊戲進度。'
  }else if(code==='test123'){
- next.saves=grades.map((_,i)=>unlockTestGrade(data.saves[i]));
- message='所有年級都已解鎖五龍王和全部型態！<br>五科各 42 關全開，原本的星星和勝場不變。<br>已領取全部裝備、家具、擺飾、影片和復活果露。<br>小屋已擴建到最大 20 × 20 格。<br>每個年級有 9,999 枚金幣。'
+ next.fullUnlock=true;
+ next.saves=structuredClone(data.saves);
+ grantTestContent(next,true);
+ message='所有年級的關卡、恐龍、裝備和怪物圖鑑（'+wilds.length+' / '+wilds.length+'）全開！<br>小屋擴到最大，家具、裝飾和影片全開。<br>每個年級設為 9,999 金幣，補滿復活果露。<br>之後新增的收藏也會自動解鎖。勝場和星星不變。'
  }else{
  next.saves[g]={...S,coins:S.coins+9999};
  message=grades[g]+'獲得 9,999 枚金幣！<br>現在有 '+next.saves[g].coins.toLocaleString('zh-TW')+' 枚。'

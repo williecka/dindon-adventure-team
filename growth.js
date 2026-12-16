@@ -32,7 +32,7 @@ function growthShop(i=S.hero){
   const buy=action('evolve',(n===4?'合體':'升級')+'<br>'+icon('coin')+price,i*10+n,ready?'primary':'').replace('<button',ready?'<button':'<button disabled');
   return '<div class="growthCard">'+formPreview(i,n)+'<div><b>'+formName(i,n)+'</b><small>'+(ready?'已達標！':tip)+'</small><progress max="'+goal+'" value="'+(owned?goal:Math.min(count,goal))+'"></progress><small>'+(n===4?'機甲 ':'勝場 ')+Math.min(count,goal)+' / ' +goal+'</small>'+(!owned&&quest?'<small class="trial56">'+(quest.done?'✓ ':'')+quest.text+'</small>':'')+'</div>'+ (owned?action('useForm','出動',i*10+n):buy)+'</div>'
  }).join('');
- return '<div class="tabs pets">'+heads+'</div><p>'+crew[i][1]+'　累積 '+S.xp[i]+' 勝 · Lv.'+(1+Math.floor(S.xp[i]/3))+'</p>'+cards+'<p class="growTip">' +crew[i][1]+'的任務 · '+journal.trial(i,2).hint+'。勝場和任務進度只在贏得冒險後累積。重玩也算，複習和小測驗不計。每 3 勝升一級，等級 3、5、7 各多 1 顆心。</p>'
+ return '<div class="tabs pets">'+heads+'</div><p>'+crew[i][1]+'　累積 '+S.xp[i]+' 勝 · Lv.'+level(i)+'</p>'+cards+'<p class="growTip">' +crew[i][1]+'的任務 · '+journal.trial(i,2).hint+'。勝場和任務進度只在贏得冒險後累積。重玩也算，複習和小測驗不計。每 3 勝升一級。每升 2 級多 1 顆心，每升 3 級攻擊多 1 點，最多加到 Lv.13。</p>'
 }
 function growthAction(a,k){
  const i=Math.floor(k/10),n=k%10;
