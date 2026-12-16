@@ -27,7 +27,7 @@ window.startQuestSync=function(){
  function fail(err){
  if(err.code===401){sessionStorage.removeItem(sessionKey);ticket=null}
  if(active&&dirty&&(err.code===409||err.code===413))blocked=true;
- const msg=err.code===409?'另一台裝置已更新，已停止上傳。這台的進度保留在本機。':err.code===401?'登入已過期，請重新登入。':err.code===413?'畫作與進度超過雲端容量，已保留在本機。':'連線暫停，請稍後再試。';
+ const msg=err.code==='profile'?'這份進度的格式無法讀取，原檔已保留。請更新網頁後重試。':err.code===409?'另一台裝置已更新，已停止上傳。這台的進度保留在本機。':err.code===401?'登入已過期，請重新登入。':err.code===413?'畫作與進度超過雲端容量，已保留在本機。':'連線暫停，請稍後再試。';
  paint(msg);if($('cloudBox')&&pop.open)render();notice(msg)
  }
  function draft(){
@@ -72,7 +72,7 @@ window.startQuestSync=function(){
  box.innerHTML+=players.map(p=>`<div class="player">${art(p.avatar,1)}<b>${escapeName(p.nickname)}</b>${active?.slot===p.slot?'<span class="current">遊玩中</span>':btn('load','切換檔案',p.slot)}<small>上次同步 <time id="syncTime${p.slot}">${syncTime(p.updated)}</time></small></div>`).join('');
  if(players.length<3)box.innerHTML+=btn('new','＋ 新增小孩檔案','',true)+(!active?btn('copy','複製目前本機進度'):'');
  if(blocked)box.innerHTML+=btn('conflict','保留備份或讀取雲端');
- if(!active)box.innerHTML+=btn('refresh','更新檔案清單');
+ box.innerHTML+=btn('refresh','更新檔案清單');
  box.innerHTML+=btn('logout','登出冒險隊');
  }
  function panelCloud(){
@@ -87,10 +87,13 @@ window.startQuestSync=function(){
  }
  }
  function decode(value){
+ try{return readSnapshot(value)}catch{throw Object.assign(new Error(),{code:"profile"})}
+ }
+ function readSnapshot(value){
  const d=JSON.parse(value);
  if(!Number.isInteger(d.grade)||d.grade<0||d.grade>7||!Array.isArray(d.saves)||d.saves.length>8)throw Error();
  function validate(v){
- if(typeof v==='string'&&!/^(?:[pwltedsMLANX]\d{1,5}|data:image\/(?:webp|png);base64,[a-zA-Z0-9+/=]+)$/.test(v))throw Error();
+ if(typeof v==='string'&&!/^(?:X[0-4]C[0-6]-\d{1,4}|[pwltedsMLANX]\d{1,5}|data:image\/(?:webp|png);base64,[a-zA-Z0-9+/=]+)$/.test(v))throw Error();
  if(v&&typeof v==='object')for(const [k,x] of Object.entries(v)){if(!/^[a-zA-Z0-9]+$/.test(k)||['constructor','prototype'].includes(k))throw Error();validate(x)}
  }
  validate(d);
@@ -103,7 +106,8 @@ window.startQuestSync=function(){
  async function openSlot(slot){
  const r=await call('load',{slot});
  rememberTime(slot,r.updated);
- const saved=JSON.parse(localStorage.getItem(draftKey(slot))||'null');
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem(draftKey(slot))||"null")}catch{throw {code:"profile"}}
  if(saved?.snapshot===r.snapshot)localStorage.removeItem(draftKey(slot));
  const pending=saved&&saved.snapshot!==r.snapshot;
  const next=decode(pending?saved.snapshot:r.snapshot);
