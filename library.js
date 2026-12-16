@@ -32,6 +32,8 @@ function library(s,j,hard){
  }
  const ctx={j,hard,rand,pick,count,rows,add,num,quiz};
  [englishSet,mathSet,logicSet,pixelSet,natureSet][s](ctx);
+ if(s===1&&j===0)earlyMath(ctx);
+ if(s===2&&j<3)earlyLogic(ctx);
  if(s===0&&hard&&j>=4)wordClues(ctx);
  if(s===2&&j>=3)reasoning(ctx);
  rows.forEach(t=>alignChoices(t,j));
@@ -59,7 +61,7 @@ function nextLesson(){
  if(b.mode!=='quest')return b.ids[b.at];
  // One spaced review at most every fourth adventure. Never reinsert a question from this round.
  if(b.at===2&&track.visits%4===0){
-  const missed=track.miss.filter(id=>id.startsWith('X')===b.hard&&!b.recent.includes(id)&&!track.lastSeen.includes(id));
+  const missed=track.miss.filter(id=>{const t=lesson(id,g);return (t.tier==null||t.tier===b.world)&&id.startsWith('X')===b.hard&&!b.recent.includes(id)&&!track.lastSeen.includes(id)});
   if(missed.length)return choose(missed)
  }
  // Interleave application tasks without changing the selected course or grade.
@@ -67,7 +69,7 @@ function nextLesson(){
   const interval=b.world<2?4:b.world<5?3:2;
   if(b.at%interval===(subject===3||boss(b.stage)?0:1))return bridgeDeal(subject,g,b.world)
  }
- return trailDeal(subject,g,b.hard,track,journal.stage(b.stage))
+ return trailDeal(subject,g,b.hard,track,journal.stage(b.stage),b.stage)
 }
 function mathSet({j,hard,rand,rows,num}){
  const objects=['🍎','🍓','🐟','🌷','⭐','🐱','🐸','🐘','🐥','🐢','🐝','🦋','🦁','🐰','🐌','🐙','🐦','🐬','🐼','🦆'];
@@ -77,7 +79,8 @@ function mathSet({j,hard,rand,rows,num}){
    for(let m=1;m<=5;m++){
     const seq=Array(m).fill(v);
     if(hard)for(let z=0;z<2;z++)seq.splice(rand(seq.length+1),0,objects[(i+1+rand(19))%20]);
-    num((hard?'只數':'數一數，')+nouns[i]+'有幾個？',m,'圖中有 '+m+' 個'+nouns[i]+'。',hard?'分類數一數':'看圖數一數',seq,i)
+    const [p,why]=countQuestion(v,nouns[i],m,hard);
+    num(p,m,why,hard?'分類數一數':'看圖數一數',seq,i)
    }
   });return
  }
@@ -103,7 +106,7 @@ function mathSet({j,hard,rand,rows,num}){
     if(k<2)put(a+' × '+b+' ＝ ？',a*b,a+' 組，每組 '+b+' 個。');
     else if(k===2)put(x+' ＋ '+y+' ＝ ？',x+y,'先把 '+x+' 加 '+(y-y%10)+'，再加 '+y%10+'。');
     else if(k===3)put(x+y+' − '+x+' ＝ ？',y,x+' ＋ '+y+' ＝ '+(x+y)+'。');
-    else if(k===4)put(a+' 枚十元和 '+b+' 個一元，共幾元？',10*a+b,a+' × 10 ＋ '+b+'。');
+    else if(k===4)put(a+' 枚十元硬幣和 '+b+' 枚一元硬幣，共幾元？',10*a+b,a+' × 10 ＋ '+b+'。');
     else put('每盒 '+b+' 片，'+a+' 盒共幾片？',a*b,b+' × '+a+' ＝ '+a*b+'。')
    }else if(j===4){
     if(k===0)put('邊長 '+x+' 公分的正方形，周長幾公分？',4*x,'四邊都相等，'+x+' × 4。');
@@ -297,14 +300,14 @@ function englishSet({j,hard,count,pick,rand,add,quiz}){
    sentence(x+' is taller than '+y+' but shorter than '+z+'. Who is tallest?',z,member,'從高到矮是 '+[z,x,y].join('、')+'。',1);
    sentence('Yesterday was '+day+'. '+x+' left two days ago. What day was it?',weekdays[(i+6)%7],weekdays,'前天是昨天的前一天。',2);
    sentence(x+' went to '+place+' after '+next+'. Where did '+x+' go first?',next,places,'after 的後面是先去的地方。',3);
-   number(x+' bought '+a+' bags of '+food+', '+(b+1)+' in each. '+x+' ate one. How many remain?',a*(b+1)-1,'each 表示每袋，先乘再減掉吃掉的 1 個。',4);
+   number(x+' bought '+a+' bags of '+food+', '+(b+1)+' in each. '+x+' ate one. How many remain?',a*(b+1)-1,'each 表示每袋，先算總數，再減 1。',4);
    sentence(x+' lent a '+object+' to '+y+'. '+y+' gave it back. Who has it now?',x,member,'gave it back 表示歸還給原本借出的人。',5);
    sentence(x+' planned to buy '+food+' but only '+other+' were left. What was sold out?',food,fruit,'only 表示只剩後者，原先想買的已售完。',6)
   }else{
    sentence('If it rains, '+x+' will skip '+place+' and visit '+next+'. It rains. Where will '+x+' go?',next,places,'if 的條件成立，skip 是略過。',1);
    sentence('The trip was set for '+day+'. It was put off for two days. When is it now?',weekdays[(i+2)%7],weekdays,'put off 是延期，從 '+day+' 往後數兩天。',2);
    sentence(x+' arrived after '+y+' but before '+z+'. Who arrived second?',x,member,'依序是 '+[y,x,z].join('、')+'。',3);
-   number(x+' packed '+a+' boxes of '+food+', six per box. Half were sold. How many are left?',a*3,'每盒 6 個，售出一半，每盒相當於剩 3 個。',4);
+   number(x+' packed '+a+' boxes of '+food+', six per box. Half were sold. How many are left?',a*3,'盒數乘以 6，再除以 2。',4);
    sentence('Although '+x+' owned a '+c+' '+object+', '+x+' borrowed a '+d+' one. Which color was borrowed?',d,colors,'although 表示雖然，borrowed 指借來的那個。',5);
    sentence(x+' gave a '+object+' to '+y+', who passed it to '+z+'. Who received it last?',z,member,'who 指 '+y+'，最後交給了 '+z+'。',6)
   }
@@ -322,7 +325,7 @@ function reasoning({j,hard,quiz,num,pick,rand}){
   if(hard){
    quiz([x,y,z].join('、')+'各拿一張不同色的卡，只有'+a+'、'+b+'、'+c+'。'+y+'拿'+b+'，'+x+'沒拿'+c+'。'+z+'拿什麼色？',c,[a,b,'無法確定'],y+'拿'+b+'，所以'+x+'只能拿'+a+'，最後剩'+c+'。','排除不可能的選項',{},11);
    const n=2+rand(7),m=2+rand(7);
-   num('一盒和 '+n+' 顆球共重 '+(n*m+10)+' 公克。空盒重 10 公克。每顆球一樣重，一顆幾公克？',m,'先減空盒，再除以 '+n+'。','天平推理',null,12);
+   num('一個空盒和 '+n+' 顆球共重 '+(n*m+10)+' 公克。空盒重 10 公克。每顆球一樣重，一顆幾公克？',m,'先減空盒，再除以 '+n+'。','天平推理',null,12);
    if(j>=5){
     const t=rand(10)+3;
     num('一排 '+t+' 個相連的正方形，相鄰共用一條邊。用幾根等長小棒？',t*3+1,'第一個用 4 根，每多一個只加 3 根。','圖形推理',null,13);
@@ -432,13 +435,15 @@ function alignChoices(t,j){
  // Picture patterns should include the visible pieces, not a set of unrelated icons.
  if(t.sequence&&t.a in pictures)t.choices=fill(t.sequence.filter(c=>c in pictures));
  if(t.sequence&&/^\d+$/.test(t.a)&&!t.prompt.includes('組')&&!/重複|排到|第 |＋/.test(t.prompt)){
-  const n=t.sequence.length,a=+t.a,low=Number(!/其他|只數|條腿|How many/.test(p));
+  const n=t.sequence.length,a=+t.a,low=Number(!/其他|只數|只看|條腿|How many/.test(p));
   const choices=[a];
   for(let d=1;choices.length<count;d++){
    for(const v of [a-d,a+d])if(v>=low&&v<=Math.max(n+1,count-1+low))choices.push(v)
   }
   t.choices=choices.slice(0,count).map(String)
  }
+ if(t.tier===6&&t.kind===48)t.choices=(j<2?['2','3','4']:['1','2','3','4']);
+ if(t.tier===6&&t.kind===49)t.choices=(j<2?['1','2','3']:['1','2','3','4']);
  // Avoid zero for positive measurements and use common multiplication mistakes.
  if(+t.a>0&&t.choices.includes('0')&&/體積|體重|長高|公克|公尺|公分|幾條腿|高度|的密度/.test(p)&&!p.includes('剩')){
   t.choices=t.choices.map(v=>v==='0'?String(1+Math.max(...t.choices.map(Number))):v)

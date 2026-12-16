@@ -142,10 +142,10 @@ function natureSet({j,hard,add,quiz,num,pick}){
     const info=name+'的特徵是「'+clue+'」。';
     const images=answers.every(a=>artIndex[a]!=null)&&j<3?{choicePics:Object.fromEntries(answers.map(a=>[a,artIndex[a]+1]))}:{};
     if(!hard){
-     quiz(clue+'，是哪一個？',name,answers,info,'找出符合的答案',images,i);
+     quiz(clue+'，答案是什麼？',name,answers,info,'找出符合的答案',images,i);
      if(grade===j||j<=2)quiz('哪一項符合「'+name+'」？',clue,traits,info,'觀察特徵',{},i+1)
     }else{
-     quiz(example+'。',name,answers,info,j<3?'聽線索，猜一猜':'選出對應的概念',images,i);
+     quiz(example+'。答案是什麼？',name,answers,info,j<3?'聽線索，猜一猜':'選出對應的概念',images,i);
      if(j>=3&&grade===j){
       const other=pick(group,1,[group.find(r=>r[0]===name)])[0];
       const [u,v]=answers.filter(x=>x!==name&&x!==other[0]);

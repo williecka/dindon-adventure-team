@@ -196,21 +196,39 @@ function review(){
  panel('複習本',tabs('reviewSubject',subject)+'<p>答錯的題目會在冒險時再出現，答對就能從這裡移除。</p><div class="row">'+(track.miss.length?action('practice','複習 '+Math.min(track.miss.length,10)+' 題','','primary'):'')+action('exam','十題小測驗')+'</div><p>'+subjects[subject]+'測驗最佳成績 '+track.record+' / 10</p>'+(rows.join('')||'<div class="result">'+dressed(S.hero,S.form)+'<p>目前沒有錯題！</p></div>'))
 }
 function settings(){
- panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p>'+(!b?'<div class="logOptions">'+action('bookPage',icon('grade')+' 家長學習報告',2,'primary')+action('adaptive','智慧難度 '+(data.fixed?'關':'開'))+'</div><p>分年級、科目與模式看最近 10 題冒險。答對 9 題以上會加深練習，5 題以下先打基礎。可隨時切換，年級和獎勵不變。</p>':'')+parentTimer.settingsRow()+playerTools()+'<p>戰鬥動畫控制換裝特效、恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>越後面的關卡，敵人的體力和攻擊力越高。到商店的「升級進化」花金幣升級，每級體力和攻擊各加 1 點。等級達標並完成任務後，花金幣進化。敵人通常每兩回合出招，答錯會提早反擊。答對可減輕傷害，也能避開首領的回血、護壁、蓄力和追擊。最後一關首領出招時，答對仍會受到一般 5 點、進階 6 點傷害，再扣除土系減傷。沃特每場累計答對 3 題就回血，答錯也會接著算。厄提每次挨打都能減傷，最少扣 0 點。法亞要連續答對 2 題才會加強攻擊。穿戴當前型態的專屬裝備，天生能力加倍。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵人更強，還會遇到跨科任務，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在「恐龍小屋」點「掛畫」再選「畫畫」。</p><p>各科依關卡難度選題。冒險偶爾會帶你複習錯題。每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
+ panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p>'+(!b?'<div class="logOptions">'+action('bookPage',icon('grade')+' 家長學習報告',2,'primary')+action('adaptive','智慧難度 '+(data.fixed?'關':'開'))+'</div><p>分年級、科目與模式看最近 10 題冒險。未滿 10 題先照關卡出題。答對 9～10 題加深練習，6～8 題維持原難度，0～5 題先打基礎。只調整題目，不改年級、敵人或獎勵。</p>':'')+parentTimer.settingsRow()+playerTools()+'<p>戰鬥動畫控制換裝特效、恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>越後面的關卡，敵人的體力和攻擊力越高。到商店的「升級進化」花金幣升級，每級體力和攻擊各加 1 點。等級達標並完成任務後，花金幣進化。敵人通常每兩回合出招，答錯會提早反擊。答對可減輕傷害，也能避開首領的回血、護壁、蓄力和追擊。最後一關首領出招時，答對仍會受到一般 5 點、進階 6 點傷害，再扣除土系減傷。沃特每場累計答對 3 題就回血，答錯也會接著算。厄提每次挨打都能減傷，最少扣 0 點。法亞要連續答對 2 題才會加強攻擊。穿戴當前型態的專屬裝備，天生能力加倍。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵人更強，還會遇到跨科任務，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在「恐龍小屋」點「掛畫」再選「畫畫」。</p><p>各科依關卡難度選題。冒險偶爾會帶你複習錯題。每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
+}
+const taiwanClips=Object.create(null);
+function spokenTW(t,solution=false){
+ let words=solution?t.why:t.prompt;
+ // A sequence is visual evidence. Never enumerate its pictures or give away the count.
+ if(!solution&&t.label?.startsWith('找規律')&&!t.sequence)words=t.label+'。'+words;
+ if(!solution&&subject===4&&g<2&&!t.choicePics&&!t.sequence&&!t.choices.some(c=>c in pictures))words+=' '+t.choices.join('，');
+ return describe(words).replaceAll('數一數','鼠一鼠').replace(/(只|再|往前|往後|從兩端|一個一個|一起)數(?!字|量|學)/g,'$1鼠')
+  .replace(/(^|[^0-9第.])2\s*(隻|條|個|顆|朵|張|輪|本|支|枚|人|台|格|組|次|袋|盒|杯)/g,'$1兩$2')
+  .replace(/(\d+)\/(\d+)/g,'$2分之$1').replaceAll('＝','等於').replaceAll('□','空格').replaceAll('×','乘以').replaceAll('÷','除以').replaceAll('−','減').replaceAll('＋','加').replaceAll('↑','向上').replaceAll('→','向右').replaceAll('↓','向下').replaceAll('←','向左').replace(/\s+/g,' ').trim()
 }
 function readAloud(t,manual=false,solution=false){
  if(!t||t.draw||(!manual&&!data.sound))return;
  if(!t.zh)return speak(solution?t.full:t.voice,manual);
  stopAudio();
- if(!window.speechSynthesis){if(manual)notice('請先安裝中文語音。');return}
- let words=solution?t.why:t.prompt;
- if(!solution&&t.label.startsWith('找規律'))words=t.label+words;
- if(!solution&&t.sequence)words+=' '+t.sequence.join('，');
- if(!solution&&subject===4&&g<2&&!t.choicePics)words+=' '+t.choices.join('，');
- words=describe(words).replaceAll('×','乘').replaceAll('÷','除以').replaceAll('−','減').replaceAll('＋','加').replaceAll('↑','向上').replaceAll('→','向右').replaceAll('↓','向下').replaceAll('←','向左');
- const u=new SpeechSynthesisUtterance(words);u.lang='zh-TW';u.rate=data.slow?.84:1;
- u.onerror=e=>{if(manual&&!['interrupted','canceled'].includes(e.error))notice('這個裝置暫時無法朗讀中文。')};speechSynthesis.speak(u)
+ const id=lastSpeak,words=spokenTW(t,solution);
+ const native=()=>{
+  if(id!==lastSpeak)return;
+  if(!window.speechSynthesis){if(manual)notice('請先安裝臺灣華語語音。');return}
+  const u=new SpeechSynthesisUtterance(words);u.lang='zh-TW';u.rate=data.slow?.84:1;
+  const voices=speechSynthesis.getVoices().filter(v=>/^zh[-_](?:Hant[-_])?TW\b/i.test(v.lang));
+  const voice=voices.find(v=>v.localService)||voices[0];
+  if(voice)u.voice=voice;
+  u.onerror=e=>{if(manual&&id===lastSpeak&&!['interrupted','canceled'].includes(e.error))notice('請確認裝置已安裝臺灣華語語音。')};
+  speechSynthesis.speak(u)
+ };
+ if(!taiwanClips[words])return native();
+ player.src='data:audio/mpeg;base64,'+taiwanClips[words];
+ player.playbackRate=data.slow?.9:1;
+ player.play().catch(e=>{if(e.name!=='AbortError')native()})
 }
+
 function start(stage=track.stage,mode='quest',ids=[]){
  clearCombat();clearTimeout(toastTimer);$('toast').classList.remove('show');game.classList.remove('atHome');$('home').replaceChildren();
  const world=Math.floor(stage/6),artRound=subject===3;

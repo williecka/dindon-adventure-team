@@ -28,13 +28,14 @@ function challengeWeight(q,s,j){
  }
  return .15*p.length+q.choices.reduce((n,c)=>n+c.length*.06,0)+(q.choicePics?-2:0)+(q.kind===21?3:0)+(q.label.includes('兩個線索')?4:0)
 }
-function trailPool(s,j,hard,stage){
+function trailPool(s,j,hard,stage,anchor=stage){
  const rows=library(s,j,hard);
+ if(rows[0].tier!=null)return rankedStagePool(rows,stage,anchor,s,j);
  if(!difficultyOrder.has(rows)){
   const ranked=rows.map((q,i)=>({i,score:challengeWeight(q,s,j)})).sort((a,b)=>a.score-b.score);
   difficultyOrder.set(rows,ranked.map(o=>o.i))
  }
- const order=difficultyOrder.get(rows),width=Math.min(rows.length,Math.max(22,Math.ceil(rows.length*.36)));
+ const order=difficultyOrder.get(rows),width=Math.min(rows.length,Math.max(22,Math.ceil(rows.length*.24)));
  const from=Math.round((order.length-width)*stage/41);
  // When practice reaches an end of the map, favour the lower or upper
  // part of that pool without pulling questions from another grade.
@@ -42,8 +43,8 @@ function trailPool(s,j,hard,stage){
  const start=Math.min(order.length-length,Math.max(0,from));
  return order.slice(start,start+length)
 }
-function trailDeal(s,j,hard,path,stage){
- const rows=library(s,j,hard),band=trailPool(s,j,hard,stage),field=hard?'advancedDeck':'basicDeck';
+function trailDeal(s,j,hard,path,stage,anchor=stage){
+ const rows=library(s,j,hard),band=trailPool(s,j,hard,stage,anchor),field=hard?'advancedDeck':'basicDeck';
  const d=path[field]??={queue:[],recent:[],kind:-1};
  const allowed=new Set(band);
  if(d.size!==rows.length||!d.queue.length){
@@ -95,12 +96,13 @@ function bridgeRows(s,j,w){
   if(s===0){
    if(j<=2){
     const [v,u,r]=shuffle(animals),num=1+rnd(2+band),seq=shuffle([...Array(num).fill(v[0]),...Array(1+Number(w>1)).fill(u[0]),...(w>3?[r[0]]:[])]);
-    if(j===2&&w>=3)number('How many '+v[1]+' and '+r[1]+' in all?',num+Number(w>3),v[2]+'有 '+num+' 隻，'+r[2]+'有 '+Number(w>3)+' 隻。',seq);
+    if(j===2&&w===3)seq.splice(1,0,r[0]);
+    if(j===2&&w>=3)number('How many '+v[1]+' and '+r[1]+' in all?',num+1,v[2]+'有 '+num+' 隻，'+r[2]+'有 1 隻。',seq);
     else number('How many '+v[1]+'?',num,'只數'+v[2]+'，有 '+num+' 隻。',seq)
    }else{
     const fruit=['apples','pears','oranges','bananas','plums'][rnd(5)],total=a+c;
     if(j===3||band===0){
-     if(!m)number(name+' has '+total+' '+fruit+'. '+c+(c===1?' is small.':' are small.')+' How many are not small?',a,total+' 減掉小顆的 '+c+' 個。');
+     if(!m)number(name+' has '+total+' '+fruit+'. '+c+(c===1?' is small.':' are small.')+' How many are not small?',a,'從總數 '+total+' 減去 '+c+'。');
      else if(j===3&&band>=2)number(name+' has '+total+' '+fruit+', eats '+c+', then buys '+k+'. How many now?',a+k,total+' − '+c+' ＋ '+k+' ＝ '+(a+k)+'。');
      else number(name+' picks '+a+' '+fruit+' and '+c+' more. How many in all?',total,'more 是又多了，'+a+' ＋ '+c+' ＝ '+total+'。')
     }else if(m===0)number(k+' bags hold '+a+' '+fruit+' each. '+c+' more are added. How many now?',a*k+c,'each 表示每袋，'+a+' × '+k+' ＋ '+c+'。');
@@ -108,13 +110,13 @@ function bridgeRows(s,j,w){
     else if(j>=6&&m===2){
      const start=7+rnd(6),min=10+rnd(40),time=60+10*w+rnd(35);
      number('From '+start+':'+min+' to '+(start+Math.floor((min+time)/60))+':'+String((min+time)%60).padStart(2,'0')+', how many minutes pass?',time,'算出相隔幾小時，再換成分鐘並調整分差。共 '+time+' 分鐘。')
-    }else number(name+' has '+a+' bags of '+k+' '+fruit+' each. '+(band===3?'One bag is lost. ':'')+'How many pieces of fruit after adding '+c+'?',(a-Number(band===3))*k+c,'剩 '+(a-Number(band===3))+' 袋，每袋 '+k+' 個，最後再加 '+c+'。')
+    }else number(name+' has '+a+' bags of '+k+' '+fruit+' each. '+(band===3?'One bag is lost. ':'')+'How many pieces of fruit after adding '+c+'?',(a-Number(band===3))*k+c,'剩 '+(a-Number(band===3))+' 袋，用袋數乘 '+k+'，最後再加 '+c+'。')
    }
   }else if(s===1){
    if(j<2){
     const [v,u,r]=shuffle(animals),x=1+rnd(2+band),y=1+rnd(2),seq=shuffle([...Array(x).fill(v[0]),...Array(y).fill(u[0]),...(band>=2?[r[0]]:[])]);
     if(j===1&&band>0)number('不算'+u[2]+'，其他動物共有幾隻？',x+Number(band>=2),'先找出'+u[2]+'，再數剩下的動物。',seq);
-    else number('只數'+v[2]+'，共有幾隻？',x,'圖裡有 '+x+' 隻'+v[2]+'。',seq)
+    else number('只看'+v[2]+'，共有幾隻？',x,'圖裡有 '+x+' 隻'+v[2]+'。',seq)
    }else if(j===2){
     const h=3+rnd(10),y=1+rnd(5);
     number('樹上有 '+h+' 隻鳥，飛來 '+y+' 隻'+(band?'，又飛走 '+band+' 隻':'')+'。剩幾隻？',Math.max(0,h+y-band),'飛來用加法，飛走用減法。')
@@ -135,14 +137,14 @@ function bridgeRows(s,j,w){
    if(j<=2){
     const cycle=band<1?[x,y]:band===1?[x,y,r]:band===2?[x,x,y]:[x,y,y,r],seq=[...cycle,...cycle],at=cycle.length+rnd(cycle.length);
     seq[at]='？';
-    if(w<2||j===0)question('兩組一樣，問號是哪一個？',cycle[at%cycle.length],tokens,'每組都是'+describe(cycle.join('、'))+'。',{sequence:seq});
-    else {const ask=cycle[rnd(cycle.length)];number('兩組一樣。補好後有幾個'+describe(ask)+'？',2*cycle.filter(v=>v===ask).length,'先補上'+describe(cycle[at%cycle.length])+'，再數'+describe(ask)+'。',seq)}
+    if(w<2||j===0&&w<4)question('兩組一樣，問號是哪一個？',cycle[at%cycle.length],tokens,'每組都是'+describe(cycle.join('、'))+'。',{sequence:seq});
+    else {const ask=cycle[rnd(cycle.length)];number('兩組一樣。補好後有幾'+counters[ask]+describe(ask)+'？',2*cycle.filter(v=>v===ask).length,'先補上'+describe(cycle[at%cycle.length])+'，再數'+describe(ask)+'。',seq)}
    }else{
     const period=2+Number(w>1)+Number(w>4),unit=[x,y,r,x].slice(0,period),rounds=2+rnd(j+band);
     const pos=period*rounds+rnd(period)+1;
     if(m===0||w<2)question('照這組重複排，第 '+pos+' 個是什麼？',unit[(pos-1)%period],tokens,period+' 個一組，第 '+pos+' 個和組內第 '+((pos-1)%period+1)+' 個相同。',{sequence:unit});
-    else if(m===1)number('每組如下。排 '+rounds+' 組，共有幾個'+describe(x)+'？',rounds*unit.filter(v=>v===x).length,'每組有 '+unit.filter(v=>v===x).length+' 個，乘以組數。',unit);
-    else number('重複排到第 '+pos+' 個，共有幾個'+describe(y)+'？',Math.floor(pos/period)+Number(pos%period>=2),'每組第 2 個是'+describe(y)+'，再看剩下的有沒有排到它。',unit)
+    else if(m===1)number('每組如下。排 '+rounds+' 組，共有幾'+counters[x]+describe(x)+'？',rounds*unit.filter(v=>v===x).length,'每組有 '+unit.filter(v=>v===x).length+' '+counters[x]+'，乘以組數。',unit);
+    else number('重複排到第 '+pos+' 個，共有幾'+counters[y]+describe(y)+'？',Math.floor(pos/period)+Number(pos%period>=2),'每組第 2 個是'+describe(y)+'，再看剩下的有沒有排到它。',unit)
    }
   }else if(s===3){
    const size=[3,4,4,5,5,5,6,6][j],vertical=w%2===1,opposite=w>=4&&j>=4,shift=w>=5&&j>=3&&!opposite;

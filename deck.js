@@ -45,7 +45,7 @@ function direction(i){
 function renderChoices(t){
  const canRead=!t.silent&&!['w','e'].includes(t.id[0]),size=t.prompt.length>36||t.zh&&t.prompt.length>22?'long':t.prompt.length>14||t.zh&&t.prompt.length>8?'medium':'';
  const read=canRead?'<button data-act="say" aria-label="聽題目">'+icon('sound')+'</button>':'';
- const prompt=t.photo?token(t.photo-1):t.sequence?`<span class="sequence" style="--count:${t.sequence.length}">${t.sequence.map(c=>c in pictures?token(pictures[c]):c).join('')}</span>`:'';
+ const prompt=t.photo?token(t.photo-1):t.sequence?`<span class="sequence" style="--count:${t.sequence.length}">${t.sequence.map((c,i)=>(i===t.sequence.length/2&&t.sequence.includes('？')&&/兩組|對稱|兩端/.test(t.prompt)?'<i class="split60" aria-hidden="true"></i>':'')+(c in pictures?token(pictures[c]):c)).join('')}</span>`:'';
  const arrows='↑→↓←',hasPictures=t.choicePics||t.a in pictures||arrows.includes(t.a);
  const styles=[t.choices.includes('一樣大')?'compare':'',hasPictures?'illustrated':'',t.choices.length===4?'four':'',t.choices.every(a=>a.length<=3)?'short':'',t.choices.some(a=>a.length>=12)?'verbose':''];
  const buttons=t.choices.map((c,i)=>{

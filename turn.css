@@ -130,3 +130,8 @@
  .train59>small{font-size:13px}
  .train59 .stat59{gap:2px 6px;font-size:14px}
 }
+
+.sequence .split60{align-self:stretch;border-left:2px dashed #5382a1;margin:0 3px}
+#game #question .ask .sequence:has(.split60) .token{width:min(4.6svh,calc((65vw - 18px) / var(--count) - 2px),48px)}
+@media (orientation:landscape) and (max-height:500px){#game #question .ask .sequence:has(.split60) .token{width:min(5.6svh,6vw)}}
+#game #question .sequence:has(.split60){font-size:clamp(17px,min(6vw,3.2svh),29px);line-height:1.15}
