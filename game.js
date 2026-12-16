@@ -117,7 +117,7 @@ function loadGrade(n){
  S.miss=distinctMistakes(S.miss);S.tracks??=subjects.map(()=>blankPath());S.gardens??=crew.map(()=>[]);S.drawings??=[];
  // A legacy purchase covered all five homes. Keep both ownership and placement.
  S.ownedDecor??=crew.map((_,i)=>[...new Set([...(S.decor||[]),...S.gardens[i]])]);
- initKit();house.init();initGrowth(S);
+ initKit();house.init();initGrowth(S);journal.init();
  subject=S.subject||0;track=pathFor(subject);H=crew[S.hero];save();home();queueMicrotask(parentTimer.check)
 }
 function selectSubject(i){
@@ -136,7 +136,7 @@ function bar(){
  $('stage').innerHTML='<strong>'+(b.mode==='quest'?(b.hard?'進階 ':'')+subjects[subject]+' '+stageName(b.stage):b.mode==='exam'?'十題小測驗':'錯題複習')+'</strong><span class="steps">'+(b.mode==='quest'?Array.from({length:6},(_,i)=>'<i class="'+(i===b.stage%6?'now':track.stars[b.world*6+i]?'done':'')+'"></i>').join(''):Math.min(b.ids.length,b.at+1)+' / '+b.ids.length)+'</span>';
 }
 function clearCombat(){
- fxToken++;flight=locked=false;paint=null;pop.close();stopAudio();
+ journal.stop();fxToken++;flight=locked=false;paint=null;pop.close();stopAudio();
  $('fx').className='';$('fx').replaceChildren();$('question').className='';$('question').replaceChildren();$('hero').className='unit';$('enemy').className='unit';$('intent')?.replaceChildren();$('motes')?.remove()
 }
 function home(){
@@ -153,7 +153,9 @@ function home(){
  const prompt=document.createElement('span');
  prompt.textContent='今天想去哪裡冒險呢？';
  bubble.append(name,prompt);
- document.querySelector('#home .sign').after(bubble)
+ document.querySelector('#home .sign').after(bubble);
+ const completed=journal.values(journal.daily()).filter((n,i)=>n>=journal.targets[i]).length;
+ document.querySelector('#home .yard').insertAdjacentHTML('beforeend','<div class="bookDock">'+action('bookPage',icon('star')+'任務 '+completed+'/3',0)+action('bookPage',icon('book')+'圖鑑',1)+'</div>')
 }
 function talk(){
  const p=document.querySelector('.resident');p.classList.remove('bounce');void p.offsetHeight;p.classList.add('bounce');notice(partner()+'說「'+captainName()+'，'+forForm(S.hero,S.form)[0]+'」');sound()
@@ -192,7 +194,7 @@ function review(){
  panel('複習本',tabs('reviewSubject',subject)+'<p>答錯的題目會在冒險時再出現，答對就能從這裡移除。</p><div class="row">'+(track.miss.length?action('practice','複習 '+Math.min(track.miss.length,10)+' 題','','primary'):'')+action('exam','十題小測驗')+'</div><p>'+subjects[subject]+'測驗最佳成績 '+track.record+' / 10</p>'+(rows.join('')||'<div class="result">'+dressed(S.hero,S.form)+'<p>目前沒有錯題！</p></div>'))
 }
 function settings(){
- panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p>'+parentTimer.settingsRow()+playerTools()+'<p>戰鬥動畫控制換裝特效、恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>越後面的關卡，敵人的體力和攻擊力越高。長戰鬥會補足最低出戰體力，讓全答對的夥伴都能過關。敵人通常每兩回合出招，答錯會提早反擊。首領出招時答對最多扣 1 點，還能避開回血、護壁、蓄力和追擊。沃特每場累計答對 3 題就回血，答錯也會接著算。厄提每次挨打都能減傷，最少扣 0 點。法亞要連續答對 2 題才會加強攻擊。穿戴當前型態的專屬裝備，天生能力加倍。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵人更強，還會遇到跨科任務，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在「恐龍小屋」點「掛畫」再選「畫畫」。</p><p>各科依關卡難度選題。冒險偶爾會帶你複習錯題。每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
+ panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p>'+(!b?'<div class="logOptions">'+action('bookPage',icon('grade')+' 家長學習報告',2,'primary')+action('adaptive','智慧難度 '+(data.fixed?'關':'開'))+'</div><p>分年級、科目與模式看最近 10 題冒險。答對 9 題以上會加深練習，5 題以下先打基礎。可隨時切換，年級和獎勵不變。</p>':'')+parentTimer.settingsRow()+playerTools()+'<p>戰鬥動畫控制換裝特效、恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>越後面的關卡，敵人的體力和攻擊力越高。長戰鬥會補足最低出戰體力，讓全答對的夥伴都能過關。敵人通常每兩回合出招，答錯會提早反擊。首領出招時答對最多扣 1 點，還能避開回血、護壁、蓄力和追擊。沃特每場累計答對 3 題就回血，答錯也會接著算。厄提每次挨打都能減傷，最少扣 0 點。法亞要連續答對 2 題才會加強攻擊。穿戴當前型態的專屬裝備，天生能力加倍。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵人更強，還會遇到跨科任務，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在「恐龍小屋」點「掛畫」再選「畫畫」。</p><p>各科依關卡難度選題。冒險偶爾會帶你複習錯題。每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
 }
 function readAloud(t,manual=false,solution=false){
  if(!t||t.draw||(!manual&&!data.sound))return;
@@ -239,7 +241,7 @@ function fighters(){
 function next(){
  locked=false;
  const id=nextLesson();
- q=lesson(id,g);
+ q=lesson(id,g);journal.begin();
  b.recent.push(id);
  track.lastSeen=[id,...track.lastSeen.slice(0,15)];
  save();bar();
@@ -252,7 +254,7 @@ function answer(i){
  const btns=[...document.querySelectorAll('.answers button')];if(!q.draw&&btns[i]?.disabled)return;
  locked=true;let ok=q.choices[i]===q.a;
  btns.forEach((e,j)=>{e.disabled=true;e.classList.toggle('right',q.choices[j]===q.a);e.classList.toggle('wrong',!ok&&j===i)});
- stopAudio();sound(ok);
+ stopAudio();sound(ok);journal.record(ok);
  let hit=0,healed=0;
  if(ok){
  b.combo++;b.correct++;b.money+=(2+power(2))*(b.mode==='quest'&&b.hard?2:1);
@@ -270,6 +272,8 @@ function answer(i){
  save();$('cash').innerHTML=icon('coin')+(S.coins+b.money);
  const end=!b.mp||b.mode!=='quest'&&b.at+1===b.ids.length||b.hp<=0;
  reportAnswer(i,ok,end,back.revived);
+ if(ok&&b.combo%2===0)b.pairs=(b.pairs||0)+1;
+ if(back.reduced)b.savesMade=(b.savesMade||0)+1;
  const bonus=elementMessage(ok,healed,back.reduced);
  animateTurn({hit,bonus,...back});
  if(!q.draw&&(!q.zh||g<2))readAloud(q,false,true)
@@ -283,8 +287,9 @@ function advance(){
 
 
 function finish(){
+ if(b.finished)return;
  let won=b.mode!=='quest'||b.hp>0,earned=b.money+(won?((worn(17)?10:0)+(b.mode==='quest'?(boss(b.stage)?25:10):0))*(b.mode==='quest'&&b.hard?2:1):0);
- let notes='',stars=b.wrong===0?3:b.wrong===1?2:1;
+ let notes=journal.settled(won),stars=b.wrong===0?3:b.wrong===1?2:1;
  if(b.mode==='quest'&&won){
  const old=crew.map((_,i)=>maxForm(i)),was=level();
  track.stars[b.stage]=Math.max(track.stars[b.stage]||0,stars);
@@ -322,6 +327,7 @@ document.addEventListener('click',e=>{
  if(a==='studio')return studio();
  if(['color','thick','blank','undo','hang'].includes(a))return studioAction(a,i,el);
  if(q?.draw&&['clearGrid','checkGrid'].includes(a))return drawAction(a);
+ if(journal.act(a,i))return;
  if(a==='timeSetup')return parentTimer.setup();
  if(a==='settings')return settings();
  if(a==='slow'||a==='motion'){data[a]=!data[a];game.classList.toggle('still',!data.motion);save();return settings()}

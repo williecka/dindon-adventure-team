@@ -130,7 +130,7 @@ function childToolsAction(a){
  const next={...data,saves:reset?[]:data.saves.slice()};
  let message;
  if(reset){
- next.grade=0;message='已重置「'+name+'」的遊戲進度。'
+ delete next.today;delete next.study;next.grade=0;message='已重置「'+name+'」的遊戲進度。'
  }else if(code==='test123'){
  next.saves=grades.map((_,i)=>unlockTestGrade(data.saves[i]));
  message='所有年級都已解鎖五龍王和全部型態！<br>五科各 42 關全開，原本的星星和勝場不變。<br>已領取全部裝備、家具、擺飾、影片和復活果露。<br>小屋已擴建到最大 20 × 20 格。<br>每個年級有 9,999 枚金幣。'

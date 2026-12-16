@@ -15,23 +15,24 @@ function fusionProgress(){
  return '機甲 '+(crew.length-pending.length)+' / 5　'+(pending.length?'還差'+pending.join('、')+'。':'全員到齊！')
 }
 function readyFor(i,n){
- return n>=2&&n<=4&&maxForm(i)===n-1&&(n===4?S.forms.every(v=>v>=3):S.xp[i]>=growthGoals[n])
+ return n>=2&&n<=4&&maxForm(i)===n-1&&(n===4?S.forms.every(v=>v>=3):S.xp[i]>=growthGoals[n]&&journal.trial(i,n).done)
 }
 function requirement(i,n){
  if(n===4)return fusionProgress()+' 全員有機甲後，花 450 枚金幣合體。';
- const need=Math.max(0,growthGoals[n]-S.xp[i]);
- return (n===3&&maxForm(i)<2?'先解鎖載具。':'')+(need?'還要贏 '+need+' 場，':'已達標，')+'花 '+growthPrices[n]+' 枚金幣升級。'
+ const need=Math.max(0,growthGoals[n]-S.xp[i]),trial=journal.trial(i,n);
+ return (n===3&&maxForm(i)<2?'先解鎖載具。':'')+(!trial.done?trial.text+'。':'')+(need?'還要贏 '+need+' 場，':trial.done?'已達標，':'任務完成後，')+'花 '+growthPrices[n]+' 枚金幣升級。'
 }
 function growthShop(i=S.hero){
  const heads=crew.map((c,k)=>'<button data-act="growHero" data-i="'+k+'" class="action '+(k===i?'selected':'')+'" '+(!maxForm(k)?'disabled':'')+'>'+art(k,maxForm(k)?1:0)+c[1]+'</button>').join('');
  const cards=[2,3,4].map(n=>{
   const owned=n<=maxForm(i),ready=readyFor(i,n),price=growthPrices[n];
   const count=n===4?S.forms.filter(f=>f>=3).length:S.xp[i],goal=n===4?5:growthGoals[n];
-  const tip=owned?'已解鎖':n===4?'集滿 5 台機甲':n===3&&maxForm(i)<2?'先買載具，再累積到 18 勝':'還差 '+Math.max(0,goal-count)+' 勝';
+  const quest=journal.trial(i,n);
+  const tip=owned?'已解鎖':n===4?'集滿 5 台機甲':n===3&&maxForm(i)<2?'先買載具，再累積到 18 勝':count>=goal?'完成專屬任務':'還差 '+(goal-count)+' 勝';
   const buy=action('evolve',(n===4?'合體':'升級')+'<br>'+icon('coin')+price,i*10+n,ready?'primary':'').replace('<button',ready?'<button':'<button disabled');
-  return '<div class="growthCard">'+formPreview(i,n)+'<div><b>'+formName(i,n)+'</b><small>'+(ready?'已達標！':tip)+'</small><progress max="'+goal+'" value="'+(owned?goal:Math.min(count,goal))+'"></progress><small>'+(n===4?'機甲 ':'勝場 ')+Math.min(count,goal)+' / '+goal+'</small></div>'+(owned?action('useForm','出動',i*10+n):buy)+'</div>'
+  return '<div class="growthCard">'+formPreview(i,n)+'<div><b>'+formName(i,n)+'</b><small>'+(ready?'已達標！':tip)+'</small><progress max="'+goal+'" value="'+(owned?goal:Math.min(count,goal))+'"></progress><small>'+(n===4?'機甲 ':'勝場 ')+Math.min(count,goal)+' / ' +goal+'</small>'+(!owned&&quest?'<small class="trial56">'+(quest.done?'✓ ':'')+quest.text+'</small>':'')+'</div>'+ (owned?action('useForm','出動',i*10+n):buy)+'</div>'
  }).join('');
- return '<div class="tabs pets">'+heads+'</div><p>'+crew[i][1]+'　累積 '+S.xp[i]+' 勝 · Lv.'+(1+Math.floor(S.xp[i]/3))+'</p>'+cards+'<p class="growTip">用這隻恐龍贏得冒險，每場加 1 勝。重玩也算，複習和小測驗不計。每 3 勝升一級，等級 3、5、7 各多 1 顆心。</p>'
+ return '<div class="tabs pets">'+heads+'</div><p>'+crew[i][1]+'　累積 '+S.xp[i]+' 勝 · Lv.'+(1+Math.floor(S.xp[i]/3))+'</p>'+cards+'<p class="growTip">' +crew[i][1]+'的任務 · '+journal.trial(i,2).hint+'。勝場和任務進度只在贏得冒險後累積。重玩也算，複習和小測驗不計。每 3 勝升一級，等級 3、5、7 各多 1 顆心。</p>'
 }
 function growthAction(a,k){
  const i=Math.floor(k/10),n=k%10;

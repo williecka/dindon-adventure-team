@@ -67,7 +67,7 @@ function nextLesson(){
   const interval=b.world<2?4:b.world<5?3:2;
   if(b.at%interval===(subject===3||boss(b.stage)?0:1))return bridgeDeal(subject,g,b.world)
  }
- return trailDeal(subject,g,b.hard,track,b.stage)
+ return trailDeal(subject,g,b.hard,track,journal.stage(b.stage))
 }
 function mathSet({j,hard,rand,rows,num}){
  const objects=['🍎','🍓','🐟','🌷','⭐','🐱','🐸','🐘','🐥','🐢','🐝','🦋','🦁','🐰','🐌','🐙','🐦','🐬','🐼','🦆'];

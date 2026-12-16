@@ -1,0 +1,52 @@
+.bookDock{position:absolute;top:0;right:4%;display:flex;gap:7px;z-index:7}
+#home .bookDock .action{display:flex;align-items:center;min-height:43px;gap:3px;padding:5px 10px;color:#fff;border:2px solid #fff2be;border-radius:16px;box-shadow:0 0 0 2px #142d4b,0 5px 0 #142d4b88;background:linear-gradient(#1474ac,#10416b);font-size:clamp(15px,2vw,21px)}
+#home .bookDock .action:last-child{background:linear-gradient(#8852ca,#513696)}
+.bookDock svg,.logWin svg,.logOptions svg{height:1.3em;width:1.3em;vertical-align:middle}
+.logOptions,.dailyRow,.featured,.subjectRow,.stats56,.specimens,.activity{display:grid;gap:8px;align-items:center}
+.logOptions{grid-template-columns:1.2fr 1fr}
+.logOptions .action,.journal .tabs .action{font-size:clamp(15px,4vw,19px);padding:8px 3px}
+.journal p{margin:12px 0}
+.journal .tabs{margin:0 0 12px}
+.journal .logHint,.featured small{font-size:16px;line-height:1.45}
+.journal .icon{height:1.35em;width:1.35em;vertical-align:middle}
+.dailyRow,.featured,.fieldNote,.stats56{background:#fffefa;border:2px solid #e1bf79;border-radius:15px;padding:10px 12px;margin:8px 0;text-align:left;line-height:1.4}
+.dailyRow{grid-template-columns:13% minmax(0,1fr) auto;font-size:clamp(16px,4vw,20px)}
+.dailyRow>.icon,.featured>img,.subjectRow>svg,.subjectRow>img{display:block;width:100%;height:auto;max-height:92px}
+.dailyRow strong,.dailyRow small,.stats56 small,.specimens small{display:block;text-align:center;font-size:15px}
+.dailyRow progress{display:block;width:100%;height:16px;accent-color:#038068}
+.dailyRow.complete,.logWin,.growthCard .trial56{color:#006744}
+.dailyRow.complete{background:#dcf9de;border-color:#69b996}
+.featured,.fieldNote,.stats56{background:#e1f3ff;border-color:#8ebbd4;font-size:17px}
+.featured{grid-template-columns:26% 1fr}
+.stats56{grid-template-columns:1.2fr 1fr 1fr;text-align:center;color:#084671;font-size:clamp(17px,4.5vw,23px)}
+.stats56 b+b{border-left:1px solid #81b4cf}
+.journal .entry{border:2px solid #966346;border-radius:18px;display:grid;justify-items:center;align-items:end;padding:5px;background-size:cover;background-position:center}
+.entry img{width:100%;object-fit:contain;height:clamp(76px,16svh,165px);filter:drop-shadow(0 5px 4px #16123770)}
+.entry b{background:#113355ed;border-radius:20px;color:white;padding:2px 15px;font-size:17px}
+.specimens{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px}
+.journal .specimens button{padding:4px 0;display:block;min-width:0;width:100%}
+.specimens img{width:100%;height:clamp(48px,8svh,82px);object-fit:contain}
+.specimens small{font-size:clamp(13px,3.65vw,16px);line-height:1.45}
+.unseen img{filter:brightness(0) saturate(100%) invert(18%) sepia(25%) saturate(1088%) hue-rotate(166deg)}
+.activity{grid-template-columns:repeat(7,1fr);align-items:end;gap:2px;font-size:clamp(13px,3.65vw,16px);text-align:center;margin:14px 0}
+.activity i{display:block;background:linear-gradient(#4cc8eb,#1472bc);border-radius:5px 5px 0 0;min-height:2px;margin:3px auto;width:66%}
+.subjectRow{grid-template-columns:38px 1fr 2fr 1fr;padding:5px 0;border-bottom:1px dashed #b49863;font-size:clamp(15px,4vw,19px)}
+.subjectRow strong{text-align:right;color:#07577f}
+.journal [data-act=prevWeek]{padding:5px 10px;font-size:16px}
+.growthCard>div,.growthCard progress{min-width:0}
+@media(max-width:660px){.bookDock{right:2%;gap:6px}#home .bookDock .action{padding:4px 7px;font-size:clamp(13px,3.9vw,16px)}}
+@media(max-width:365px),(max-height:510px){#home .bookDock .action{padding:2px 5px;font-size:13px;min-height:35px}.logOptions{grid-template-columns:1fr}.logOptions button{padding:6px 2px}}
+
+#home .bookDock .action{position:relative;white-space:nowrap}
+.houseUI .use56{display:block;margin:9px auto;background:linear-gradient(#d7fdbb,#7ce1a1);color:#125038;border-color:#188254;font-size:16px;padding:5px 18px}
+.playing56>g:first-of-type{filter:drop-shadow(0 0 7px #ffdf55)}
+.useMark{font-weight:1000;fill:#fff;stroke:#164577;stroke-width:9px;paint-order:stroke;pointer-events:none}
+#game:not(.still) .playing56 .useMark{animation:liftMark 1.6s ease-in-out infinite alternate}
+@keyframes liftMark{to{transform:translateY(-18px)}}
+
+@media(max-width:355px){
+ .activity{grid-template-columns:repeat(7,minmax(0,1fr));font-size:12px}
+ .stats56{font-size:16px;padding:8px 4px;gap:4px}
+ .stats56 small{font-size:14px}
+ .subjectRow{grid-template-columns:30px 1fr 2fr 1fr;gap:4px}
+}

@@ -110,25 +110,88 @@ const loft=(()=>{
   ['慢慢爬也會到！','我的背甲硬邦邦！','地板好涼快喔！','小心我的大尾巴！'],
   ['呼，我在低空飛！','翅膀搧起微風囉！','我看見一朵小雲！','想跟我去兜風嗎？']
  ];
- function roam(view,n,list,hero,animate){
+ const interactions=[
+  ['睡覺','呼嚕嚕，做個好夢。'],['坐沙發','好軟，休息一下！'],['喝茶','來喝一杯果汁吧！'],['讀故事','下一頁有什麼呢？'],
+  ['看電視','快看！恐龍節目開始了！'],['拿點心','冰冰的水果最好吃！'],['洗衣服','泡泡轉呀轉！'],['跳舞','跟我一起跳舞！'],
+  ['餵魚','小魚，吃飯囉！'],['看星星','找到一顆亮星星！'],['澆水','小樹，快快長大！'],['取暖','烤得暖呼呼的！'],
+  ['騎木馬','搖啊搖，出發！'],['寫作業','今天學到好多！'],['開燈','屋子亮起來了！'],['坐一坐','一起坐著聊聊天！']
+ ];
+ function roam(view,n,list,hero,animate,requested){
   const svg=view.querySelector('.loft50'),pet=svg.querySelector('.roomPet');
   if(!pet)return;
   const {area,links}=paths(n,list);
-  if(!area.length){pet.remove();return}
+  if(!area.length){pet.remove();if(requested!=null)notice('先留一格空位給夥伴吧！');return}
   const u=920/n,center=i=>tile(i%n+.5,Math.floor(i/n)+.5,n);
   const near=i=>Math.abs(i%n-n/2)+Math.abs(Math.floor(i/n)-n/2);
   let at=area.reduce((a,b)=>near(a)<near(b)?a:b),prev=-1,next=at,face=1;
   let elapsed=0,steps=0,last=0,pause=550,say=1800,talk=0,sentence=-1;
   const period=[540,750,885,1020,610][hero],body=pet.querySelector('image'),bubble=view.querySelector('.petChat');
+  // Approach only reachable edges. Occupied tiles never become walking nodes.
+  let route=[],goal=null,using=null,rest=0,auto=4800,previous=-1;
+  const usable=list.filter(o=>interactions[o.kind]);
+  function approach(o){
+   const end=i=>{
+    const x=i%n,y=Math.floor(i/n);
+    return Math.max(0,o.x-x,x-o.x-o.w+1)+Math.max(0,o.y-y,y-o.y-o.h+1)===1
+   };
+   const pending=[at],parent=new Map([[at,null]]);
+   for(let i of pending){
+    if(end(i)){
+     route=[];while(i!==at){route.unshift(i);i=parent.get(i)}
+     goal=o;pause=0;say=20000;talk=0;bubble.hidden=true;return true
+    }
+    for(const j of links.get(i))if(!parent.has(j)){parent.set(j,i);pending.push(j)}
+   }
+   return false
+  }
+  function use(){
+   const note=pop.querySelector('.roomNote');if(note?.dataset.visiting)note.textContent=crew[hero][1]+'正在'+interactions[goal.kind][0]+'。';
+   using=goal;goal=null;previous=using.id;
+   const k=using.kind,prop=svg.querySelector('[data-drag="'+using.id+'"]').closest('.prop50');
+   prop.classList.add('playing56');prop.dataset.kind=k;
+   const [x,y]=tile(using.x+using.w/2,using.y+using.h/2,n);
+   face=x>=center(at)[0]?1:-1;
+   pet.dataset.doing=k;
+   const label=interactions[k][1];
+   bubble.textContent=label;bubble.hidden=false;rest=talk=5000;say=8500;
+   const decor=k===0?'Z z z':k===4?'▶':k===7?'♫':k===10?'☂':k===3||k===13?'Aa':'♪';
+   prop.insertAdjacentHTML('beforeend','<text class="useMark" x="'+x+'" y="'+(y-0.58*u)+'" text-anchor="middle" font-size="'+Math.min(40,u*.52)+'">'+decor+'</text>');
+  }
+  function release(){
+   const note=pop.querySelector('.roomNote');if(note?.dataset.visiting)note.textContent='點家具讓夥伴使用，或按住拖曳。';
+   using=null;delete pet.dataset.doing;auto=6500+Math.random()*4000;
+   svg.querySelector('.playing56')?.classList.remove('playing56');
+   svg.querySelector('.useMark')?.remove();bubble.hidden=true;talk=0
+  }
+  if(requested!=null){
+   const note=pop.querySelector('.roomNote');if(note)note.dataset.visiting='yes';
+   const target=usable.find(o=>o.id===requested);
+   if(!target||!approach(target)){if(note)note.textContent='走不到那裡，請在家具旁邊留一條路。'}
+   else if(!animate){at=next=route.at(-1)??at;route=[]}
+   else{bubble.textContent='我來啦！';bubble.hidden=false;talk=1500}
+  }
+
   function draw(t){
    const [ax,ay]=center(at),[bx,by]=center(next);
    const gait=[.084,.065,.045,.075,0][hero];
    const f=t-Math.sin(2*Math.PI*t)*gait;
-   const x=ax+(bx-ax)*f,y=ay+(by-ay)*f;
+   let x=ax+(bx-ax)*f,y=ay+(by-ay)*f;
    const phase=elapsed/period*Math.PI*2,wave=hero===4?Math.sin(phase):Math.sin(t*Math.PI*2),step=t>0?Math.sin(Math.PI*t):0;
-   const rise=[step*13,step*5,step*7,step*1.5,34+wave*7][hero];
-   const tilt=[5*wave,3*wave,-4*wave,1.5*wave,-4*wave][hero];
-   pet.setAttribute('transform','translate('+x+' '+y+') scale('+(u/100)+')');
+   let rise=[step*13,step*5,step*7,step*1.5,34+wave*7][hero];
+   let tilt=[5*wave,3*wave,-4*wave,1.5*wave,-4*wave][hero];
+   let scale=1;
+   if(using){
+    const k=using.kind,[cx,cy]=tile(using.x+using.w/2,using.y+using.h/2,n);
+    const pulse=animate?Math.sin(elapsed/300):0;
+    if([0,1,12,15].includes(k)){
+     x=cx;y=cy+u*.08;scale=k===0?.87:.73;rise=0;
+     tilt=k===0?-26:k===12?pulse*12:0;
+     if(k===0)scale+=pulse*.025
+    }else if(k===7){rise+=Math.abs(pulse)*20;tilt=pulse*15}
+    else if(k===4){tilt=-6+2*pulse}
+    else{tilt=7+7*pulse;rise+=pulse*3}
+   }
+   pet.setAttribute('transform','translate('+x+' '+y+') scale('+(scale*u/100)+')');
    body.setAttribute('transform','translate(0 '+(-rise)+') scale('+face+' 1) rotate('+tilt+')');
    pet.dataset.cell=at;pet.dataset.next=next;
    if(talk>0){
@@ -144,16 +207,23 @@ const loft=(()=>{
    const dt=last?Math.min(65,now-last):0;last=now;
    if(!svg.classList.contains('moving')){
     if(animate)elapsed+=dt;say-=dt;talk-=dt;
-    if(say<=0){
+    if(using){rest-=dt;if(rest<=0)release()}
+    if(!using&&!goal&&animate&&usable.length&&(auto-=dt)<=0&&at===next){
+     auto=6000;
+     const options=usable.filter(o=>o.id!==previous);
+     for(const o of mix(options.length?options:usable))if(approach(o))break
+    }
+    if(goal&&!route.length&&at===next)use();
+    if(say<=0&&!goal&&!using){
      const lines=chatter[hero];
      sentence=sentence<0?Math.floor(Math.random()*lines.length):(sentence+1+Math.floor(Math.random()*(lines.length-1)))%lines.length;
      bubble.textContent=lines[sentence];bubble.hidden=false;
      talk=2650;say=7000+Math.random()*4900
     }else if(talk<=0)bubble.hidden=true;
-    if(animate&&pause<=0&&links.get(at).length){
+    if(!using&&animate&&pause<=0&&links.get(at).length){
      if(at===next){
       const neighbors=links.get(at),options=neighbors.length>1?neighbors.filter(v=>v!==prev):neighbors;
-      next=options[Math.floor(Math.random()*options.length)];
+      next=route.shift()??options[Math.floor(Math.random()*options.length)];
       face=center(next)[0]>center(at)[0]?1:-1
      }
      steps+=dt;
@@ -169,5 +239,5 @@ const loft=(()=>{
   draw(0);requestAnimationFrame(frame)
  }
 
- return {scene,tiles,roam,paths}
+ return {scene,tiles,roam,paths,interactions}
 })();

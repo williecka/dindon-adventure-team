@@ -87,12 +87,13 @@ const house=(()=>{
   panel('要全部收起來嗎？','<div class="roomConfirm">'+art(S.hero,1)+'<p>要把'+list+'都收起來嗎？</p><p>物品和畫作都會保留，之後可以重新布置。</p><div class="row">'+action('rmNo','取消')+action('rmClearYes','確定收起','','primary')+'</div></div>')
  }
  function controls(note){
-  if(!draft)return '<div class="roomNote" role="status">'+(note||'按住家具拖曳，放開擺好。輕點可轉向或收起。')+'</div>';
+  if(!draft)return '<div class="roomNote" role="status">'+(note||'按住拖曳家具。點一下讓夥伴使用、轉向或收起。')+'</div>';
   const {id,w,h}=draft,ok=fits(draft);
   return `<div class="roomMove">
     <b>${labelOf(id)}　${w} × ${h}</b>
     <div role="status" class="${ok?'valid50':'bad50'}">${ok?'拖曳到綠格後放開，或點地板選位置。':'這裡有東西，請選別的位置。'}</div>
     <div class="nudges">${['↖','↗','↙','↘'].map((a,k)=>action('rmNudge',a,k).replace('<button','<button aria-label="往'+['左上','右上','左下','右下'][k]+'一格"')).join('')}${action('rmTurn','轉向')}</div>
+    ${S.house.placed[id]>=0&&loft.interactions[base(id)]?action('rmUse','讓'+crew[S.hero][1]+loft.interactions[base(id)][0],id,'use56'):''}
     <div class="placeRow">${action('rmCancel','取消')}${S.house.placed[id]>=0?action('rmStore','收起',id):''}${base(id)===4&&S.house.placed[id]>=0?action('rmCinema','影片'):''}${action('rmPlace','放這裡','','primary').replace('<button',ok?'<button':'<button disabled')}</div></div>`
  }
  const base=id=>id<goods.length?id:S.house.copies[id-goods.length];
@@ -124,7 +125,7 @@ const house=(()=>{
   const filter=category===2?'<div class="decorTabs">'+decor.map((_,i)=>action('rmFilter',zoneName(i),i,i===focus?'selected':'')).join('')+'</div>':'';
   return tabs+filter+'<div class="roomCards">'+ids.map(i=>card(i)).join('')+'</div>'
  }
- function render(note='',restore=0,keep=false){
+ function render(note='',restore=0,keep=false,requested){
   const view=pop.querySelector('.isoViewport'),sx=view?.scrollLeft,sy=view?.scrollTop;
   const tabs=shop&&!draft?'<div class="tabs store">'+['裝備','升級進化','小屋裝飾'].map((t,k)=>action('shopTab',t,k,k===2?'selected':'')).join('')+'</div>':'';
   const menu=shop?action('rmToggle','進屋布置','','primary'):action('rmStock',stock?'關閉家具':'我的家具')+action('rmToggle','買家具','','primary');
@@ -135,7 +136,7 @@ const house=(()=>{
    el.scrollLeft=keep?sx:(el.scrollWidth-el.clientWidth)/2;
    el.scrollTop=keep?sy:(el.scrollHeight-el.clientHeight)*.67
   }
-  if(!draft)loft.roam(pop.querySelector(".isoViewport"),size(),placed(),S.hero,data.motion);
+  if(!draft)loft.roam(pop.querySelector(".isoViewport"),size(),placed().map(o=>({...o,kind:base(o.id)})),S.hero,data.motion,requested);
   pop.scrollTop=restore
  }
  function commit(fn,note,restore=0,keep=false){
@@ -215,6 +216,9 @@ const house=(()=>{
    if(draft)return move(x-Math.floor((draft.w-1)/2),y-Math.floor((draft.h-1)/2));
    if(!shop&&!stock)return act('rmStock');
    return pop.querySelector('.roomKinds,.roomCards')?.scrollIntoView({block:'nearest'})
+  }
+  if(a==='rmUse'&&draft?.id===i&&S.house.placed[i]>=0){
+   draft=null;stock=false;shop=false;return render('夥伴要來用家具囉！',0,true,i)
   }
   if(a==='rmCancel'){draft=null;return render('',scroll)}
   if(a==='rmStore')return commit(()=>{S.house.placed[i]=-1},labelOf(i)+'已收好。',draft?scroll:pop.scrollTop);

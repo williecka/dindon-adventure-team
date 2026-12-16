@@ -36,7 +36,11 @@ function trailPool(s,j,hard,stage){
  }
  const order=difficultyOrder.get(rows),width=Math.min(rows.length,Math.max(22,Math.ceil(rows.length*.36)));
  const from=Math.round((order.length-width)*stage/41);
- return order.slice(from,from+width)
+ // When practice reaches an end of the map, favour the lower or upper
+ // part of that pool without pulling questions from another grade.
+ const length=Math.min(order.length,Math.max(22,width+Math.min(0,from,order.length-width-from)));
+ const start=Math.min(order.length-length,Math.max(0,from));
+ return order.slice(start,start+length)
 }
 function trailDeal(s,j,hard,path,stage){
  const rows=library(s,j,hard),band=trailPool(s,j,hard,stage),field=hard?'advancedDeck':'basicDeck';
