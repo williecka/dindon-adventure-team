@@ -59,9 +59,9 @@ function team(i=S.hero,n=i===S.hero?S.form:Math.min(1,maxForm(i))){
  const introBox=`<div class="bio">${formPreview(i,n)}<div><b>${n===4?'五龍王 · '+c[1]+'帶隊':c[1]+' '+c[2]+' · '+c[3]+'系'+formName(i,n)}</b><strong>「${line}」</strong><span>${intro}</span></div></div>`;
  const equipped=n>=1&&worn(specialty(i,n))?'<br>已穿戴 '+special(i,n).title+' · '+special(i,n).desc:'';
  const skill=n?'天生 · '+skills[i]+' · '+bonusText(i,innate[i][n])+'<br>':'';
- const info='<p class="perk">'+skill+(n===4&&f<4?'':'累積 '+S.xp[i]+' 勝'+'　')+unlockText(i,n)+equipped+'</p>';
- const buttons=available?action('deploy','確認出動',i,'primary'):f&&n>f?action('growHero','升級進化',i,'primary'):action('petBack',f?'選回已解鎖形態':'選回目前夥伴');
- panel('冒險小隊',`<div class="tabs pets">${heads}</div>${introBox}<div class="forms">${forms}</div>${info}<div class="bottomActions">${action('close','取消')}${buttons}</div>`)
+ const info='<p class="perk">'+skill+(f?'Lv.'+level(i)+' · 累積 '+S.xp[i]+' 勝<br>':'')+unlockText(i,n)+equipped+'</p>';
+ const buttons=(f?action('growHero','去升級進化',i,available?'':'primary'):'')+(available?action('deploy','確認出動',i,'primary'):action('petBack',f?'選回夥伴':'選回目前夥伴'));
+ panel('冒險小隊',`<div class="tabs pets">${heads}</div>${introBox}<div class="forms">${forms}</div>${info}<div class="bottomActions">${buttons}</div>`)
 }
 function approveDeploy(){
  const {i,n}=candidate;

@@ -32,7 +32,6 @@ function notice(s){
  }$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2700)}
 function mix(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const choose=a=>a[Math.floor(Math.random()*a.length)];
-const level=(i=S.hero)=>1+Math.floor(S.xp[i]/3);
 const formName=(i,n)=>['恐龍蛋',crew[i][4],crew[i][5],'機甲','五龍王'][n];
 const art=(i,n)=>n===4||n===3&&i===0?dressed(i,n):'<img src="'+asset(i,n,n>=1&&worn(specialty(i,n)))+'" alt="'+crew[i][1]+formName(i,n)+'">';
 const stageName=n=>(1+Math.floor(n/6))+'-'+(1+n%6)+'　'+worlds[Math.floor(n/6)][0];
@@ -143,9 +142,9 @@ function clearCombat(){
 function home(){
  clearCombat();b=q=null;bar();game.classList.add('atHome');game.dataset.world='home';
  game.style.backgroundImage='url('+homeScene(houseId())+')';
- let i=houseId(),n=S.xp[S.hero],c=cabinNames[i];
+ let i=houseId(),c=cabinNames[i];
  game.dataset.palace=String(i===5);
- $('home').innerHTML='<div class="sign"><small>恐龍小屋</small><b>'+partner()+'的'+c+'</b></div><div class="yard"><div class="cottage"><img src="'+cabinArt(i)+'" alt="'+c+'"></div><button class="resident" data-act="petTalk" aria-label="和'+partner()+'說話">'+dressed(S.hero,S.form,undefined,true)+'</button><button class="identity" data-act="team"><span>'+medallion(S.form===4?5:S.hero)+' '+partner()+' <small>Lv.'+level()+'</small></span><span class="meter">'+icon('heart')+'<b>'+physical()+' / '+physical()+'</b><span class="xp" title="升級進度">'+[0,1,2].map(k=>'<i class="'+(n%3>k?'lit':'')+'"></i>').join('')+'</span></span></button></div><button data-act="map" class="go">'+icon('map')+'選擇關卡 <span>›</span></button>';
+ $('home').innerHTML='<div class="sign"><small>恐龍小屋</small><b>'+partner()+'的'+c+'</b></div><div class="yard"><div class="cottage"><img src="'+cabinArt(i)+'" alt="'+c+'"></div><button class="resident" data-act="petTalk" aria-label="和'+partner()+'說話">'+dressed(S.hero,S.form,undefined,true)+'</button><button class="identity" data-act="team"><span>'+medallion(S.form===4?5:S.hero)+' '+partner()+' <small>Lv.'+level()+'</small></span><span class="meter">'+icon('heart')+'<b>'+physical()+' / '+physical()+'</b></span></button></div><button data-act="map" class="go">'+icon('map')+'選擇關卡 <span>›</span></button>';
  const bubble=document.createElement('div');
  bubble.className='greeting';
  bubble.setAttribute('role','group');bubble.setAttribute('aria-label',partner()+'說');
@@ -175,7 +174,7 @@ function shop(tab=0,slot=0,stay=false,growIndex=S.hero){
  const pay=n=>icon('coin')+n;
  if(tab===0)body+=kitView(slot);
  if(tab===1)body+=growthShop(growIndex);
- panel('商店　'+pay(S.coins),body+'<div class="bottomActions">'+(tab===0?kitFooter():action('close','完成，回小屋','','primary'))+'</div>')
+ panel('商店　'+pay(S.coins),body+'<div class="bottomActions">'+(tab===0?kitFooter():action('pet','冒險小隊',growIndex)+action('close','完成，回小屋','','primary'))+'</div>')
 }
 function buy(a,i,confirmed=false){
  if(a!=='potion'||S.revive)return;
@@ -197,7 +196,7 @@ function review(){
  panel('複習本',tabs('reviewSubject',subject)+'<p>答錯的題目會在冒險時再出現，答對就能從這裡移除。</p><div class="row">'+(track.miss.length?action('practice','複習 '+Math.min(track.miss.length,10)+' 題','','primary'):'')+action('exam','十題小測驗')+'</div><p>'+subjects[subject]+'測驗最佳成績 '+track.record+' / 10</p>'+(rows.join('')||'<div class="result">'+dressed(S.hero,S.form)+'<p>目前沒有錯題！</p></div>'))
 }
 function settings(){
- panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p>'+(!b?'<div class="logOptions">'+action('bookPage',icon('grade')+' 家長學習報告',2,'primary')+action('adaptive','智慧難度 '+(data.fixed?'關':'開'))+'</div><p>分年級、科目與模式看最近 10 題冒險。答對 9 題以上會加深練習，5 題以下先打基礎。可隨時切換，年級和獎勵不變。</p>':'')+parentTimer.settingsRow()+playerTools()+'<p>戰鬥動畫控制換裝特效、恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>越後面的關卡，敵人的體力和攻擊力越高。體力和攻擊力會隨等級與進化提升。敵人通常每兩回合出招，答錯會提早反擊。答對可減輕傷害，也能避開首領的回血、護壁、蓄力和追擊。最後一關首領出招時，答對仍會受到一般 5 點、進階 6 點傷害，再扣除土系減傷。沃特每場累計答對 3 題就回血，答錯也會接著算。厄提每次挨打都能減傷，最少扣 0 點。法亞要連續答對 2 題才會加強攻擊。穿戴當前型態的專屬裝備，天生能力加倍。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵人更強，還會遇到跨科任務，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在「恐龍小屋」點「掛畫」再選「畫畫」。</p><p>各科依關卡難度選題。冒險偶爾會帶你複習錯題。每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
+ panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p>'+(!b?'<div class="logOptions">'+action('bookPage',icon('grade')+' 家長學習報告',2,'primary')+action('adaptive','智慧難度 '+(data.fixed?'關':'開'))+'</div><p>分年級、科目與模式看最近 10 題冒險。答對 9 題以上會加深練習，5 題以下先打基礎。可隨時切換，年級和獎勵不變。</p>':'')+parentTimer.settingsRow()+playerTools()+'<p>戰鬥動畫控制換裝特效、恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>越後面的關卡，敵人的體力和攻擊力越高。到商店的「升級進化」花金幣升級，每級體力和攻擊各加 1 點。等級達標並完成任務後，花金幣進化。敵人通常每兩回合出招，答錯會提早反擊。答對可減輕傷害，也能避開首領的回血、護壁、蓄力和追擊。最後一關首領出招時，答對仍會受到一般 5 點、進階 6 點傷害，再扣除土系減傷。沃特每場累計答對 3 題就回血，答錯也會接著算。厄提每次挨打都能減傷，最少扣 0 點。法亞要連續答對 2 題才會加強攻擊。穿戴當前型態的專屬裝備，天生能力加倍。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵人更強，還會遇到跨科任務，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在「恐龍小屋」點「掛畫」再選「畫畫」。</p><p>各科依關卡難度選題。冒險偶爾會帶你複習錯題。每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
 }
 function readAloud(t,manual=false,solution=false){
  if(!t||t.draw||(!manual&&!data.sound))return;
@@ -294,17 +293,15 @@ function finish(){
  let won=b.mode!=='quest'||b.hp>0,earned=b.money+(won?((worn(17)?10:0)+(b.mode==='quest'?(boss(b.stage)?25:10):0))*(b.mode==='quest'&&b.hard?2:1):0);
  let notes=journal.settled(won),stars=b.wrong===0?3:b.wrong===1?2:1;
  if(b.mode==='quest'&&won){
- const old=crew.map((_,i)=>maxForm(i)),was=level();
+ const old=crew.map((_,i)=>maxForm(i));
  track.stars[b.stage]=Math.max(track.stars[b.stage]||0,stars);
  track.stage=Math.min(41,Math.max(track.stage,b.stage+1));S.clears++;S.xp[S.hero]++;
  crew.forEach((c,i)=>{const f=maxForm(i);if(f>old[i]&&(f<4||S.hero===i)){
  notes+='<div class="reward">'+art(i,f)+'<span>'+(f===1?c[1]+' 孵化了！':'解鎖 '+formName(i,f))+'</span></div>';
  if(i===S.hero)S.form=f
  }});
- const goal=maxForm(S.hero)+1;
- if(goal<=4)notes+='<p>'+H[1]+' 累積 '+S.xp[S.hero]+' 勝 · '+(readyFor(S.hero,goal)?'回小屋到商店升級'+formName(S.hero,goal)+'！':requirement(S.hero,goal))+'</p>';
+ notes+='<p>'+H[1]+' · Lv.'+level()+' · 累積 '+S.xp[S.hero]+' 勝</p>';
  if(boss(b.stage))notes+='<p>'+worlds[b.world][0]+'的故事頁已找回！</p>';
- if(level()>was)notes+='<p>'+H[1]+' 升到 Lv.'+level()+'！'+(lifeGain(level())>lifeGain(was)?' 體力 +1':'')+(attackGain(level())>attackGain(was)?' 攻擊 +1':'')+'</p>'
  }
  if(!won)notes+='<p>'+wilds[b.enemy][0]+' 剩下 '+b.mp+' / '+b.total+' 點體力</p>'
  if(b.mode==='exam')track.record=Math.max(track.record,b.correct);
@@ -325,7 +322,7 @@ document.addEventListener('click',e=>{
  if(a==='say')return readAloud(q,true);
  if(a==='sound'){data.sound=!data.sound;save();bar();if(!data.sound)stopAudio();else if(!locked&&$('question').querySelector('[data-act=say]'))readAloud(q,true);return}
  if(a==='home')return home();
- if(a==='prepare58'){home();if(maxForm(S.hero)>S.form)return team();return shop(S.form<3||readyFor(S.hero,S.form+1)?1:0)}
+ if(a==='prepare58'){home();return shop(1)}
  if(a==='petTalk')return talk();
  if(a==='close'){if($('paper')&&strokes.length&&!confirm('還沒儲存畫作，確定要離開嗎？'))return;pop.close();if(b)selectSubject(b.subject);bar();return}
  if(a.startsWith('rm'))return house.act(a,i);
@@ -359,6 +356,7 @@ document.addEventListener('click',e=>{
  if(a==='showSlot')return shop(0,i,true);
  if(a==='kit'||a==='acceptKit')return changeKit(i,a==='acceptKit');
  if(a==='potion')return buy(a,i);
+ if(a==='levelUp'||a==='approveLevel')return levelAction(a,i,el);
  if(a==='growHero'&&maxForm(i))return shop(1,0,false,i);
  if(['evolve','approveGrowth','useForm'].includes(a))return growthAction(a,i);
  if(a==='review')return review();

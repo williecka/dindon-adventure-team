@@ -16,10 +16,9 @@ const bossArts=[
 ];
 // Attack and life come from the current partner, never from the opponent.
 const formHP=[0,0,3,9,16],formHit=[0,0,2,5,10];
-const lifeGain=lv=>Math.min(6,Math.floor((lv-1)/2));
-const attackGain=lv=>Math.min(4,Math.floor((lv-1)/3));
-function lifeAt(i,n){return (g<2?6:4)+(worn(16)?2:0)+formHP[n]+lifeGain(level(i))}
-function baseAt(i,n){return 10+formHit[n]+attackGain(level(i))}
+const levelGain=lv=>Math.min(levelLimit,lv)-1;
+function lifeAt(i,n){return (g<2?6:4)+(worn(16)?2:0)+formHP[n]+levelGain(level(i))}
+function baseAt(i,n){return 10+formHit[n]+levelGain(level(i))}
 function strike(combo){
  return baseAt(S.hero,S.form)+power(1)+(combo%2===0?power(4):0)+(combo%3===0?3:0)
 }
