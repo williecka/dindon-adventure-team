@@ -47,7 +47,7 @@ function burst(root,k,ms,token){
  const r=Math.min(w/12,h/4,76),right=k<5;
  const empowered=right&&worn(specialty()),fusion=S.form===4;
  if(!right){c.translate(w,0);c.scale(-1,1)}
- const colors=['#2adaff','#d9f3ff','#6fdf36','#f6af34','#ff5c16','#ad5bff','#ff90cf','#1cd9bb','#7838da'],tint=right&&fusion?'#ffd982':colors[k];
+ const colors=['#2adaff','#d9f3ff','#6fdf36','#f6af34','#ff5c16','#ad5bff','#ff90cf','#1cd9bb','#7838da'],tint=right&&fusion?(empowered?'#d8caff':'#ffd982'):colors[k];
  const circle=(x,y,d,color,edge)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,Math.max(.1,d),0,Math.PI*2);c.fill();if(edge){c.strokeStyle=edge;c.lineWidth=1.7;c.stroke()}};
  function leaf(x,y,size,rot){
  c.save();c.translate(x,y);c.rotate(rot);c.beginPath();c.moveTo(-size,0);c.quadraticCurveTo(0,-size,size,0);c.quadraticCurveTo(0,size,-size,0);c.fillStyle='#84ed38';c.fill();c.strokeStyle='#218340';c.lineWidth=2;c.stroke();c.restore()
@@ -58,8 +58,8 @@ function burst(root,k,ms,token){
  const t=Math.min(1,(time-begin)/ms),v=Math.min(1,t/.64),x=w*(.22+.56*v),y=h*(.68-.13*Math.sin(v*Math.PI)),tail=(1-t);
  c.clearRect(0,0,w,h);c.save();c.lineCap='round';c.shadowColor=tint;c.shadowBlur=10;c.globalAlpha=Math.min(1,(1-t)*4);
  if(right&&S.form===4){
- c.save();c.shadowColor='#ffda73';c.shadowBlur=12;
- const trail=c.createLinearGradient(w*.22,y,x,y);trail.addColorStop(0,'#ffc44400');trail.addColorStop(1,'#fff2b9');
+ c.save();c.shadowColor=empowered?'#c8acff':'#ffda73';c.shadowBlur=12;
+ const trail=c.createLinearGradient(w*.22,y,x,y);trail.addColorStop(0,'#ffc44400');trail.addColorStop(1,empowered?'#fafaff':'#fff2b9');
  c.strokeStyle=trail;c.lineWidth=r*.14;c.beginPath();c.moveTo(w*.22,h*.68);c.quadraticCurveTo((x+w*.22)/2,y-r*.48,x,y);c.stroke();c.restore()
  }else if(k===0){
  for(let j=0;j<20;j++){let a=v-j*.018;if(a<0)break;let u=w*(.22+.56*a),z=h*(.68-.13*Math.sin(a*Math.PI))+Math.sin(a*21-t*10)*r*.18;circle(u,z,(20-j)*r*.019,'#119ae9');circle(u,z-r*.08,(20-j)*r*.013,'#76f4ff');if(j%3===0)circle(u,z+r*.55*Math.sin(j),r*.09,'#27dfff','#efffff')}
@@ -131,8 +131,8 @@ function relicStrike(c,element,form,x,y,r,t,v){
   for(let s of [-1,1])blade(s*(1.32-.64*v),1.16,'#ff9b14');
   break;
  case 5:
-  c.rotate(-1.35+.86*impact);c.shadowColor='#ffcd53';c.shadowBlur=19;
-  blade(0,1.52,'#ffd36b');blade(.03,1.44,'#fff8d9');
+  c.rotate(-1.35+.86*impact);c.shadowColor='#b995ff';c.shadowBlur=19;
+  blade(0,1.52,'#d4c5ff');blade(.03,1.44,'#ffffff');
   break;
  }
  c.restore()

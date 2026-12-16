@@ -1,17 +1,17 @@
 'use strict';
 // Art is registered at the feet. Both poses use the same projection, with room for the largest silhouette.
 // Columns are egg, dinosaur, vehicle, upgraded vehicle, mecha, upgraded mecha. Fusion has its own pair.
-const poseSize=[[[320,399],[362,434],[479,435],[481,488],[432,506],[497,506]],[[296,361],[373,402],[407,436],[537,435],[450,608],[535,608]],[[278,371],[374,426],[448,409],[513,433],[420,570],[519,566]],[[306,389],[480,333],[487,401],[509,411],[442,460],[486,458]],[[292,361],[547,356],[467,322],[507,419],[464,585],[518,585]],[[589,740],[681,740]]];
+const poseSize=[[[320,399],[362,434],[479,435],[481,488],[432,506],[497,506]],[[296,361],[373,402],[407,436],[537,435],[450,608],[535,608]],[[278,371],[374,426],[448,409],[513,433],[420,570],[519,566]],[[306,389],[480,333],[487,401],[509,411],[442,460],[486,458]],[[292,361],[547,356],[467,322],[507,419],[464,585],[518,585]],[[619,740],[681,740]]];
 const artFile=(i,k)=>'r48-'+i+'-'+k+'.webp';
 function asset(i,n,on=false){
  if(i===0&&n===3)on=false;
- return n===4?'king49.webp':artFile(i,n<2?n:(n-1)*2+Number(on))
+ return n===4?'king491.webp':artFile(i,n<2?n:(n-1)*2+Number(on))
 }
 const gearColors=['#00caff','#c780ff','#96eb19','#ffb415','#ff4b1d'];
 const elementLight=[...gearColors,'#ffda48'];
 const relicIcon=(k,label)=>sprite('relics48.webp',k%4*192,Math.floor(k/4)*192,192,192,768,768,label,'loot');
 function kitIcon(key,i,n){
- if(!key&&(n===4||i===0&&n===3))return '<img class="loot '+(n===4?'greatBlade':'')+'" src="'+(n===4?'blade49':'aqua49')+'.webp" alt="'+special(i,n).title+'">';
+ if(!key&&(n===4||i===0&&n===3))return '<img class="loot '+(n===4?'greatBlade':'')+'" src="'+(n===4?'blade491':'aqua49')+'.webp" alt="'+special(i,n).title+'">';
  return relicIcon(key?10+key:n===4?10:i+5*(n-2),slotTypes[key].item(i,n).title)
 }
 // Limit reflected light to the painted surfaces, never overlay particles on the character.
@@ -32,9 +32,9 @@ function armament(king){
  // Align the hilt with the left glove. The same artwork supplies the shop and the full-size view.
  if(king){
  const id='grip'+(++enamelId);
- const blade='<image x="-94" y="-117" width="702" height="234" href="blade49.webp"/>';
- return '<g class="blade49" transform="translate(117 398) rotate(24)">'+blade+polish(blade,[70,-115,540,230],'#ffdd9d')+'</g>'+
- '<clipPath id="'+id+'"><path d="M83 390L104 364Q132 358 149 379L151 408 129 431 100 434 85 427Z"/></clipPath><image width="589" height="740" href="king49.webp" clip-path="url(#'+id+')"/>'
+ const blade='<image x="-104" y="-117.5" width="702" height="235" href="blade491.webp"/>';
+ return '<g class="blade49" transform="translate(148 398) rotate(28)">'+blade+polish(blade,[70,-115,540,230],'#dbcbff')+'</g>'+
+ '<clipPath id="'+id+'"><path d="M109 394L129 365Q160 357 179 380L181 410 154 431 121 436 108 421Z"/></clipPath><image width="619" height="740" href="king491.webp" clip-path="url(#'+id+')"/>'
  }
  const cannon='<image x="0" y="0" width="444" height="296" href="aqua49.webp"/>';
  return '<g class="aqua49" transform="translate(42 113) rotate(-2 30 180)">'+cannon+polish(cannon,[6,10,436,275],'#70edff')+'</g>'
