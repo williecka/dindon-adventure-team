@@ -45,14 +45,14 @@ function direction(i){
 function renderChoices(t){
  const canRead=!t.silent&&!['w','e'].includes(t.id[0]),size=t.prompt.length>36||t.zh&&t.prompt.length>22?'long':t.prompt.length>14||t.zh&&t.prompt.length>8?'medium':'';
  const read=canRead?'<button data-act="say" aria-label="聽題目">'+icon('sound')+'</button>':'';
- const prompt=t.photo?token(t.photo-1):t.sequence?`<span class="sequence" style="--count:${t.sequence.length}">${t.sequence.map((c,i)=>(i===t.sequence.length/2&&t.sequence.includes('？')&&/兩組|對稱|兩端/.test(t.prompt)?'<i class="split60" aria-hidden="true"></i>':'')+(c in pictures?token(pictures[c]):c)).join('')}</span>`:'';
+ const prompt=t.line?line63(t):t.photo?token(t.photo-1):t.sequence?`<span class="sequence" style="--count:${t.sequence.length}">${t.sequence.map((c,i)=>(i===t.sequence.length/2&&t.sequence.includes('？')&&/兩組|對稱|兩端/.test(t.prompt)?'<i class="split60" aria-hidden="true"></i>':'')+(c in pictures?token(pictures[c]):c)).join('')}</span>`:'';
  const arrows='↑→↓←',hasPictures=t.choicePics||t.a in pictures||arrows.includes(t.a);
- const styles=[t.choices.includes('一樣大')?'compare':'',hasPictures?'illustrated':'',t.choices.length===4?'four':'',t.choices.every(a=>a.length<=3)?'short':'',t.choices.some(a=>a.length>=12)?'verbose':''];
+ const styles=[t.quantity?'quantity63':'',t.choices.includes('一樣大')?'compare':'',hasPictures?'illustrated':'',t.choices.length===4?'four':'',t.choices.every(a=>a.length<=3)?'short':'',t.choices.some(a=>a.length>=12)?'verbose':''];
  const pairs=t.choices.every(c=>/^[^、]{1,6}、[^、]{1,6}$/.test(c));
  if(pairs)styles.push('pairs61');
  const buttons=t.choices.map((c,i)=>{
  const key='ABCD'[i],image=t.choicePics?token(t.choicePics[c]-1,c):c in pictures?token(pictures[c]):arrows.includes(c)?direction(arrows.indexOf(c)):'';
- return `<button data-act="answer" data-i="${i}" aria-label="${key} ${describe(c)}"><small>${key}</small>${image||(pairs?c.replace('、','、<wbr>'):c)}</button>`
+ return `<button data-act="answer" data-i="${i}" aria-label="${key} ${describe(c)}"><small>${key}</small>${image||(t.quantity?dots63(c):pairs?c.replace('、','、<wbr>'):c)}</button>`
  });
  const sum=g===1&&!prompt&&t.prompt&&t.prompt.match(/^(\d+) ([＋−]) (\d+) ＝ [？?]$/);
  let dots='';
@@ -60,5 +60,5 @@ function renderChoices(t){
   const plus=sum[2]==='＋',a=Number(sum[1]),c=Number(sum[3]),n=plus?a:a-c;
   if(n>=0&&n+c<=10)dots='<span aria-hidden="true" class="numberDots '+(plus?'add':'take')+'">'+'<i></i>'.repeat(n)+'<i class="piece"></i>'.repeat(c)+'</span>'
  }
- $('question').innerHTML=`<div class="ribbon">${icon('star')}${t.label}${icon('star')}</div><div class="ask ${size}">${read}${t.prompt?'<h1>'+t.prompt+dots+'</h1>':''}${prompt}</div><div class="answers ${styles.join(' ')}">${buttons.join('')}</div><div id="feedback" role="status"></div>`
+ $('question').innerHTML=`<div class="ribbon">${icon('star')}${t.label}${icon('star')}</div><div class="ask ${size}">${read}${t.prompt?'<h1>'+(t.look?token(t.look-1):'')+t.prompt+dots+'</h1>':''}${prompt}</div><div class="answers ${styles.join(' ')}">${buttons.join('')}</div>${readers63(t)}<div id="feedback" role="status"></div>`
 }

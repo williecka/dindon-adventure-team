@@ -48,5 +48,5 @@ const routes=[
 '天體運動 食物鏈 地表變化 水的循環 情境判斷 水與地表 食物鏈推理|日月與地球 生態角色 地表作用 水循環推理 地球觀察 作用配對 食物鏈反推',
 '認識能量 再生能源 簡單機械 實驗變因 現象判斷 能量與機械 實驗推理|能量線索 能源應用 機械原理 變因判讀 情境推論 能量與機械 實驗與數據'
 ]].map(section=>section.map(pair=>pair.split('|').map(route=>route.split(' '))));
-function objective(s,j,h,w){return routes[s][j][Number(h)][w]}
+function objective62(s,j,h,w){return routes[s][j][Number(h)][w]}
 

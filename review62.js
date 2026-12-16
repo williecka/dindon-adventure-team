@@ -52,8 +52,8 @@ function polish62(t){
  }
  return t
 }
-function unitRows(s,j,h,w,cross){
- const avoid=new Set(h&&!cross?library(s,j,false).map(identity62):[]);
+function rows62(s,j,h,w,cross){
+ const avoid=new Set(h&&!cross?Array.from({length:7},(_,w)=>lessonBank62(s,j,false,w,false)).flat().map(identity62):[]);
  const original=originalRows(s,j,h,w,cross),active=[],seen=new Set();
  function append(t){
   if(!t)return;

@@ -1,0 +1,49 @@
+/* Picture cues work at the same height as text prompts, including the feedback state. */
+#game #question:not(.answered) .ask:has(.line63){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:2px 6px;align-content:center;justify-items:center}
+#game #question .ask:has(.line63) button{grid-row:1/3;grid-column:1}
+#game #question .ask:has(.line63) h1{grid-column:2;line-height:1.1;font-size:clamp(14px,2.1svh,21px);text-align:center}
+#game #question .ask h1 .token{display:inline-block;width:min(3.45svh,30px);vertical-align:middle;background-color:#fff6b2;outline:2px solid #f09e1b;border-radius:8px;margin-right:6px}
+.line63{grid-column:2;display:grid;justify-items:start;max-width:100%;--cell:min(5svh,52px,calc((68vw - 12px) / var(--cols)))}
+.line63>span{display:flex;align-items:center}
+.line63.stack63{--cell:min(3.7svh,35px,calc(63vw / var(--cols)))}
+.line63 i{display:grid;place-items:center;width:var(--cell);height:var(--cell);position:relative}
+#game #question .ask .line63 i>.token{display:block;width:96%;height:96%;aspect-ratio:1}
+.line63 .gap63{font:900 calc(.71 * var(--cell))/1 sans-serif;box-sizing:border-box;color:#1264bb;background:#eafaff;border-radius:20%;border:2px dashed #207bc0}
+.line63 .take63:after,.line63 .take63:before{content:'';background:#bf2931;box-shadow:0 0 1px white;position:absolute;inset:46% 0;transform:rotate(-48deg)}
+.line63 .take63:before{transform:rotate(48deg)}
+.divide63{border-left:2px dashed #326496;align-self:stretch;margin:0 4px}
+.flag63{border-left:3px solid #183d5d;height:var(--cell)}
+.flag63:before{content:'';display:block;border:7px solid transparent;border-left:12px solid #dc333d;border-right:none}
+#game #question .answers.quantity63 button{padding:2px}
+.dots63{display:grid;gap:.12em;justify-items:center;line-height:1;font-size:clamp(23px,4svh,40px)}
+.dots63>span{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:#fffc;border-radius:4px;padding:2px}
+.dots63 i{width:min(3.3vw,2.1svh,18px);aspect-ratio:1;border-radius:100%;box-shadow:inset 0 0 0 1px #7596ae}
+.dots63 .filled63{background:radial-gradient(circle at 35% 25%,#a0edff,#1188da 45%,#144a9e);box-shadow:inset 0 0 0 1px #17539b}
+#game #question .brushes [data-act=say],#game #question.answered #feedback [data-act=sayAgain]{background:linear-gradient(#4bd2ff,#056dc3);border-radius:50%;width:40px;height:40px;flex:none;display:grid;place-items:center;color:white;border:2px solid #145386;padding:6px}
+#question [data-act=sayAgain] svg,#question .brushes [data-act=say] svg{width:23px;height:23px}
+.pixels .shade63:not(.mark){opacity:.24}
+.pixels.mirrorX63,.pixels.mirrorY63{position:relative}
+.pixels.mirrorX63:after,.pixels.mirrorY63:after{content:'';position:absolute;inset:0 50%;border-left:3px dashed #d6491e;pointer-events:none}
+.pixels.mirrorY63:after{inset:50% 0;border-left:0;border-top:3px dashed #d6491e}
+@media(max-height:600px){
+ .dots63{font-size:21px;gap:0}
+ #game #question .ask:has(.line63) h1{font-size:13px}
+ #game #question .answers.quantity63.four button{padding:0}
+ .four .dots63{display:flex;gap:5px;align-items:center}
+}
+#game #question .answers.four.quantity63 .dots63{font-size:clamp(21px,3.25svh,30px)}
+#game #question .answers.four.quantity63 i{width:min(2.45vw,1.48svh,14px)}
+@media(max-width:360px){#game #question .answers.four button:not(:has(.token)):not(:has(.dots63)){font-size:14px;line-height:1.1;padding-left:23px}}
+@media(max-height:600px){#game #question .answers.four.quantity63 .dots63{font-size:19px}}
+.readers63{grid-area:2/1;width:100%;display:grid;grid-template-columns:repeat(3,1fr);align-self:start;justify-items:end;pointer-events:none;position:relative;z-index:2;gap:7px}
+.readers63 button{pointer-events:auto;width:clamp(33px,4.75svh,44px);aspect-ratio:1;display:grid;place-items:center;background:#e6f7ff;border:2px solid #2878a4;color:#105886;border-radius:50%;box-shadow:0 2px 1px #235a8655;padding:5px;margin:2px}
+.readers63 button:active{background:#ffe291}
+.readers63 svg{width:100%;height:auto}
+.answered .readers63{display:none}
+#game #question .answers:has(+.readers63) button .token{max-height:72%;max-width:72%;margin-top:12%}
+#game #question .answers:has(+.readers63) .dots63{margin-top:min(2.8svh,28px);font-size:clamp(19px,3.75svh,35px)}
+@media(max-height:600px){
+ #game #question .answers:has(+.readers63) .dots63{font-size:19px;margin-top:18px}
+ #game #question .answers:has(+.readers63) .dots63 i{width:min(2.6vw,1.6svh)}
+ .readers63 button{width:30px}
+}

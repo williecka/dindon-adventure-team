@@ -44,7 +44,7 @@ function sound(success=true){
 }
 const pronunciation={};
 let player=new Audio();
-function stopAudio(){lastSpeak++;player.pause();window.speechSynthesis?.cancel()}
+function stopAudio(){lastSpeak++;player.onended=player.onerror=null;player.pause();window.speechSynthesis?.cancel()}
 function speak(str,manual=false){
  if(!manual&&(!voiceReady||!data.sound))return;
  stopAudio();
@@ -191,7 +191,7 @@ function review(){
  const t=lesson(id,g);
  if(seen.has(t.topic))return;seen.add(t.topic);
  const text=t.word||t.draw?t.topic:t.topic+'<small>'+describe(t.a)+' · '+t.why+'</small>';
- rows.push('<div class="item"><div>'+text+'</div>'+(t.draw?'':action('listen',icon('sound'),i))+'</div>')
+ rows.push('<div class="item"><div>'+text+'</div>'+(t.draw&&!t.listen?'':action('listen',icon('sound'),i))+'</div>')
  });
  panel('複習本',tabs('reviewSubject',subject)+'<p>在同區冒險時可能遇到錯題。也可以在這裡複習，答對就能移除。</p><div class="row">'+(track.miss.length?action('practice','複習 '+Math.min(track.miss.length,10)+' 題','','primary'):'')+action('exam','十題小測驗')+'</div><p>'+subjects[subject]+'測驗最佳成績 '+track.record+' / 10</p>'+(rows.join('')||'<div class="result">'+dressed(S.hero,S.form)+'<p>目前沒有錯題！</p></div>'))
 }
@@ -209,6 +209,7 @@ function spokenTW(t,solution=false){
   .replace(/(\d+)\/(\d+)/g,'$2分之$1').replaceAll('＝','等於').replaceAll('□','空格').replaceAll('×','乘以').replaceAll('÷','除以').replaceAll('−','減').replaceAll('＋','加').replaceAll('↑','向上').replaceAll('→','向右').replaceAll('↓','向下').replaceAll('←','向左').replace(/\s+/g,' ').trim()
 }
 function readAloud(t,manual=false,solution=false){
+ if(t?.listen)return play63(solution?t.reply:t.listen,manual);
  if(!t||t.draw||(!manual&&!data.sound))return;
  if(!t.zh)return speak(solution?t.full:t.voice,manual);
  stopAudio();
@@ -265,9 +266,8 @@ function next(){
  b.recent.push(id);
  track.lastSeen=[id,...track.lastSeen.slice(0,15)];
  save();bar();
- if(q.draw)return paintTask();
- renderChoices(q);
- if(b.mode!=='exam'&&!q.silent&&(!subject||q.zh&&g<2))readAloud(q)
+ if(q.draw)paintTask();else renderChoices(q);
+ if(q.listen||!q.draw&&b.mode!=='exam'&&!q.silent&&(!subject||q.zh&&g<2))readAloud(q)
 }
 function answer(i){
  if(locked||!q||i<0||i>=q.choices.length)return;
@@ -296,7 +296,8 @@ function answer(i){
  if(back.reduced)b.savesMade=(b.savesMade||0)+1;
  const bonus=elementMessage(ok,healed,back.reduced);
  animateTurn({hit,bonus,...back});
- if(!q.draw&&(!q.zh||g<2))readAloud(q,false,true)
+ if(q.listen)play63(q.feedback63=feedback63(ok));
+ else if(!q.draw&&(!q.zh||g<2))readAloud(q,false,true)
 }
 function advance(){
  if(!locked||flight)return;stopAudio();locked=false;
@@ -334,9 +335,11 @@ document.addEventListener('click',e=>{
  const a=el.dataset.act,i=+el.dataset.i;
  if(b&&!pop.open&&Object.prototype.hasOwnProperty.call(exitNames,a))return requestExit(a);
  if(a==='leave')return leaveTo(el.dataset.i);
- if(locked&&!pop.open&&!['continue','sound','answer','home'].includes(a)){notice('請先看這題的結果。');return}
+ if(locked&&!pop.open&&!['continue','sound','answer','home','sayAgain'].includes(a)){notice('請先看這題的結果。');return}
  if(a==='answer')return answer(i);
  if(a==='continue')return advance();
+ if(a==='option63')return play63([optionWords63(q,q.choices[i])],true);
+ if(a==='sayAgain')return play63(q.feedback63,true);
  if(a==='say')return readAloud(q,true);
  if(a==='sound'){data.sound=!data.sound;save();bar();if(!data.sound)stopAudio();else if(!locked&&$('question').querySelector('[data-act=say]'))readAloud(q,true);return}
  if(a==='home')return home();

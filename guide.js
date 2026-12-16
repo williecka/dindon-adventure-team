@@ -84,7 +84,7 @@ function mapPanel(w=Math.floor(track.stage/6),step=Math.min(track.stage,w*6+5)){
 }
 function gradesPanel(choice=g){
  const rows=grades.map((n,i)=>action('pickGrade',n+'<small>'+objective(subject,i,S.hard,0)+' → '+objective(subject,i,S.hard,6)+'</small>',i,i===choice?'selected':'')).join('');
- panel('選擇學習年級','<p>每個年級各自存檔。選好後按「確定年級」。<br><a href="curriculum.html?v=62&amp;g='+choice+'&amp;s='+subject+'" target="_blank" rel="noopener">家長看這裡・各年級學什麼？</a></p><div class="grid">'+rows+'</div><div class="bottomActions">'+action('map','取消')+action('switch','確定年級',choice,'primary')+'</div>')
+ panel('選擇學習年級','<p>每個年級各自存檔。選好後按「確定年級」。<br><a href="curriculum.html?v=63&amp;g='+choice+'&amp;s='+subject+'" target="_blank" rel="noopener">家長看這裡・各年級學什麼？</a></p><div class="grid">'+rows+'</div><div class="bottomActions">'+action('map','取消')+action('switch','確定年級',choice,'primary')+'</div>')
 }
 const exitNames={home:'回到小屋',map:'打開冒險地圖',shop:'前往商店',review:'打開複習本',family:'切換小孩檔案'};
 function requestExit(a){

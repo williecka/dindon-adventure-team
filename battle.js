@@ -92,7 +92,7 @@ function reportAnswer(i,ok,end,revived){
  const hint=q.explain|| (q.word&&q.a===q.word?q.zhWord:q.word&&q.a===q.zhWord?q.word:q.why);
  const text=(revived?'滿血復活！':'')+(q.draw&&ok?q.tip||'':hint);
  const go=end?'看結果':q.draw&&paint.retry?'再試一次':'下一題';
- $('feedback').innerHTML=`<div class="explain"><strong>${note}</strong><span>${text}</span></div><button data-act="continue">${go} ›</button>`;
+ $('feedback').innerHTML=(q.listen&&!q.draw?'<button data-act="sayAgain" aria-label="再聽答案">'+icon('sound')+'</button>':'')+`<div class="explain"><strong>${note}</strong><span>${text}</span></div><button data-act="continue">${go} ›</button>`;
  document.querySelectorAll('.answers button').forEach((el,k)=>{
  if(k!==i&&q.choices[k]!==q.a)return;
  const isRight=q.choices[k]===q.a;
