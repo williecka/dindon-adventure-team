@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id),game=$('game'),pop=$('pop');
 const crew=[
- ['rex','沃特','Wato','水','暴龍','消防車',null,null,'海龍渦盾','#37dafa','每連對兩題回復 1 顆心'],
+ ['rex','沃特','Wato','水','暴龍','消防車',null,null,'海龍水炮','#37dafa','每連對兩題回復 1 顆心'],
  ['ridge','梅透','Meto','金','三角龍','鑽地機',null,null,'星核破岩鑽','#d4dcff','答對多造成 2 點傷害'],
  ['branch','伍迪','Wudi','木','腕龍','抓斗車',null,null,'森龍翠晶爪','#78e743','答對獲得雙倍金幣'],
  ['ankylosaur','厄提','Erti','土','甲龍','挖土機',null,null,'地龍鎮岳盾','#ffd43b','每關多 2 顆心'],
@@ -35,7 +35,7 @@ const choose=a=>a[Math.floor(Math.random()*a.length)];
 const level=()=>1+Math.floor(S.xp[S.hero]/3);
 const maxForm=i=>S.xp.every(x=>x>=5)?4:S.xp[i]>=5?3:S.xp[i]>=2?2:(i===0||S.clears>=i)?1:0;
 const formName=(i,n)=>['恐龍蛋',crew[i][4],crew[i][5],'機甲','五龍王'][n];
-const art=(i,n)=>'<img src="'+asset(i,n,n>=2&&worn(specialty(i,n)))+'" alt="'+crew[i][1]+formName(i,n)+'">';
+const art=(i,n)=>n===4||n===3&&i===0?dressed(i,n):'<img src="'+asset(i,n,n>=2&&worn(specialty(i,n)))+'" alt="'+crew[i][1]+formName(i,n)+'">';
 const stageName=n=>(1+Math.floor(n/6))+'-'+(1+n%6)+'　'+worlds[Math.floor(n/6)][0];
 const boss=n=>n%6===5;
 const starRow=n=>[1,2,3].map(i=>'<span class="'+(i>n?'dim':'')+'">'+icon('star')+'</span>').join('');
@@ -118,7 +118,7 @@ function loadGrade(n){
  S.miss=distinctMistakes(S.miss);S.tracks??=subjects.map(()=>blankPath());S.gardens??=crew.map(()=>[]);S.drawings??=[];
  // A legacy purchase covered all five homes. Keep both ownership and placement.
  S.ownedDecor??=crew.map((_,i)=>[...new Set([...(S.decor||[]),...S.gardens[i]])]);
- initKit();
+ initKit();house.init();
  subject=S.subject||0;track=pathFor(subject);H=crew[S.hero];save();home()
 }
 function selectSubject(i){
@@ -145,9 +145,7 @@ function home(){
  game.style.backgroundImage='url('+homeScene(houseId())+')';
  let i=houseId(),n=S.xp[S.hero],c=cabinNames[i];
  game.dataset.palace=String(i===5);
- const furnishings=S.gardens[i].map(k=>'<button class="decor d'+k+'" data-act="garden" aria-label="'+decor[i][k]+'">'+badge(i,k)+'</button>').join('');
- const pic=S.drawings[i]?'<button class="frame" data-act="studio" aria-label="我的畫作"><img alt="我的畫" src="'+S.drawings[i]+'"></button>':'';
- $('home').innerHTML='<div class="sign"><small>恐龍小屋</small><b>'+partner()+'的'+c+'</b></div><div class="yard"><button class="cottage" data-act="garden" aria-label="裝飾'+c+'"><img src="'+cabinArt(i)+'" alt="'+c+'"></button><button class="resident" data-act="petTalk" aria-label="和'+partner()+'說話">'+dressed(S.hero,S.form,undefined,true)+'</button><button class="identity" data-act="team"><span>'+medallion(S.form===4?5:S.hero)+' '+partner()+' <small>Lv.'+level()+'</small></span><span class="meter">'+icon('heart')+'<b>'+physical()+' / '+physical()+'</b><span class="xp" title="升級進度">'+[0,1,2].map(k=>'<i class="'+(n%3>k?'lit':'')+'"></i>').join('')+'</span></span></button>'+furnishings+pic+'</div><button data-act="map" class="go">'+icon('map')+'選擇關卡 <span>›</span></button>';
+ $('home').innerHTML='<div class="sign"><small>恐龍小屋</small><b>'+partner()+'的'+c+'</b></div><div class="yard"><button class="cottage" data-act="rmEnter" aria-label="進入'+c+'"><img src="'+cabinArt(i)+'" alt="'+c+'"><span class="doorLabel">進小屋 ›</span></button><button class="resident" data-act="petTalk" aria-label="和'+partner()+'說話">'+dressed(S.hero,S.form,undefined,true)+'</button><button class="identity" data-act="team"><span>'+medallion(S.form===4?5:S.hero)+' '+partner()+' <small>Lv.'+level()+'</small></span><span class="meter">'+icon('heart')+'<b>'+physical()+' / '+physical()+'</b><span class="xp" title="升級進度">'+[0,1,2].map(k=>'<i class="'+(n%3>k?'lit':'')+'"></i>').join('')+'</span></span></button></div><button data-act="map" class="go">'+icon('map')+'選擇關卡 <span>›</span></button>';
  const bubble=document.createElement('div');
  bubble.className='greeting';
  bubble.setAttribute('role','group');bubble.setAttribute('aria-label',partner()+'說');
@@ -165,6 +163,7 @@ function tabs(a,chosen){
  return '<div class="subjects">'+subjects.map((name,i)=>action(a,tile(i)+name,i,i===chosen?'selected':'')).join('')+'</div>'
 }
 function shop(tab=0,slot=0,stay=false){
+ if(tab===2)return house.open(true);
  if(tab===0&&!stay)fitting={i:S.hero,n:S.form};
  const i=S.hero,n=S.xp[i],f=maxForm(i);
  let body='<div class="tabs store">'+['裝備','升級進化','小屋裝飾'].map((t,k)=>action('shopTab',t,k,k===tab?'selected':'')).join('')+'</div>';
@@ -180,25 +179,18 @@ function shop(tab=0,slot=0,stay=false){
  if(f>=3)body+=item(dressed(i,4),'五龍王',S.xp.filter(x=>x>=5).length+' / 5 位夥伴已取得機甲。',f===4?action('fusion','選用'):'待解鎖');
  body+='<p>可免費靠闖關進化。去恐龍小隊切換要訓練的夥伴。</p>'+action('team','恐龍小隊')
  }
- if(tab===2){const i=houseId();
- body+='<div class="shopHome" style="background-image:url('+homeScene(i)+')"><img src="'+cabinArt(i)+'" alt=""><strong>'+partner()+'的'+cabinNames[i]+'</strong></div><p>這些裝飾只放在這間小屋。<br>買一次，就能隨時收起或擺放。</p>'+decor[i].map((name,k)=>{
- const on=S.gardens[i].includes(k);
- return item(badge(i,k),name,['花圃','小徑旁','庭院','門口','階梯旁'][k],action('decorate',on?'收起':S.ownedDecor[i].includes(k)?'擺放':'購買<br>'+pay(prices[k]),k,on?'selected':''))
- }).join('')+'<p>購買後自動擺放。'+(b?'布置會回到小屋。':'')+'</p>';
- }
  panel('小島商店　'+pay(S.coins),body+'<div class="bottomActions">'+(tab===0?kitFooter():action('close','完成，回小屋','','primary'))+'</div>')
 }
 function buy(a,i,confirmed=false){
  if(a==='potion'&&S.revive)return;
- const tab=a==='decorate'?2:['fusion','train'].includes(a)?1:0;
- let cost=0,j=a==='decorate'?houseId():S.hero,what='';
+ const tab=['fusion','train'].includes(a)?1:0;
+ let cost=0,j=S.hero,what='';
 
  if(a==='potion')cost=45;
  if(a==='train')cost=i*12;
- if(a==='decorate')cost=S.ownedDecor[j].includes(i)?0:prices[i];
  if(cost>S.coins)return notice('還差 '+(cost-S.coins)+' 枚金幣，先去冒險吧！');
  if(cost&&!confirmed){
- const name=a==='train'?H[1]+'訓練，成長值 +'+i:a==='decorate'?'<span class="previewDecor">'+badge(j,i)+'</span>把「'+decor[j][i]+'」放進<br>'+partner()+'的'+cabinNames[j]:'<span class="kitConfirm">'+relicIcon(13,'復活果露')+'</span>復活果露';
+ const name=a==='train'?H[1]+'訓練，成長值 +'+i:'<span class="kitConfirm">'+relicIcon(13,'復活果露')+'</span>復活果露';
  return panel('確認購買','<p>'+name+'</p><p>要花 '+cost+' 枚金幣嗎？<br>買好會自動儲存，剩下 '+(S.coins-cost)+' 枚。</p><div class="bottomActions">'+action('shopTab','取消',tab)+action('pay','確定購買',a+'-'+i,'primary')+'</div>')
  }
  S.coins-=cost;
@@ -207,11 +199,6 @@ function buy(a,i,confirmed=false){
  const old=maxForm(j);S.xp[j]+=i;const f=maxForm(j);if(f>old)S.form=f;
  what=f>old?'解鎖 '+formName(j,f)+'！':H[1]+' 成長值 +'+i
  }else if(a==='fusion'){S.form=4;what='五龍王！'}
- else{
- if(!S.ownedDecor[j].includes(i))S.ownedDecor[j].push(i);
- const items=S.gardens[j],on=items.includes(i);
- S.gardens[j]=on?items.filter(k=>k!==i):items.concat(i);what=(on?'已收起':'已擺放')+decor[j][i]
- }
  save();home();notice(what);sound()
 }
 
@@ -346,6 +333,7 @@ document.addEventListener('click',e=>{
  if(a==='home')return home();
  if(a==='petTalk')return talk();
  if(a==='close'){if($('paper')&&strokes.length&&!confirm('還沒儲存畫作，確定要離開嗎？'))return;pop.close();if(b)selectSubject(b.subject);bar();return}
+ if(a.startsWith('rm'))return house.act(a,i);
  if(a==='studio')return studio();
  if(['color','thick','blank','undo','hang'].includes(a))return studioAction(a,i,el);
  if(q?.draw&&['clearGrid','checkGrid'].includes(a))return drawAction(a);
@@ -368,13 +356,13 @@ document.addEventListener('click',e=>{
  if(a==='form')return team(candidate.i,i);
  if(a==='petBack')return maxForm(candidate.i)?team(candidate.i,1):team();
  if(a==='deploy')return approveDeploy();
- if(a==='shop'||a==='shopTab'||a==='garden')return shop(a==='garden'?2:i||0);
+ if(a==='shop'||a==='shopTab')return shop(i||0);
  if(a==='pay'){const [kind,num]=el.dataset.i.split('-');return buy(kind,+num,true)}
  if(a==='tryOn')return tryOn(i===1);
  if(['fitHero','fitForm','fitDeploy'].includes(a))return fittingAction(a,i);
  if(a==='showSlot')return shop(0,i,true);
  if(a==='kit'||a==='acceptKit')return changeKit(i,a==='acceptKit');
- if(['potion','decorate','train','fusion'].includes(a))return buy(a,i);
+ if(['potion','train','fusion'].includes(a))return buy(a,i);
  if(a==='review')return review();
  if(a==='listen')return readAloud(lesson(track.miss[i],g),true);
  if(a==='practice')return start(track.stage,'review',mix(track.miss).slice(0,10));

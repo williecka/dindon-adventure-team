@@ -62,12 +62,13 @@ function kitView(key){
  const gear=item(i,n),equipped=worn(gear.id);
  return action('showSlot',kitIcon(k,i,n)+'<span><strong>'+label+'</strong><small>'+(equipped?'✓ 已穿戴':S.kit[gear.id]?'已收起':'未購買')+'</small></span>',k,'kitSlot '+(k===key?'selected ':'')+(equipped?'equipped':''))
  }).join('');
+ if(key)delete fitting.trial;
  const flags=fitting.trial??=[worn(specialty(i,n)),worn(16),worn(17)];
- const control='<div class="trySwitch" role="group" aria-label="'+title+'試穿">'+['穿戴前','穿戴後'].map((name,k)=>'<button data-act="tryOn" data-i="'+k+'" aria-pressed="'+(k===Number(flags[key]))+'">'+name+'</button>').join('')+'</div>';
+ const control=key?'<strong>'+title+' · '+(eq?'已生效':'能力裝備')+'</strong>':'<div class="trySwitch" role="group" aria-label="'+title+'試穿">'+['穿戴前','穿戴後'].map((name,k)=>'<button data-act="tryOn" data-i="'+k+'" aria-pressed="'+(k===Number(flags[key]))+'">'+name+'</button>').join('')+'</div>';
  const preview='<div class="kitCard" data-slot="'+key+'" style="background-image:url('+scene+')">'+medallion(n===4?5:i)+control+trialNote(flags,i,n)+dressed(i,n,flags[0],false,flags[1],flags[2])+'</div>';
  return '<div class="fitHeads">'+heads+'</div><div class="fitForms">'+forms+'</div><div class="fitPreview">'+preview+'</div><div class="slots">'+slots+'</div>'+
  '<div class="gearInfo"><div><strong>'+title+'</strong><small>'+desc+'</small></div>'+action('kit',eq?'卸下':owned?'穿戴':'購買<br>'+icon('coin')+price,key,eq?'':'primary')+'</div>'+
- '<p class="kitHint">試穿不扣金幣。'+(n===1?'恐龍不需要專屬裝備。':n===4?'五色星光合在一起，點亮擎天劍！':'專屬裝備只給這台'+formName(i,n)+'使用。')+'護甲和飾品可跨型態共用。</p>'+
+ '<p class="kitHint">試穿不扣金幣。'+(n===1?'恐龍不需要專屬裝備。':n===4?'五色星光合在一起，點亮擎天劍！':'專屬裝備只給這台'+formName(i,n)+'使用。')+'護甲和飾品跨型態生效，不會遮住角色。</p>'+
  '<div class="item"><span>'+relicIcon(13,'復活果露')+'</span><div><b>復活果露</b><small>體力用完時自動回滿一次。</small></div>'+(S.revive?'<b>已帶 1 瓶</b>':action('potion','購買<br>'+icon('coin')+'45',1))+'</div>'
 }
 function kitFooter(){

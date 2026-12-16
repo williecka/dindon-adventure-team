@@ -47,7 +47,7 @@ function burst(root,k,ms,token){
  const r=Math.min(w/12,h/4,76),right=k<5;
  const empowered=right&&worn(specialty()),fusion=S.form===4;
  if(!right){c.translate(w,0);c.scale(-1,1)}
- const colors=['#2adaff','#d9f3ff','#6fdf36','#f6af34','#ff5c16','#ad5bff','#ff90cf','#1cd9bb','#7838da'],tint=colors[k];
+ const colors=['#2adaff','#d9f3ff','#6fdf36','#f6af34','#ff5c16','#ad5bff','#ff90cf','#1cd9bb','#7838da'],tint=right&&fusion?'#ffd982':colors[k];
  const circle=(x,y,d,color,edge)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,Math.max(.1,d),0,Math.PI*2);c.fill();if(edge){c.strokeStyle=edge;c.lineWidth=1.7;c.stroke()}};
  function leaf(x,y,size,rot){
  c.save();c.translate(x,y);c.rotate(rot);c.beginPath();c.moveTo(-size,0);c.quadraticCurveTo(0,-size,size,0);c.quadraticCurveTo(0,size,-size,0);c.fillStyle='#84ed38';c.fill();c.strokeStyle='#218340';c.lineWidth=2;c.stroke();c.restore()
@@ -58,8 +58,9 @@ function burst(root,k,ms,token){
  const t=Math.min(1,(time-begin)/ms),v=Math.min(1,t/.64),x=w*(.22+.56*v),y=h*(.68-.13*Math.sin(v*Math.PI)),tail=(1-t);
  c.clearRect(0,0,w,h);c.save();c.lineCap='round';c.shadowColor=tint;c.shadowBlur=10;c.globalAlpha=Math.min(1,(1-t)*4);
  if(right&&S.form===4){
- for(let e=0;e<5;e++){for(let j=0;j<12;j++){const u=v-j*.014;if(u<0)continue;let a=u*9+e*Math.PI*.4;circle(w*(.22+.56*u),h*.65+Math.sin(a)*r*.59,r*(13-j)*.014,gearColors[e])}}
- circle(x,y,r*.22,"#fff9ad","white")
+ c.save();c.shadowColor='#ffda73';c.shadowBlur=12;
+ const trail=c.createLinearGradient(w*.22,y,x,y);trail.addColorStop(0,'#ffc44400');trail.addColorStop(1,'#fff2b9');
+ c.strokeStyle=trail;c.lineWidth=r*.14;c.beginPath();c.moveTo(w*.22,h*.68);c.quadraticCurveTo((x+w*.22)/2,y-r*.48,x,y);c.stroke();c.restore()
  }else if(k===0){
  for(let j=0;j<20;j++){let a=v-j*.018;if(a<0)break;let u=w*(.22+.56*a),z=h*(.68-.13*Math.sin(a*Math.PI))+Math.sin(a*21-t*10)*r*.18;circle(u,z,(20-j)*r*.019,'#119ae9');circle(u,z-r*.08,(20-j)*r*.013,'#76f4ff');if(j%3===0)circle(u,z+r*.55*Math.sin(j),r*.09,'#27dfff','#efffff')}
  circle(x,y,r*.4,'#43dffc','#fff');circle(x-r*.11,y-r*.17,r*.11,'white')
@@ -130,14 +131,9 @@ function relicStrike(c,element,form,x,y,r,t,v){
   for(let s of [-1,1])blade(s*(1.32-.64*v),1.16,'#ff9b14');
   break;
  case 5:
-  for(let j=0;j<5;j++){
-   c.save();c.rotate(t*6+j*Math.PI*.4);
-   c.translate(.54,0);blade(.85,.59,gearColors[j]);c.restore()
-  }
-  if(t>.44){
-   c.rotate(-1.18+impact*.62);
-   gearColors.forEach((col,j)=>{c.translate(0,.075);c.shadowColor=col;blade(0,1.72-j*.09,col)})
-  }
+  c.rotate(-1.35+.86*impact);c.shadowColor='#ffcd53';c.shadowBlur=19;
+  blade(0,1.52,'#ffd36b');blade(.03,1.44,'#fff8d9');
+  break;
  }
  c.restore()
 }
