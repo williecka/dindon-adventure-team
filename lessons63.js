@@ -99,7 +99,7 @@ function listen63({j,h,w,cross,R,mix,pic,show,count,several,choose,ask,width}){
     continue
    }
    const stem=w===3?'I see a ':w===4?'I like the ':w===5?'Where is the ':'Please find the ';
-   const text=stem.replace(' a ',' the ')+en(x)+(w===5?'?':'.');
+   const text=stem.replace(' a ',' the ').replace('Where is',x===53||x===57?'Where are':'Where is')+en(x)+(w===5?'?':'.');
    show(text,x,choices,why,'聽句找圖',{listen:['聽句子，點圖片。',text],reply:[en(x),pic(x)],rank:en(x).length});continue
   }
   if(two&&(round||h&&w<2)){

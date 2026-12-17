@@ -44,7 +44,7 @@ function sound(success=true){
 }
 const pronunciation={};
 let player=new Audio();
-function stopAudio(){lastSpeak++;player.onended=player.onerror=null;player.pause();window.speechSynthesis?.cancel()}
+function stopAudio(){lastSpeak++;highlight64();player.onended=player.onerror=null;player.pause();window.speechSynthesis?.cancel()}
 function speak(str,manual=false){
  if(!manual&&(!voiceReady||!data.sound))return;
  stopAudio();
@@ -194,9 +194,10 @@ function review(){
  rows.push('<div class="item"><div>'+text+'</div>'+(t.draw&&!t.listen?'':action('listen',icon('sound'),i))+'</div>')
  });
  panel('複習本',tabs('reviewSubject',subject)+'<p>在同區冒險時可能遇到錯題。也可以在這裡複習，答對就能移除。</p><div class="row">'+(track.miss.length?action('practice','複習 '+Math.min(track.miss.length,10)+' 題','','primary'):'')+action('exam','十題小測驗')+'</div><p>'+subjects[subject]+'測驗最佳成績 '+track.record+' / 10</p>'+(rows.join('')||'<div class="result">'+dressed(S.hero,S.form)+'<p>目前沒有錯題！</p></div>'))
+ if(junior64())pop.querySelectorAll('.item>div').forEach(mark64)
 }
 function settings(){
- panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p>'+(!b?'<div class="logOptions">'+action('bookPage',icon('grade')+' 家長學習報告',2,'primary')+action('adaptive','智慧難度 '+(data.fixed?'關':'開'))+'</div><p>分年級、科目與模式看最近 10 題冒險。未滿 10 題先照關卡出題。答對 9～10 題加深練習，6～8 題維持原難度，0～5 題先打基礎。只在同一區內調整題目，最多前後移動兩關的練習範圍。年級、敵人與獎勵不變。</p>':'')+parentTimer.settingsRow()+playerTools()+'<p>戰鬥動畫控制換裝特效、恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>越後面的關卡，敵人的體力和攻擊力越高。到商店的「升級進化」花金幣升級，每級體力和攻擊各加 1 點。等級達標並完成任務後，花金幣進化。敵人通常每兩回合出招，答錯會提早反擊。答對可減輕傷害，也能避開首領的回血、護壁、蓄力和追擊。最後一關首領出招時，答對仍會受到一般 5 點、進階 6 點傷害，再扣除土系減傷。沃特每場累計答對 3 題就回血，答錯也會接著算。厄提每次挨打都能減傷，最少扣 0 點。法亞要連續答對 2 題才會加強攻擊。穿戴當前型態的專屬裝備，天生能力加倍。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵人更強，還會遇到跨科任務，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在「恐龍小屋」點「掛畫」再選「畫畫」。</p><p>各科依關卡難度選題。冒險偶爾會帶你複習錯題。每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中文及英文句子朗讀使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
+ panel('設定與玩法','<p>龍咚冒險隊<br>DinoDon Learning Quest</p>'+(!b?'<div class="logOptions">'+action('bookPage',icon('grade')+' 家長學習報告',2,'primary')+action('adaptive','智慧難度 '+(data.fixed?'關':'開'))+'</div><p>分年級、科目與模式看最近 10 題冒險。未滿 10 題先照關卡出題。答對 9～10 題加深練習，6～8 題維持原難度，0～5 題先打基礎。只在同一區內調整題目，最多前後移動兩關的練習範圍。年級、敵人與獎勵不變。</p>':'')+parentTimer.settingsRow()+playerTools()+'<p>戰鬥動畫控制換裝特效、恐龍出招、怪物反擊和場景動態。點一下就會切換並儲存。</p><div class="row">'+action('slow',data.slow?'慢速朗讀':'一般語速')+action('motion',data.motion?'戰鬥動畫開':'戰鬥動畫關')+'</div><p>在小屋按「選擇關卡」，選年級、主題和關卡，再按「出發冒險」。選對答案才能出招，每連對 3 題多造成 3 點傷害。幼兒園按 A 到 C，小學按 A 到 D 選答案，按 Enter 繼續。</p><p>越後面的關卡，敵人的體力和攻擊力越高。到商店的「升級進化」花金幣升級，每級體力和攻擊各加 1 點。等級達標並完成任務後，花金幣進化。敵人通常每兩回合出招，答錯會提早反擊。答對可減輕傷害，也能避開首領的回血、護壁、蓄力和追擊。最後一關首領出招時，答對仍會受到一般 5 點、進階 6 點傷害，再扣除土系減傷。沃特每場累計答對 3 題就回血，答錯也會接著算。厄提每次挨打都能減傷，最少扣 0 點。法亞要連續答對 2 題才會加強攻擊。穿戴當前型態的專屬裝備，天生能力加倍。先擊敗敵人就不會被反擊。愛心歸零時，有復活果露就自動用掉一瓶補滿愛心，沒有就要重試，每場開始恢復滿心。</p><p>在地圖切換進階模式，敵人更強，還會遇到跨科任務，答題與通關都有 2 倍金幣。複習與測驗不扣心。畫圖用手指塗格，也能在「恐龍小屋」點「掛畫」再選「畫畫」。</p><p>各科依關卡難度選題。冒險偶爾會帶你複習錯題。每個年級各自存檔，五科共用恐龍和金幣。切換年級、換裝、回家或另開挑戰會放棄本場未結算的獎勵。</p><p>'+(persistent?'本機進度和畫作存在這個瀏覽器，清除網站資料會失去本機存檔。點右上角頭像管理小孩檔案，用 Google 登入並選好小孩檔案後，進度會自動同步到雲端。':'目前無法儲存進度。')+'中班到小二會依序念題目和選項，點小喇叭能單獨重聽。小一、小二的中文題目會顯示注音。部分句子使用裝置語音。</p><a href="credits.html" target="_blank" rel="noopener">圖卡與製作</a><div class="bottomActions">'+action('close','完成','','primary')+'</div>')
 }
 const taiwanClips=Object.create(null);
 function spokenTW(t,solution=false){
@@ -209,7 +210,7 @@ function spokenTW(t,solution=false){
   .replace(/(\d+)\/(\d+)/g,'$2分之$1').replaceAll('＝','等於').replaceAll('□','空格').replaceAll('×','乘以').replaceAll('÷','除以').replaceAll('−','減').replaceAll('＋','加').replaceAll('↑','向上').replaceAll('→','向右').replaceAll('↓','向下').replaceAll('←','向左').replace(/\s+/g,' ').trim()
 }
 function readAloud(t,manual=false,solution=false){
- if(t?.listen)return play63(solution?t.reply:t.listen,manual);
+ if(t?.listen)return play63(solution?(t.reply||response64(t,true)):recital64(t,t===q&&!pop.open),manual);
  if(!t||t.draw||(!manual&&!data.sound))return;
  if(!t.zh)return speak(solution?t.full:t.voice,manual);
  stopAudio();
@@ -296,7 +297,7 @@ function answer(i){
  if(back.reduced)b.savesMade=(b.savesMade||0)+1;
  const bonus=elementMessage(ok,healed,back.reduced);
  animateTurn({hit,bonus,...back});
- if(q.listen)play63(q.feedback63=feedback63(ok));
+ if(q.listen)play63(q.feedback63=junior64()||g<2&&!q.reply?response64(q,ok,back.revived):feedback63(ok));
  else if(!q.draw&&(!q.zh||g<2))readAloud(q,false,true)
 }
 function advance(){
@@ -338,7 +339,7 @@ document.addEventListener('click',e=>{
  if(locked&&!pop.open&&!['continue','sound','answer','home','sayAgain'].includes(a)){notice('請先看這題的結果。');return}
  if(a==='answer')return answer(i);
  if(a==='continue')return advance();
- if(a==='option63')return play63([optionWords63(q,q.choices[i])],true);
+ if(a==='option63')return play63([option64(q.choices[i],i)],true);
  if(a==='sayAgain')return play63(q.feedback63,true);
  if(a==='say')return readAloud(q,true);
  if(a==='sound'){data.sound=!data.sound;save();bar();if(!data.sound)stopAudio();else if(!locked&&$('question').querySelector('[data-act=say]'))readAloud(q,true);return}
@@ -381,7 +382,7 @@ document.addEventListener('click',e=>{
  if(a==='growHero'&&maxForm(i))return shop(1,0,false,i);
  if(['evolve','approveGrowth','useForm'].includes(a))return growthAction(a,i);
  if(a==='review')return review();
- if(a==='listen')return readAloud(lesson(track.miss[i],g),true);
+ if(a==='listen'){const t=lesson(track.miss[i],g);if(junior64()&&t.listen)return play63([...t.listen,'答案是。',...response64(t,true).slice(1)],true);return readAloud(t,true)}
  if(a==='practice')return start(track.stage,'review',mix(track.miss).slice(0,10));
  if(a==='exam'){
  const ids=Array.from({length:10},()=>deal(subject,g,S.hard,track));

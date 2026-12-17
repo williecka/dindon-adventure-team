@@ -31,12 +31,12 @@ function paintTask(){
  const same=paint?.id===q.id&&paint?.retry;
  if(!same)paint={id:q.id,values:q.seedGrid?q.seedGrid.slice():q.starter?q.model.slice():q.model.map(()=>false),retry:false};
  paint.retry=false;
- root.innerHTML='<div class="ribbon">'+icon('star')+q.mode+icon('star')+'</div><div class="drawingBody"><div>範例'+gridArt(q.model,q.size)+'</div><div>你的圖'+gridArt(paint.values,q.size,true)+'</div><div class="brushes">'+(q.listen?'<button data-act="say" aria-label="聽畫圖提示">'+icon('sound')+'</button>':'<span>點格子上色<br>再點可擦掉</span>')+''+action('clearGrid','↺ 重畫')+action('checkGrid','✓ 完成','','primary')+'</div></div><div id="feedback" role="status"></div>';
+ root.innerHTML='<div class="ribbon">'+icon('star')+q.mode+icon('star')+'</div><div class="drawingBody"><div><span>範例</span>'+gridArt(q.model,q.size)+'</div><div><span>你的圖</span>'+gridArt(paint.values,q.size,true)+'</div><div class="brushes">'+(q.listen?'<button data-act="say" aria-label="聽畫圖提示">'+icon('sound')+'</button>':'<span>點格子上色<br>再點可擦掉</span>')+''+action('clearGrid','↺ 重畫')+action('checkGrid','✓ 完成','','primary')+'</div></div><div id="feedback" role="status"></div>';
  if(q.region)root.querySelectorAll('.pixels').forEach(grid=>{
   [...grid.children].forEach((el,i)=>{if(!q.region[i])el.classList.add('shade63')});
   if(q.mode.includes('補成'))grid.classList.add(q.mode.includes('左右')?'mirrorX63':'mirrorY63')
  });
- const area=root.querySelector('.edit');
+ question64();const area=root.querySelector('.edit');
  let pointer=null,value;
  function change(el,v){
  if(locked||!el?.hasAttribute('data-cell'))return;
