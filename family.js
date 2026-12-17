@@ -23,10 +23,8 @@ function captainName(){
  return name.endsWith('隊長')?name:name+' 隊長'
 }
 function drawFamilyButton(){
- const p=currentPlayer();
- $('family').innerHTML=art(p.icon,1);
- $('family').setAttribute('aria-label','小孩檔案，'+p.name);
- $('family').title=p.name+' · 小孩檔案'
+ const kid=currentPlayer();
+ $('help').title=kid.name+' · 選項設定'
 }
 const escapeName=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function familyPanel(){
@@ -36,7 +34,7 @@ function familyPanel(){
  const summary=grades[state.grade]+' · '+(state.saves[state.grade]?.coins||0)+' 金幣';
  return `<div class="player">${art(i,1)}<div><b>${escapeName(name)}</b><small>${summary}</small></div>${action(n===family.current?'rename':'take',n===family.current?'編輯暱稱':'切換檔案',n,n===family.current?'selected':'')}</div>`
  }).join('');
- panel('家庭與孩子',`<h3>正在遊玩 · ${escapeName(family.players[family.current].name)}</h3><p>每位小孩的金幣、恐龍、關卡和畫作各自保存。</p>${rows}<div class="row">${family.players.length<3?action('addPlayer','＋ 新增小孩檔案','','primary'):''}</div><section id="cloudBox"></section><div class="bottomActions">${action('close','完成')}</div>`);
+ optionsFrame65('family',`<section id="cloudBox"></section><h3>本機小孩檔案</h3>${rows}<div class="row">${family.players.length<3?action('addPlayer','＋ 新增小孩檔案','','primary'):''}</div>`+playerTools());
  if(syncAgent)syncAgent.render();else $('cloudBox').textContent='目前保存在這台裝置。'
 }
 function localPlayer(n){
@@ -84,7 +82,7 @@ function initFamily(){
 
 function playerTools(){
  if(b)return '<p>回小屋後，可以輸入兌換碼或重置帳號。</p>';
- return '<div class="playerTools"><strong>'+escapeName(currentPlayer().name)+' · '+grades[g]+'</strong><div class="row">'+action('coupon','輸入兌換碼','','primary')+action('resetChild','重置帳號','','caution')+'</div></div>'
+ return '<details class="reset65"><summary>重置進度</summary><p>只會清除「'+escapeName(currentPlayer().name)+'」的遊戲進度。</p>'+action('resetChild','重置帳號','','caution')+'</details>'
 }
 // Idempotent content grants, applied on load to opted-in profiles. Never add
 // currency or refill a consumable here. New gated systems register their own grant.

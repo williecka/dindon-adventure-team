@@ -82,7 +82,7 @@ function listen63({j,h,w,cross,R,mix,pic,show,count,several,choose,ask,width}){
    const goal=w>=4&&round,plus=w===6;
    const listen=[goal?'聽兩個英文，合起來有幾張圖卡？':plus?'聽英文，再放一張這種圖卡，會有幾張？':'聽英文，找一找。這種圖卡有幾張？',en(x),...(goal?[en(y)]:[])];
    const v=goal?n+m:n+Number(plus);
-   const why=pic(x)+'有 '+n+' 張'+(goal?'，'+pic(y)+'有 '+m+' 張':plus?'，再放一張':'')+'。';
+   const why=pic(x)+'圖卡有 '+n+' 張'+(goal?'，'+pic(y)+'圖卡有 '+m+' 張':plus?'，再放一張':'')+'。';
    count((goal?'合起來幾張？':plus?'再放一張，有幾張？':'聽一聽，有幾張？')+' '+listen.slice(1).join(' · '),v,why,goal?'合計':plus?'多一張':round?'聽詞點數':'找圖點數',{listen,line,quantity:true,topic:listen.slice(1).join(' · ')+' 圖卡點數',rank:line.length+n*.12,reply:[en(x),pic(x),...(goal?[en(y),pic(y)]:[]),'答案是'+v+'張。'],max:10});
    continue
   }
@@ -164,7 +164,7 @@ function littleMath63({j,s,h,w,cross,R,mix,count,show,pic,several}){
     line.push(...several(y,distractor));if(h&&w===1&&line.length<limit)line.push(z);
    }
    const p=h||w===1?'找到一樣的圖，有幾張？':two?'數一數，有幾張圖卡？':'每張圖卡配一顆星星，要幾顆？';
-   nums(p,mix(line),k,pic(x)+'圖卡有 '+k+' 張。',two?'點數':'配對點數',{look:h||w===1?x:null,reply:[pic(x),'有'+k+(p.includes('顆')?'顆。':'張。')]});continue
+   nums(p,mix(line),k,pic(x)+'圖卡有 '+k+' 張。',two?'點數':'配對點數',{look:h||w===1?x:null,reply:[pic(x)+'圖卡',p.includes('顆')?'要'+k+'顆星星。':'有'+k+'張。']});continue
   }
   if(w===2&&h){
    const more=j>0&&n+m>=5,goal=more?n+m-1:n+m;
@@ -491,7 +491,7 @@ function tiles63({j,w,R,mix,count,show,pic,several}){
    show('從'+(reverse?'最後':'第')+'一張'+(reverse?'往前':'往後')+'數，第 '+k+' 張是什麼？',line[place],ids,'從前面起算，是第 '+(place+1)+' 張的'+pic(line[place])+'。','看圖排序',{flag:true,line})
   }else{
    const amt=w===1?n:w===3?n+m:n*m;
-   count(w===1?'有幾張'+pic(x)+'圖卡？':w===3?pic(x)+'和'+pic(y)+'合計有幾張？':'每張'+pic(x)+'卡配 '+m+' 顆星。共要幾顆星？',amt,pic(x)+'有 '+n+' 張，'+pic(y)+'有 '+m+' 張。'+(w===5?n+' × '+m+' ＝ '+amt+'。':''),'分類計算',{line})
+   count(w===1?'有幾張'+pic(x)+'圖卡？':w===3?pic(x)+'和'+pic(y)+'的圖卡合計有幾張？':'每張'+pic(x)+'圖卡配 '+m+' 顆星。共要幾顆星？',amt,pic(x)+'圖卡有 '+n+' 張，'+pic(y)+'圖卡有 '+m+' 張。'+(w===5?n+' × '+m+' ＝ '+amt+'。':''),'分類計算',{line})
   }
  }
 }

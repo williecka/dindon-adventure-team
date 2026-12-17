@@ -14,10 +14,10 @@ window.startQuestSync=function(){
  if(stamp)stamp.textContent=syncTime(updated)
  }
  function paint(msg){
- status=msg;$('family').classList.toggle('cloudOn',!!active);
- $('family').classList.toggle('cloudWait',!!active&&dirty);
+ status=msg;$('help').classList.toggle('cloudOn',!!active);
+ $('help').classList.toggle('cloudWait',!!active&&dirty);
  if($('syncStatus'))$('syncStatus').textContent=msg;
- if(active)$('family').title=active.nickname+' · '+msg
+ if(active)$('help').title=active.nickname+' · '+msg
  }
  async function call(action,body={}){
  const response=await fetch(server+'/quest/'+action,{method:'POST',credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json','Authorization':'Bearer '+ticket},body:JSON.stringify(body)});
@@ -64,9 +64,9 @@ window.startQuestSync=function(){
  const btn=(a,label,idx='',primary=false)=>`<button class="action ${primary?'primary':''}" data-sync="${a}" data-num="${idx}">${label}</button>`;
  function render(){
  const box=$('cloudBox');if(!box)return;
- box.innerHTML=`<h3>家長雲端存檔</h3><p id="syncStatus" role="status"></p>`;
+ box.innerHTML=`<h3>${ticket?'雲端小孩檔案':'家長登入'}</h3><p id="syncStatus" role="status"></p>`;
  paint(status);
- if(!ticket){box.innerHTML+='<p>登入並選好小孩檔案後，遊戲進度會自動同步到雲端。</p>'+btn('login','使用 Google 登入','',true);return}
+ if(!ticket){box.innerHTML+='<p>登入後選擇小孩檔案，進度會自動同步。</p>'+btn('login','使用 Google 登入','',true);return}
  if(!account){box.innerHTML+=btn('refresh','重新連線',0,true);return}
  if(!active)box.innerHTML+='<p>選擇或新增小孩檔案後，進度會自動同步到雲端。</p>';
  box.innerHTML+=players.map(p=>`<div class="player">${art(p.avatar,1)}<b>${escapeName(p.nickname)}</b>${active?.slot===p.slot?'<span class="current">遊玩中</span>':btn('load','切換檔案',p.slot)}<small>上次同步 <time id="syncTime${p.slot}">${syncTime(p.updated)}</time></small></div>`).join('');
@@ -76,7 +76,7 @@ window.startQuestSync=function(){
  box.innerHTML+=btn('logout','登出冒險隊');
  }
  function panelCloud(){
- panel('雲端小孩檔案','<h3>'+(active?'正在遊玩 · '+escapeName(active.nickname):'選擇小孩檔案')+'</h3><section id="cloudBox"></section><div class="bottomActions">'+action('close','完成')+'</div>');
+ optionsFrame65('family','<section id="cloudBox"></section>'+(active?playerTools():''));
  render();
  if(active&&ticket){
  const parent=account,box=$('cloudBox');
@@ -174,9 +174,9 @@ window.startQuestSync=function(){
  document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-sync]');if(!el||switching)return;
  switching=true;el.disabled=true;
- const close=pop.querySelector('.pophead button');if(close)close.disabled=true;
+ const controls=pop.querySelectorAll('.pophead button,.switch65 button,.options65 [data-act]');controls.forEach(c=>c.disabled=true);
  const before=game.inert;game.inert=true;
- try{await act(el.dataset.sync,+el.dataset.num)}catch(err){fail(err);if(!ticket)familyPanel()}finally{game.inert=before;switching=false;el.disabled=false;if(close)close.disabled=false}
+ try{await act(el.dataset.sync,+el.dataset.num)}catch(err){fail(err);if(!ticket)familyPanel()}finally{game.inert=before;switching=false;el.disabled=false;controls.forEach(c=>c.disabled=false)}
  });
  pop.addEventListener('cancel',e=>{if(switching)e.preventDefault()});
  window.addEventListener('online',flush);window.addEventListener('pagehide',flush);

@@ -4,16 +4,20 @@ function junior64(j=g){return j===2||j===3}
 function number64(n){
  const digits='零一二三四五六七八九';
  if(n<10)return digits[n];
- if(n===100)return '一百';
- if(n>100)return String(n);
+ if(n>=1000)return String(n);
+ if(n>=100){
+  const rest=n%100;
+  return digits[Math.floor(n/100)]+'百'+(!rest?'':(rest<10?'零':rest<20?'一':'')+number64(rest))
+ }
  return (n>=20?digits[Math.floor(n/10)]:'')+'十'+(n%10?digits[n%10]:'')
 }
 function spoken64(value){
  return String(value).trim()
-  .replace(/第\s+/g,'第').replace(/(^|[^0-9第.])2\s*(隻|條|個|顆|朵|張|輪|本|支|枚|人|台|格|組|次|袋|盒|杯|元)/g,'$1兩$2')
+  .replace(/\s+/g,'').replace(/(^|[^0-9第.])2\s*(隻|條|個|顆|朵|張|輪|本|支|枚|人|台|格|天|組|次|袋|盒|杯|元)/g,'$1兩$2')
   .replace(/([＋−×÷＝]\s*)？$/,'$1多少？')
   .replace(/([、])？/g,'$1空格').replace(/？、/g,'空格、')
   .replaceAll('□','空格').replaceAll('×','乘以').replaceAll('÷','除以').replaceAll('＝','等於').replaceAll('＋','加').replaceAll('−','減')
+  .replace(/(一張一張|點|再)數(?!字|量|學)/g,'$1鼠')
   .replace(/(往前|往後|從前|從後|開始|接著|一個一個)數(?!字|量|學)/g,'$1鼠').replaceAll('數一數','鼠一鼠')
   .replace(/([↑→↓←])/g,(_,v)=>'向'+'上右下左'['↑→↓←'.indexOf(v)])
   .replace(/[「」]/g,'').replace(/\s+/g,'')
@@ -27,8 +31,8 @@ function explanation64(t){
 function prepare64(t,j){
  if(j>3||j<2&&t.listen)return t;
  const v={...t};
- const star=t.prompt?.match(/^每張(.+)卡配 (\d+) 顆星/);
- if(star&&t.line)v.why=star[1]+'有 '+(+t.a/+star[2])+' 張。'+star[2]+' × '+(+t.a/+star[2])+' ＝ '+t.a+'。';
+ const star=t.prompt?.match(/^每張(.+?)(?:圖)?卡配 (\d+) 顆星/);
+ if(star&&t.line)v.why=star[1]+'圖卡有 '+(+t.a/+star[2])+' 張。'+star[2]+' × '+(+t.a/+star[2])+' ＝ '+t.a+'。';
  if(t.draw){
   const mode=t.mode.split('・').at(-1);
   const cue=artHints63[mode]||({'補成中心對稱':'轉半圈以後要長得一樣。','左右鏡像':'像照鏡子一樣，把左右對調。','上下鏡像':'把整張圖上下翻面。'})[mode]||t.mode;
@@ -50,8 +54,11 @@ function response64(t,ok,revived=false){
 function pieces64(text){
  const input=spoken64(text);
  if(/^[a-z]/i.test(input))return [text.length===1?text.toUpperCase():text];
- if(taiwanClips[text])return [text];
- return input.split(/[，。、？！；：・·]|(\d+)/).filter(Boolean).map(s=>/^\d+$/.test(s)?number64(+s):s)
+ if(/^\d+$/.test(input))return [number64(+input)];
+ // Overrides stay separate from previously cached sound banks.
+ if(Object.hasOwn(clipIndex64,'tw:'+text))return ['tw:'+text];
+ if(taiwanClips[text]||Object.hasOwn(clipIndex64,text))return [text];
+ return input.split(/[，。、？！；：・·]|(\d+)/).filter(Boolean).map(s=>/^\d+$/.test(s)?number64(+s):s).map(k=>Object.hasOwn(clipIndex64,'tw:'+k)?'tw:'+k:k)
 }
 function option64(c,i){
  return {text:describe(String(c)),index:i}
@@ -66,7 +73,7 @@ function clips64(keys){
  return Promise.all([...new Set(keys.filter(k=>!taiwanClips[k]&&Object.hasOwn(clipIndex64,k)).map(k=>clipIndex64[k]))].map(n=>{
   if(!loaded64.has(n))loaded64.set(n,new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src=(typeof n==='string'?'english64_'+n.slice(2):'talk64_'+n)+'.js?v=64';
+   script.src=(typeof n==='string'?(n.startsWith('tw')?'tw65_':'english64_')+n.slice(2):'talk64_'+n)+'.js?v=65';
    script.onload=resolve;
    script.onerror=()=>{loaded64.delete(n);reject(Error('audio'))};
    document.head.append(script)
@@ -86,7 +93,7 @@ function play63(parts,manual=false){
  const queue=parts.filter(Boolean).map(p=>typeof p==='string'?{text:p}:p);
  const synth=window.speechSynthesis;
  const preferred=()=>synth?.getVoices().find(v=>/^zh[-_](?:Hant[-_])?TW\b/i.test(v.lang));
- clips64(queue.flatMap(p=>{const a=pieces64(p.text);return !preferred()||a.length===1?a:[]})).catch(()=>{});
+ clips64(queue.flatMap(p=>pieces64(p.text))).catch(()=>{});
  function next(){
   if(!current())return;
   highlight64();
@@ -124,11 +131,9 @@ function play63(parts,manual=false){
     run()
    }).catch(()=>{if(current())fail()})
   }
-  const code=english?pronunciation[text]:taiwanClips[text];
+  const code=english?pronunciation[text]:Object.hasOwn(clipIndex64,'tw:'+text)?null:taiwanClips[text];
   if(code)return audio(code,done,()=>native(unavailable));
-  if(english)return recorded(()=>native(unavailable));
-  if(!preferred()||pieces64(text).length===1&&Object.hasOwn(clipIndex64,pieces64(text)[0]))return recorded(()=>native(unavailable));
-  native(()=>recorded(unavailable))
+  return recorded(()=>native(unavailable))
  }
  next()
 }

@@ -1,0 +1,55 @@
+#help.cloudOn{border-color:#049765}
+#help.cloudWait{border-color:#e38b15}
+.options65{font-size:17px;color:#183d59}
+.switch65{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:4px;background:#ecdcb6;padding:4px;border-radius:17px;margin-bottom:14px}
+.switch65 button{font:inherit;font-weight:800;background:none;color:#674123;min-height:44px;border:0;border-radius:14px;padding:3px}
+.switch65 [aria-current]{background:linear-gradient(#268ed5,#1162a8);color:white;box-shadow:inset 0 2px #72cbff,0 2px #154979}
+.options65 .profile65,.options65 .toggle65{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 14px;font:inherit;color:inherit;font-weight:800;background:none;border:0}
+.options65 .profile65{background:linear-gradient(115deg,#dbf3ff,#f4fcff);border:2px solid #92cae7;border-radius:18px;margin-bottom:12px}
+.profile65 img{width:54px;height:54px;object-fit:contain}
+.profile65 span{flex:1;overflow-wrap:anywhere}
+.profile65 small{display:block;color:#42617c;margin-top:4px;font-size:15px}
+.profile65 b{color:#055c96}
+.toggles65{background:#fffef9;border:2px solid #ebd3a5;border-radius:18px;overflow:hidden}
+.options65 .toggle65{min-height:52px}
+.toggle65+.toggle65{border-top:1px solid #ebddc5}
+.toggle65 b{background:#5d7080;color:#fff;padding:4px 9px 4px 31px;border-radius:20px;position:relative;font-size:15px;line-height:21px}
+.toggle65 b::after{content:'';position:absolute;background:white;border-radius:50%;width:21px;height:21px;left:4px;box-shadow:0 1px 3px #0004}
+.toggle65[aria-checked=true] b{background:#007553;padding:4px 31px 4px 9px}
+.toggle65[aria-checked=true] b::after{left:auto;right:4px}
+.options65 .hint65{font-size:14px;color:#52626c;margin:8px 0 0}
+.options65 .timerEntry{margin:10px 0 12px;padding:9px 12px}
+.options65 .timerEntry small{font-size:14px}
+.tools65{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.options65 h3{margin:14px 0 6px;font-size:19px}
+.options65 #cloudBox{margin:0;border:2px solid #aed7ee;padding:10px}
+.options65 #cloudBox h3{margin:0}
+.options65 #syncStatus:empty{display:none}
+.options65 .player>div{min-width:0;overflow-wrap:anywhere;flex:1}
+.options65 .player .action{flex:none;min-height:42px;padding:6px}
+.guide65{text-align:left;padding:0 7px}
+.guide65 h3{color:#095685}
+.guide65 p{margin:4px 0 12px}
+.reset65{margin-top:16px;border-top:1px solid #dec493;color:#85432c;font-size:15px}
+.reset65 summary{cursor:pointer;padding:14px 2px 6px}
+.options65 button:focus-visible{outline:3px solid #154e99;outline-offset:-3px}
+@media(max-width:370px),(max-height:680px){
+ .options65{font-size:15px}
+ .options65 .toggle65,.options65 .profile65{padding:7px 10px;min-height:45px}
+ .profile65 img{height:44px;width:44px}
+ .switch65,.options65 .profile65{margin-bottom:9px}
+ .options65 .player{gap:5px}
+ .options65 .timerEntry{gap:6px}
+ .options65 .timerEntry b{font-size:15px}
+}
+.options65 .bottomActions{position:static;margin:0;padding:10px 0 0;background:none}
+@media(max-height:810px){
+ .options65 .toggle65{min-height:44px;padding-block:6px}
+ .options65 .profile65{padding:5px 10px;margin-bottom:9px}
+ .profile65 img{height:44px;width:44px}
+ .options65 .timerEntry{padding-block:6px;margin:7px 0 10px}
+ .options65 .hint65{margin-top:5px}
+ .options65 .switch65{margin-bottom:10px}
+ .options65 .action{min-height:42px;padding-block:5px}
+ .options65 .bottomActions{padding-top:5px}
+}
