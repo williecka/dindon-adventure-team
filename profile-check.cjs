@@ -1,0 +1,121 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{const br=await chromium.launch({...(process.env.BROWSER_CHANNEL ? {channel:process.env.BROWSER_CHANNEL} : process.platform==='win32' ? {channel:'msedge'} : {})});try{
+ const p=await br.newPage({viewport:{width:390,height:744}}),ev=s=>p.evaluate(s),errors=[];
+ p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+ await p.goto(process.argv[2]||require('url').pathToFileURL(require('path').join(__dirname,'index.html')).href);
+
+ p.setDefaultTimeout(12000);
+ const sound=()=>ev('[data.music,data.effects,data.voice,data.slow]');
+ const defaults=[false,true,true,false];
+ assert.deepEqual(await sound(),defaults);
+ await p.click('#sound');
+ for(const key of ['effects','voice'])await p.click('[data-channel="'+key+'"]');
+ await p.reload();
+ assert.deepEqual(await sound(),[false,false,false,false]);
+
+ const result=await ev(()=>{
+  let ids=0,sets=0;
+  for(let j=0;j<grades.length;j++)for(let s=0;s<subjects.length;s++)for(const h of [false,true]){
+   const rows=library(s,j,h).concat(h?worlds.flatMap((_,w)=>bridgeRows(s,j,w)):[]);
+   if(!rows.length)throw Error('empty bank');
+   const d=profiles67.freshProfile(true);
+   d.grade=j;
+   const state=d.saves[j]=fresh();
+   state.tracks=subjects.map(()=>blankPath());
+   const t=s?state.tracks[s]:state;
+   t.miss=rows.map(x=>x.id);
+   t.lastSeen=t.miss.slice(-16);
+   for(const row of rows){
+    if(!profiles67.question(row.id)||row.kind!=null&&!profiles67.kind(row.kind))throw Error('unsupported '+row.id+' '+row.kind);
+   }
+   t[h?'advancedDeck':'basicDeck']={kind:rows[0].kind,queue:[1],recent:[0]};
+   const after=profiles67.read(profiles67.encode(d)).saves[j];
+   if(JSON.stringify((s?after.tracks[s]:after).miss)!==JSON.stringify(t.miss))throw Error('miss');
+   ids+=rows.length;sets++
+  }
+  const all={...profiles67.freshProfile(true),fullUnlock:true};
+  grantTestContent(all,true);
+  all.saves[0].drawings=[null,'data:image/png;base64,AAAA','data:image/webp;base64,AAAA'];
+  all.limit={minutes:15,until:Date.now()+900000,salt:Array(16).fill(1),code:Array(32).fill(2)};
+  if(profiles67.read(profiles67.encode(all)).saves.some(s=>s.coins!==9999))throw Error('test profile');
+  for(const raw of ['{','{}','{"grade":0,"saves":[],"__proto__":{}}','{"grade":0,"saves":[{}]}']){
+   try{profiles67.read(raw)}catch{continue}
+   throw Error('accepted malformed profile')
+  }
+  return {ids,sets}
+ });
+ console.log('Question banks',result);
+ // A broken local child's data cannot be replaced by the startup fallback.
+ const local=await ev(()=>{
+  const k=profileKey(),before=localStorage.getItem(k);
+  localStorage.setItem(k,'{');return {k,before}
+ });
+ await p.reload();
+ assert.equal(await ev('save();localStorage.getItem(profileKey())'),'{');
+ await p.evaluate(({k,before})=>localStorage.setItem(k,before),local);
+ await p.reload();
+ const old=await ev(()=>{
+  selectSubject(1);
+  for(const h of [false,true]){
+   S.hard=h;start(2);track.miss.push(q.id);home()
+  }
+  track.basicDeck.kind='點數';
+  track.advancedDeck.kind='聽順序';
+  track.miss.push('X130111','X1C2-10');
+  S.coins=527;save();
+  const d=JSON.parse(localStorage.getItem(profileKey()));
+  delete d.profileVersion;
+  d.slow=true;
+  return d
+ });
+ const kids=[0,1,2].map(slot=>({slot,nickname:'測試'+slot,avatar:slot,updated:Date.now(),revision:1}));
+ const snapshots=[JSON.stringify(old),JSON.stringify({grade:0,saves:[],sound:true}),'{'];
+ const writes=[];
+ await p.route('https://dinodonislands.com/quest/**',async route=>{
+  const req=route.request(),action=req.url().split('/').pop(),body=JSON.parse(req.postData()||'{}'),i=body.slot;
+  if(action==='list')return route.fulfill({json:{players:kids,owner:'fixture'}});
+  if(action==='save'){
+   writes.push(i);
+   if(body.revision!==kids[i].revision)return route.fulfill({status:409,json:{}});
+   snapshots[i]=body.snapshot;kids[i].revision++;kids[i].updated=Date.now()
+  }else if(action!=='load')return route.abort();
+  return route.fulfill({json:{...kids[i],snapshot:snapshots[i]}})
+ });
+ const ready=i=>p.waitForFunction(i=>syncAgent.current?.slot===i&&!game.inert,i);
+ const pick=async i=>{
+  await ev('familyPanel()');
+  await p.click('[data-sync=load][data-num="'+i+'"]');
+  await p.waitForFunction(()=>!game.inert)
+ };
+ const synced=()=>p.waitForFunction(()=>!document.querySelector('#help').classList.contains('cloudWait'));
+ await ev("sessionStorage.setItem('quest-parent-token-v1','fixture');sessionStorage.setItem('quest-current-child','1')");
+ await p.reload();await ready(1);assert.deepEqual(await sound(),defaults);
+ await pick(0);await ready(0);
+ assert.deepEqual(await sound(),defaults);
+ assert.deepEqual(await ev('[S.coins,track.miss,track.basicDeck.kind]'),[527,old.saves[0].tracks[1].miss,'點數']);
+ assert.deepEqual(writes,[]);
+ await ev('S.coins++;data.effects=data.voice=false;save()');await synced();
+ assert.deepEqual(writes,[0]);
+ await p.reload();await ready(0);
+ assert.deepEqual(await sound(),[false,false,false,false]);
+ assert.equal(await ev('S.coins'),528);
+ for(const bad of ['{',JSON.stringify({...old,profileVersion:999})]){
+  snapshots[2]=bad;
+  await pick(2);
+  assert.deepEqual(await ev('[syncAgent.current.slot,S.coins,sessionStorage.getItem("quest-current-child")]'),[0,528,'0']);
+  assert.equal(snapshots[2],bad)
+ }
+ await ev("localStorage.setItem('quest-draft-fixture-1','{')");
+ await pick(1);await ready(1);
+ assert(await ev("Object.keys(localStorage).some(k=>k.startsWith('quest-draft-fixture-1-recovery-')&&localStorage.getItem(k)==='{')"));
+ assert.deepEqual(writes,[0]);
+ const draft=async revision=>p.evaluate(({revision,old})=>localStorage.setItem('quest-draft-fixture-0',JSON.stringify({revision,snapshot:JSON.stringify(old)})),{revision,old});
+ await draft(2);await pick(0);await ready(0);await synced();
+ assert.equal(await ev('S.coins'),527);assert.deepEqual(writes,[0,0]);
+ await pick(1);await ready(1);old.saves[0].coins=530;
+ await draft(2);await pick(0);await ready(0);
+ assert.equal(await ev('S.coins'),530);assert.equal(JSON.parse(snapshots[0]).saves[0].coins,527);
+ assert.equal(await ev('syncAgent.canChange'),false);assert.deepEqual(writes,[0,0]);
+ console.log('Profile migration, recovery, conflict protection and sound preferences passed');
+assert.deepEqual(errors,[])
+}finally{await br.close()}})().catch(e=>{console.error(e);process.exitCode=1})

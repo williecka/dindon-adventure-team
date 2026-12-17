@@ -27,7 +27,7 @@ window.startQuestSync=function(){
  function fail(err){
  if(err.code===401){sessionStorage.removeItem(sessionKey);ticket=null}
  if(active&&dirty&&(err.code===409||err.code===413))blocked=true;
- const msg=err.code==='profile'?'這份進度的格式無法讀取，原檔已保留。請更新網頁後重試。':err.code===409?'另一台裝置已更新，已停止上傳。這台的進度保留在本機。':err.code===401?'登入已過期，請重新登入。':err.code===413?'畫作與進度超過雲端容量，已保留在本機。':'連線暫停，請稍後再試。';
+ const msg=err.code==='newer'?'這份進度來自較新版本，請重新整理後再試。':err.code==='draft'?'本機草稿需要備份，請先騰出儲存空間。':err.code==='profile'?'這份進度的格式無法讀取，原檔已保留。請更新網頁後重試。':err.code===409?'另一台裝置已更新，已停止上傳。這台的進度保留在本機。':err.code===401?'登入已過期，請重新登入。':err.code===413?'畫作與進度超過雲端容量，已保留在本機。':'連線暫停，請稍後再試。';
  paint(msg);if($('cloudBox')&&pop.open)render();notice(msg)
  }
  function draft(){
@@ -40,7 +40,7 @@ window.startQuestSync=function(){
  busy=(async()=>{
  try{
  while(dirty){
- const sent=active.snapshot,res=await call('save',{...active,snapshot:sent});
+ const sent=active.snapshot;decode(sent);const res=await call('save',{...active,snapshot:sent});
  active.revision=res.revision;
  rememberTime(active.slot,res.updated);
  dirty=active.snapshot!==sent;
@@ -86,37 +86,49 @@ window.startQuestSync=function(){
  }).catch(()=>{})
  }
  }
- function decode(value){
- try{return readSnapshot(value)}catch{throw Object.assign(new Error(),{code:"profile"})}
- }
- function readSnapshot(value){
- const d=JSON.parse(value);
- if(!Number.isInteger(d.grade)||d.grade<0||d.grade>7||!Array.isArray(d.saves)||d.saves.length>8)throw Error();
- function validate(v){
- if(typeof v==='string'&&!/^(?:X[0-4]C[0-6]-\d{1,4}|[pwltedsMLANX]\d{1,5}|data:image\/(?:webp|png);base64,[a-zA-Z0-9+/=]+)$/.test(v))throw Error();
- if(v&&typeof v==='object')for(const [k,x] of Object.entries(v)){if(!/^[a-zA-Z0-9]+$/.test(k)||['constructor','prototype'].includes(k))throw Error();validate(x)}
- }
- validate(d);
- for(const state of d.saves)if(state){
- if(!Number.isInteger(state.coins)||state.coins<0||!Number.isInteger(state.hero)||!crew[state.hero]||!Number.isInteger(state.form)||state.form<1||state.form>4||!Array.isArray(state.xp)||!Array.isArray(state.items))throw Error();
- [state,...state.tracks||[]].forEach(t=>{if(!Number.isInteger(t.stage)||t.stage<0||t.stage>41||!Array.isArray(t.miss)||!t.stars)throw Error()})
- }
- return d
- }
- async function openSlot(slot){
+ const decode=profiles67.read;
+ async function openSlot(slot,discard=false){
  const r=await call('load',{slot});
- rememberTime(slot,r.updated);
- let saved;
- try{saved=JSON.parse(localStorage.getItem(draftKey(slot))||"null")}catch{throw {code:"profile"}}
- if(saved?.snapshot===r.snapshot)localStorage.removeItem(draftKey(slot));
+ const key=draftKey(slot),raw=localStorage.getItem(key);
+ let saved=null,recovered=false;
+ if(raw&&!discard){
+  try{
+   saved=JSON.parse(raw);
+   if(!Number.isSafeInteger(saved.revision)||typeof saved.snapshot!=='string')throw Error();
+   decode(saved.snapshot)
+  }catch(e){
+   if(e.code==='newer')throw e;
+   // An unreadable draft must not hide or replace a valid server copy.
+   saved=null;recovered=true
+  }
+ }
  const pending=saved&&saved.snapshot!==r.snapshot;
- const next=decode(pending?saved.snapshot:r.snapshot);
+ const remote=decode(r.snapshot);
+ const next=pending?decode(saved.snapshot):remote;
+ if(recovered){
+  try{localStorage.setItem(key+'-recovery-'+Date.now(),raw)}catch{throw {code:'draft'}}
+ }
+ // Until initialization succeeds keep the previous child, revision and queued edits intact.
+ const old={active,dirty,blocked,data};
  active={...r,slot,snapshot:pending?saved.snapshot:r.snapshot};
  dirty=!!pending;blocked=!!pending&&saved.revision!==r.revision;
  if(blocked)active.revision=saved.revision;
- sessionStorage.setItem(activeKey,String(slot));
- data=next;loadGrade(data.grade);drawFamilyButton();
- if(blocked){fail({code:409});panelCloud()}else if(dirty)await flush();else{paint('進度會自動同步到雲端');notice('換 '+r.nickname+' 出發！')}
+ try{
+  data=next;loadGrade(data.grade,false);profiles67.encode(data);
+  sessionStorage.setItem(activeKey,String(slot))
+ }catch(err){
+  ({active,dirty,blocked,data}=old);loadGrade(data.grade,false);
+  throw {code:'profile'}
+ }
+ if(raw&&!pending&&localStorage.getItem(key)===raw)localStorage.removeItem(key);
+ rememberTime(slot,r.updated);
+ drawFamilyButton();
+ if(blocked){fail({code:409});panelCloud()}
+ else if(dirty)await flush();
+ else{
+  paint('進度會自動同步到雲端');
+  notice(recovered?'未同步草稿無法讀取，已在本機另存備份。已開啟雲端進度。':'換 '+r.nickname+' 出發！')
+ }
  }
  async function connect(){
  await list();
@@ -127,7 +139,7 @@ window.startQuestSync=function(){
  }
  function detach(){
  active=null;dirty=blocked=false;clearTimeout(delay);sessionStorage.removeItem(activeKey);
- data=readPlayer({grade:0,saves:[],music:false,effects:false,voice:false,motion:true,slow:false});loadGrade(data.grade)
+ data=profiles67.freshProfile(true);try{data=readPlayer(data)}catch{persistent=false}loadGrade(data.grade)
  }
  async function act(a,i){
  if(a==='refresh')return connect();
@@ -145,7 +157,7 @@ window.startQuestSync=function(){
  }
  if(a==='discard'){
  if(!confirm('確定要放棄這台裝置未上傳的變更嗎？'))return;
- await call('load',{slot:active.slot});localStorage.removeItem(draftKey(active.slot));return openSlot(active.slot)
+ return openSlot(active.slot,true)
  }
  await flush();if(dirty)return notice('請先完成存檔，或處理進度差異。');
  if(a==='load')return openSlot(i);
@@ -156,7 +168,7 @@ window.startQuestSync=function(){
  const nickname=$('kidName').value.trim();
  if(!nickname||players.some(p=>p.nickname===nickname))return notice('請取一個不同的暱稱。');
  const slot=[0,1,2].find(n=>!players.some(p=>p.slot===n));
- const snapshot=JSON.stringify(a==='transfer'?data:{grade:0,saves:[],slow:false,music:false,effects:false,voice:false,motion:data.motion});
+ const snapshot=profiles67.encode(a==='transfer'?data:profiles67.freshProfile(data.motion));
  decode(snapshot);
  await call('save',{slot,nickname,avatar:slot,snapshot,revision:0});await list();await openSlot(slot)
  }else if(a==='logout'){

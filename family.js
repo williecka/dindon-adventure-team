@@ -2,13 +2,20 @@
 const householdKey='dinodon-quest-players-v1';
 let family={current:0,players:[{name:'小隊員',icon:0}]},syncAgent=null;
 const profileKey=(i=family.current)=>i?key+'-child-'+i:key;
+const unreadable67=new Set();
 function readPlayer(fallback){
  family=JSON.parse(localStorage.getItem(householdKey))||family;
- return JSON.parse(localStorage.getItem(profileKey()))||fallback
+ const slot=profileKey();
+ try{
+  const raw=localStorage.getItem(slot);
+  const profile=raw===null?fallback:profiles67.read(raw);
+  unreadable67.delete(slot);return profile
+ }catch(error){unreadable67.add(slot);throw error}
 }
 function persistPlayer(state){
- const value=JSON.stringify(state),slot=profileKey();
+ const value=profiles67.encode(state),slot=profileKey();
  if(syncAgent?.current)return syncAgent.changed(slot,value);
+ if(unreadable67.has(slot))throw {code:'profile'};
  if(localStorage.getItem(slot)===value)return;
  localStorage.setItem(slot,value);
  syncAgent?.changed(slot,value)
@@ -38,15 +45,22 @@ function familyPanel(){
  if(syncAgent)syncAgent.render();else $('cloudBox').textContent='目前保存在這台裝置。'
 }
 function localPlayer(n){
- return JSON.parse(localStorage.getItem(profileKey(n)))||{grade:0,saves:[]}
+ try{return profiles67.read(localStorage.getItem(profileKey(n)))}catch{return {grade:0,saves:[]}}
 }
 function changePlayer(next){
  try{
- localStorage.setItem(householdKey,JSON.stringify(next));
- family=next;data=readPlayer({grade:0,saves:[],music:false,effects:false,voice:false,slow:false,motion:data.motion});
- loadGrade(data.grade);
+ const slot=profileKey(next.current),raw=localStorage.getItem(slot);
+ const profile=raw===null?profiles67.freshProfile(data.motion):profiles67.read(raw);
+ const previous={data,family};
+ try{
+  family=next;data=profile;loadGrade(data.grade,false);
+  localStorage.setItem(householdKey,JSON.stringify(next))
+ }catch(err){
+  ({data,family}=previous);loadGrade(data.grade,false);throw err
+ }
+ unreadable67.delete(slot);save();
  notice('換 '+family.players[family.current].name+' 出發！')
- }catch{notice('無法切換，請確認瀏覽器允許儲存。')}
+ }catch{notice('無法切換，已保留原本的檔案。')}
 }
 function familyAction(a,i,el){
  if(a==='family')familyPanel();

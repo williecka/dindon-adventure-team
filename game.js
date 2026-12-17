@@ -21,9 +21,9 @@ const missions=[
 
 const fresh=()=>({stage:0,stars:{},hero:0,form:1,xp:[0,0,0,0,0],coins:0,items:[],revive:false,slot:-1,miss:[],clears:0,hard:false,record:0});
 const key='dinodon-en-v1';
-let data={grade:0,music:false,effects:false,voice:false,slow:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,saves:[]},persistent=true;
+let data=profiles67.freshProfile(!matchMedia('(prefers-reduced-motion: reduce)').matches),persistent=true;
 try{data=readPlayer(data)}catch{persistent=false}
-const save=()=>{try{persistPlayer(data)}catch{persistent=false;notice('瀏覽器無法儲存，進度將只保留到關閉頁面。')}};
+const save=()=>{try{persistPlayer(data)}catch(e){persistent=false;notice(e.code==='profile'||e.code==='newer'?'這份進度目前無法儲存，已保留上次存檔。':'瀏覽器無法儲存，進度將只保留到關閉頁面。')}};
 let g,S,H,b,q,locked=false,toastTimer,ctx,voiceReady=false,lastSpeak=0;
 function notice(s){
  if(pop.open){
@@ -110,10 +110,7 @@ function distinctMistakes(list){
  if(seen.has(k))return false;seen.add(k);return true
  })
 }
-function loadGrade(n){
- // The old combined switch was on by default. New channels are opt-in.
- data.voice??=false;data.effects??=false;data.music??=false;data.slow??=false;
- delete data.sound;
+function loadGrade(n,write=true){
  grantTestContent(data);
  g=data.grade=n;S=data.saves[n]??=fresh();
  if(S.items.includes(1)||S.slot===1){S.revive=true;S.items=S.items.filter(k=>k!==1);if(S.slot===1)S.slot=-1}
@@ -121,7 +118,7 @@ function loadGrade(n){
  // A legacy purchase covered all five homes. Keep both ownership and placement.
  S.ownedDecor??=crew.map((_,i)=>[...new Set([...(S.decor||[]),...S.gardens[i]])]);
  initKit();house.init();initGrowth(S);journal.init();
- subject=S.subject||0;track=pathFor(subject);H=crew[S.hero];save();home();queueMicrotask(parentTimer.check)
+ subject=S.subject||0;track=pathFor(subject);H=crew[S.hero];home();if(write)save();queueMicrotask(parentTimer.check)
 }
 function selectSubject(i){
  subject=S.subject=i;track=pathFor(i);save();
