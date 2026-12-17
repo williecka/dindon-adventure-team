@@ -43,7 +43,7 @@ function localPlayer(n){
 function changePlayer(next){
  try{
  localStorage.setItem(householdKey,JSON.stringify(next));
- family=next;data=readPlayer({grade:0,saves:[],slow:data.slow,sound:data.sound,motion:data.motion});
+ family=next;data=readPlayer({grade:0,saves:[],music:false,effects:false,voice:false,slow:false,motion:data.motion});
  loadGrade(data.grade);
  notice('換 '+family.players[family.current].name+' 出發！')
  }catch{notice('無法切換，請確認瀏覽器允許儲存。')}

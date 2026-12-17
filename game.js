@@ -21,7 +21,7 @@ const missions=[
 
 const fresh=()=>({stage:0,stars:{},hero:0,form:1,xp:[0,0,0,0,0],coins:0,items:[],revive:false,slot:-1,miss:[],clears:0,hard:false,record:0});
 const key='dinodon-en-v1';
-let data={grade:0,sound:true,slow:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,saves:[]},persistent=true;
+let data={grade:0,music:false,effects:false,voice:false,slow:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,saves:[]},persistent=true;
 try{data=readPlayer(data)}catch{persistent=false}
 const save=()=>{try{persistPlayer(data)}catch{persistent=false;notice('瀏覽器無法儲存，進度將只保留到關閉頁面。')}};
 let g,S,H,b,q,locked=false,toastTimer,ctx,voiceReady=false,lastSpeak=0;
@@ -38,7 +38,7 @@ const stageName=n=>(1+Math.floor(n/6))+'-'+(1+n%6)+'　'+worlds[Math.floor(n/6)]
 const boss=n=>n%6===5;
 const starRow=n=>[1,2,3].map(i=>'<span class="'+(i>n?'dim':'')+'">'+icon('star')+'</span>').join('');
 function sound(success=true){
- if(!data.sound)return;
+ if(!data.effects)return;
  try{ctx=ctx||new AudioContext();ctx.resume();(success?[523,784,1046]:[330,247]).forEach((hz,i)=>{
  const o=ctx.createOscillator(),v=ctx.createGain(),at=ctx.currentTime+i*.085;o.frequency.value=hz;v.gain.setValueAtTime(.065,at);v.gain.exponentialRampToValueAtTime(.0001,at+.25);o.connect(v).connect(ctx.destination);o.start(at);o.stop(at+.3)})}catch{}
 }
@@ -46,7 +46,7 @@ const pronunciation={};
 let player=new Audio();
 function stopAudio(){lastSpeak++;highlight64();player.onended=player.onerror=null;player.pause();window.speechSynthesis?.cancel()}
 function speak(str,manual=false){
- if(!manual&&(!voiceReady||!data.sound))return;
+ if(!manual&&(!voiceReady||!data.voice))return;
  stopAudio();
  if(pronunciation[str]){
  player.src='data:audio/mpeg;base64,'+pronunciation[str];
@@ -56,13 +56,13 @@ function speak(str,manual=false){
  synth(str,manual)
 }
 function synth(str,manual=false){
- if(!manual&&(!voiceReady||!data.sound))return;
+ if(!manual&&(!voiceReady||!data.voice))return;
  if(!('speechSynthesis' in window)){notice('裝置沒有語音服務，請看英文提示。');return}
  const id=++lastSpeak; speechSynthesis.cancel();
  const u=new SpeechSynthesisUtterance(str.replace('___',' ... '));u.lang='en-US';u.rate=data.slow?.75:.95;
  const v=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));u.voice=v.find(a=>a.lang==='en-US'&&a.localService)||v.find(a=>a.lang==='en-US')||v[0]||null;
  u.onerror=e=>{if(id===lastSpeak&&!['interrupted','canceled'].includes(e.error))notice('無法播放語音，請確認裝置已安裝英文語音。')};
- speechSynthesis.speak(u)
+ speechSynthesis.speak(u);themes66.duck(300)
 }
 function pool(grade){
  const bounds=[[0,30],[15,60],[35,95],[65,120],[85,150],[100,150],[110,150],[120,150]][grade];
@@ -111,6 +111,9 @@ function distinctMistakes(list){
  })
 }
 function loadGrade(n){
+ // The old combined switch was on by default. New channels are opt-in.
+ data.voice??=false;data.effects??=false;data.music??=false;data.slow??=false;
+ delete data.sound;
  grantTestContent(data);
  g=data.grade=n;S=data.saves[n]??=fresh();
  if(S.items.includes(1)||S.slot===1){S.revive=true;S.items=S.items.filter(k=>k!==1);if(S.slot===1)S.slot=-1}
@@ -126,7 +129,7 @@ function selectSubject(i){
 function bar(){
  drawFamilyButton();
  $('cash').innerHTML=icon('coin')+(S.coins+(b?.money||0));
- $('sound').innerHTML=icon(data.sound?'sound':'silent');$('sound').setAttribute('aria-label',data.sound?'關閉音效及自動朗讀':'開啟音效及自動朗讀');
+ $('sound').innerHTML=icon(data.effects||data.music||data.voice?'sound':'silent');$('sound').setAttribute('aria-label','聲音設定');
  $('help').innerHTML=icon('gear');
  game.classList.toggle('still',!data.motion);game.style.setProperty('--element',S.form===4?'#ffe675':H[9]);
  const missed=subjects.reduce((total,_,i)=>total+pathFor(i).miss.length,0);
@@ -142,7 +145,7 @@ function clearCombat(){
 function home(){
  clearCombat();b=q=null;bar();game.classList.add('atHome');game.dataset.world='home';
  game.style.backgroundImage='url('+homeScene(houseId())+')';
- let i=houseId(),c=cabinNames[i];
+ let i=houseId(),c=cabinNames[i];themes66.sync();
  game.dataset.palace=String(i===5);
  $('home').innerHTML='<div class="sign"><small>恐龍小屋</small><b>'+partner()+'的'+c+'</b></div><div class="yard"><div class="cottage"><img src="'+cabinArt(i)+'" alt="'+c+'"></div><button class="resident" data-act="petTalk" aria-label="和'+partner()+'說話">'+dressed(S.hero,S.form,undefined,true)+'</button><button class="identity" data-act="team"><span>'+medallion(S.form===4?5:S.hero)+' '+partner()+' <small>Lv.'+level()+'</small></span><span class="meter">'+icon('heart')+'<b>'+physical()+' / '+physical()+'</b></span></button></div><button data-act="map" class="go">'+icon('map')+'選擇關卡 <span>›</span></button>';
  const bubble=document.createElement('div');
@@ -160,6 +163,7 @@ function home(){
  row.firstElementChild.after(sign);row.after(bubble)
 }
 function talk(){
+ themes66.duck(1900);
  const p=document.querySelector('.resident');p.classList.remove('bounce');void p.offsetHeight;p.classList.add('bounce');notice(partner()+'說「'+captainName()+'，'+forForm(S.hero,S.form)[0]+'」');sound()
 }
 function tabs(a,chosen){
@@ -208,7 +212,7 @@ function spokenTW(t,solution=false){
 }
 function readAloud(t,manual=false,solution=false){
  if(t?.listen)return play63(solution?(t.reply||response64(t,true)):recital64(t,t===q&&!pop.open),manual);
- if(!t||t.draw||(!manual&&!data.sound))return;
+ if(!t||t.draw||(!manual&&!data.voice))return;
  if(!t.zh)return speak(solution?t.full:t.voice,manual);
  stopAudio();
  const id=lastSpeak,words=spokenTW(t,solution);
@@ -220,7 +224,7 @@ function readAloud(t,manual=false,solution=false){
   const voice=voices.find(v=>v.localService)||voices[0];
   if(voice)u.voice=voice;
   u.onerror=e=>{if(manual&&id===lastSpeak&&!['interrupted','canceled'].includes(e.error))notice('請確認裝置已安裝臺灣華語語音。')};
-  speechSynthesis.speak(u)
+  speechSynthesis.speak(u);themes66.duck(300)
  };
  if(!taiwanClips[words])return native();
  player.src='data:audio/mpeg;base64,'+taiwanClips[words];
@@ -339,7 +343,16 @@ document.addEventListener('click',e=>{
  if(a==='option63')return play63([option64(q.choices[i],i)],true);
  if(a==='sayAgain')return play63(q.feedback63,true);
  if(a==='say')return readAloud(q,true);
- if(a==='sound'){data.sound=!data.sound;save();bar();if(!data.sound)stopAudio();else if(!locked&&$('question').querySelector('[data-act=say]'))readAloud(q,true);return}
+ if(a==='sound'||a==='audio66')return audioSettings66();
+ if(a==='channel66'){
+  const key=el.dataset.channel;
+  if(!['music','voice','effects','slow'].includes(key))return;
+  data[key]=!data[key];
+  if(key==='voice'&&!data.voice)stopAudio();
+  if(key==='effects'&&data.effects)sound();
+  save();bar();audioSettings66();themes66.sync();
+  pop.querySelector('[data-channel="'+key+'"]')?.focus({preventScroll:true});return
+ }
  if(a==='home')return home();
  if(a==='prepare58'){home();return shop(1)}
  if(a==='petTalk')return talk();
@@ -353,8 +366,7 @@ document.addEventListener('click',e=>{
  if(a==='settings')return settings();
  if(a==='how65')return how65();
  if(a==='family'&&b)return requestExit(a);
- if(a==='audio65'){data.sound=!data.sound;if(!data.sound)stopAudio();save();bar();return settings()}
- if(a==='slow'||a==='motion'){data[a]=!data[a];game.classList.toggle('still',!data.motion);save();return settings()}
+ if(a==='motion'){data[a]=!data[a];game.classList.toggle('still',!data.motion);save();return settings()}
  if(childToolsAction(a)||familyAction(a,i,el))return;
  if(a==='grades')return gradesPanel();
  if(a==='pickGrade')return gradesPanel(i);
@@ -396,4 +408,4 @@ document.addEventListener('keydown',e=>{
  if(i>=0&&!q.draw){voiceReady=true;answer(i)}
  if(e.key==='Enter'&&locked&&(!e.target.closest?.('button')||e.target.dataset.act==='continue')){e.preventDefault();advance()}
 });
-loadGrade(data.grade);initFamily();parentTimer.start();
+themes66.init();loadGrade(data.grade);initFamily();parentTimer.start();

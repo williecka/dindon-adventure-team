@@ -127,7 +127,7 @@ window.startQuestSync=function(){
  }
  function detach(){
  active=null;dirty=blocked=false;clearTimeout(delay);sessionStorage.removeItem(activeKey);
- data=readPlayer({grade:0,saves:[],sound:true,motion:true,slow:true});loadGrade(data.grade)
+ data=readPlayer({grade:0,saves:[],music:false,effects:false,voice:false,motion:true,slow:false});loadGrade(data.grade)
  }
  async function act(a,i){
  if(a==='refresh')return connect();
@@ -156,7 +156,7 @@ window.startQuestSync=function(){
  const nickname=$('kidName').value.trim();
  if(!nickname||players.some(p=>p.nickname===nickname))return notice('請取一個不同的暱稱。');
  const slot=[0,1,2].find(n=>!players.some(p=>p.slot===n));
- const snapshot=JSON.stringify(a==='transfer'?data:{grade:0,saves:[],slow:true,sound:true,motion:data.motion});
+ const snapshot=JSON.stringify(a==='transfer'?data:{grade:0,saves:[],slow:false,music:false,effects:false,voice:false,motion:data.motion});
  decode(snapshot);
  await call('save',{slot,nickname,avatar:slot,snapshot,revision:0});await list();await openSlot(slot)
  }else if(a==='logout'){

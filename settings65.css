@@ -53,3 +53,17 @@
  .options65 .action{min-height:42px;padding-block:5px}
  .options65 .bottomActions{padding-top:5px}
 }
+.options65 .switch65{grid-template-columns:1fr 1fr 1.65fr 1fr}
+.options65 .toggle65 strong{color:#086096;font-size:16px}
+.tune66{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;margin:8px 0 12px;border-radius:16px;background:linear-gradient(122deg,#193a66,#126a86);border:2px solid #edb54c;color:white;font-size:19px;line-height:1.6;font-weight:800}
+.tune66 small{color:#ffe396;font-size:16px}
+.tune66>img,.tune66>span{width:66px;height:66px;object-fit:contain}
+.line63.tiles66 i:not(.gap63){border:1px solid #d5ae6d;background:#fffdf7;border-radius:17%;box-sizing:border-box}
+@media(max-width:360px){.options65 .switch65 button{font-size:14px}.tune66{font-size:16px}}
+
+.tune66 small{display:block}
+.tune66>div{min-width:0}
+.tune66>img{flex:none}
+.tune66{padding:8px 5px;font-size:clamp(16px,4.4vw,20px);gap:4px}
+@media(max-width:360px){.tune66>img{width:48px;height:56px}}
+

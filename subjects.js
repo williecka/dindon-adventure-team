@@ -117,7 +117,7 @@ function questionId(s,j,stage,turn,hard=false){
 function lesson(id,j){
  const t=storedLesson(id,j);
  if(!t.bridge&&Number(id.slice(id[0]==="X"?2:1))<5000){alignChoices(t,j);t.choices=mix(t.choices)}
- return prepare64(t,j)
+ return prepare64(pictured66(t),j)
 }
 function storedLesson(id,j){
  if(Number(id.slice(id[0]==='X'?2:1))>=10000)return courseLesson(id,j);

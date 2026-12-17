@@ -13,7 +13,7 @@ function number64(n){
 }
 function spoken64(value){
  return String(value).trim()
-  .replace(/\s+/g,'').replace(/(^|[^0-9第.])2\s*(隻|條|個|顆|朵|張|輪|本|支|枚|人|台|格|天|組|次|袋|盒|杯|元)/g,'$1兩$2')
+  .replace(/\s+/g,'').replace(/(^|[^0-9第.])2\s*(輛|架|列|輪|座|把|匹|頭|串|對|片|塊|隻|條|個|顆|朵|張|輪|本|支|枚|人|台|格|天|組|次|袋|盒|杯|元)/g,'$1兩$2')
   .replace(/([＋−×÷＝]\s*)？$/,'$1多少？')
   .replace(/([、])？/g,'$1空格').replace(/？、/g,'空格、')
   .replaceAll('□','空格').replaceAll('×','乘以').replaceAll('÷','除以').replaceAll('＝','等於').replaceAll('＋','加').replaceAll('−','減')
@@ -73,7 +73,7 @@ function clips64(keys){
  return Promise.all([...new Set(keys.filter(k=>!taiwanClips[k]&&Object.hasOwn(clipIndex64,k)).map(k=>clipIndex64[k]))].map(n=>{
   if(!loaded64.has(n))loaded64.set(n,new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src=(typeof n==='string'?(n.startsWith('tw')?'tw65_':'english64_')+n.slice(2):'talk64_'+n)+'.js?v=65';
+   script.src=(typeof n==='string'?(n.startsWith('v6')?'voice66_':n.startsWith('tw')?'tw65_':'english64_')+n.slice(2):'talk64_'+n)+'.js?v=65';
    script.onload=resolve;
    script.onerror=()=>{loaded64.delete(n);reject(Error('audio'))};
    document.head.append(script)
@@ -87,7 +87,7 @@ function highlight64(i=-1){
 }
 // Play one queue at a time. A selection interrupts the rest of the options immediately.
 function play63(parts,manual=false){
- if(!parts?.length||!manual&&(!voiceReady||!data.sound))return;
+ if(!parts?.length||!manual&&(!voiceReady||!data.voice))return;
  stopAudio();
  const id=lastSpeak,current=()=>id===lastSpeak;
  const queue=parts.filter(Boolean).map(p=>typeof p==='string'?{text:p}:p);
@@ -120,7 +120,7 @@ function play63(parts,manual=false){
    msg.lang=english?'en-US':'zh-TW';msg.rate=data.slow?.76:.9;
    if(!english&&preferred())msg.voice=preferred();
    msg.onend=done;msg.onerror=()=>{if(current())fail()};
-   active();synth.speak(msg)
+   active();synth.speak(msg);themes66.duck(300)
   };
   function recorded(fail){
    const bits=pieces64(text);

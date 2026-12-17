@@ -8,7 +8,7 @@ function line63(t){
  if(t.flag)cells[0]='<b class="flag63" aria-hidden="true"></b>'+cells[0];
  const cols=t.stack?Math.max(t.split,t.line.length-t.split):cells.length;
  if(t.split)cells.splice(t.split,0,t.stack?'</span><span>':'<b class="divide63"></b>');
- return '<span class="line63 '+(t.stack?'stack63':'')+'" style="--cols:'+cols+'"><span>'+cells.join('')+'</span></span>'
+ return '<span class="line63 '+(t.tiles66?'tiles66 ':'')+(t.stack?'stack63':'')+'" style="--cols:'+cols+'"><span>'+cells.join('')+'</span></span>'
 }
 function dots63(c){
  const n=+c;
