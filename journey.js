@@ -28,29 +28,6 @@ function challengeWeight(q,s,j){
  }
  return .15*p.length+q.choices.reduce((n,c)=>n+c.length*.06,0)+(q.choicePics?-2:0)+(q.kind===21?3:0)+(q.label.includes('兩個線索')?4:0)
 }
-function trailPool(s,j,hard,stage,anchor=stage){
- const rows=library(s,j,hard);
- return rankedStagePool(rows,stage,anchor,s,j)
-}
-function trailDeal(s,j,hard,path,stage,anchor=stage){
- const rows=library(s,j,hard),band=trailPool(s,j,hard,stage,anchor),field=hard?'advancedDeck':'basicDeck';
- const d=path[field]??={queue:[],recent:[],kind:-1};
- const allowed=new Set(band);
- if(d.size!==rows.length||!d.queue.length){
-  d.size=rows.length;d.queue=mix(rows.map((_,i)=>i));d.recent=d.recent.filter(i=>i<rows.length)
- }
- const fresh=i=>!d.recent.includes(i)&&!b.recent.includes(rows[i].id)&&!path.lastSeen.includes(rows[i].id);
- let i=d.queue.find(i=>allowed.has(i)&&fresh(i)&&rows[i].kind!==d.kind);
- if(i==null)i=d.queue.find(i=>allowed.has(i)&&fresh(i));
- if(i==null){
-  // Refill just the current skill range after practice, keeping other ranges intact.
-  d.queue=d.queue.filter(i=>!allowed.has(i)).concat(mix(band));
-  const pool=d.queue.filter(i=>allowed.has(i));
-  i=pool.find(fresh)??pool.find(i=>!b.recent.includes(rows[i].id)&&!path.lastSeen.includes(rows[i].id))??pool[0]
- }
- d.queue.splice(d.queue.indexOf(i),1);d.kind=rows[i].kind;d.recent=[i,...d.recent.slice(0,18)];
- return rows[i].id
-}
 // C IDs encode a fixed, reproducible integrated exercise within the selected grade, course and region.
 const bridges=['英語 × 數學','數學 × 自然','邏輯 × 數學','畫圖 × 邏輯','自然 × 數學'];
 const bridgeCache=new Map();

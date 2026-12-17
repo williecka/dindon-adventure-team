@@ -111,8 +111,9 @@ function wordClass(word){
 }
 // Stable catalogue lookup for a specific stage and turn. Live sessions use deal() instead.
 function questionId(s,j,stage,turn,hard=false){
- const list=library(s,j,hard);
- const band=trailPool(s,j,hard,stage);return list[band[turn%band.length]].id
+ const focus=nextSet68(s,j,hard,stage,turn),w=Math.floor(stage/6);
+ if(focus===5){const rows=bridgeRows(s,j,w);return rows[turn%rows.length].id}
+ const band=chapterSet68(s,j,hard,w)[focus];return library(s,j,hard)[band[turn%band.length]].id
 }
 function lesson(id,j){
  const t=storedLesson(id,j);

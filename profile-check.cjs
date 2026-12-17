@@ -13,6 +13,41 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.reload();
  assert.deepEqual(await sound(),[false,false,false,false]);
 
+ const chapterTests=await ev(()=>{
+  let courses=0,dialogs=0,turns=0;
+  for(let j=0;j<grades.length;j++)for(let s=0;s<subjects.length;s++)for(const h of [false,true]){
+   const book=chapterBook68(s,j,h),prev=Array(5).fill(-1);
+   const check=(ok,...detail)=>{if(!ok)throw Error([j,s,h,...detail].join('/'))};
+   for(let w=0;w<7;w++){
+    const titles=chapter68.titles(s,j,h,w);
+    check(new Set(titles).size===6,w,titles);
+    const sets=chapterSet68(s,j,h,w),used=new Set();
+    for(const [n,set] of sets.entries()){
+     const lane=+chapter68.order[w][n],pool=book.lanes[lane];
+     if(!set.length){check(h&&!s&&j<2&&lane===4,'empty',w,n);continue}
+     check(set.length>=10&&set.every(i=>!used.has(i)),w,n);
+     for(const i of set)used.add(i);
+     const start=pool.findIndex(o=>o.i===set[0]);
+     check(start>prev[lane],'progress',w,n,prev[lane],start);
+     prev[lane]=start
+    }
+    const first=new Set();
+    for(let step=0;step<6;step++){
+     const stage=w*6+step;
+     check(step===5||first.add(nextSet68(s,j,h,stage,0)).size===step+1,w,step);
+     if(step===5)check(new Set([0,1,2,3,4].map(k=>nextSet68(s,j,h,stage,k))).size===5,'boss',w);
+     for(let k=0;k<6;k++){
+      const id=questionId(s,j,stage,k,h);
+      check(!!id&&id.startsWith('X')===h,w,step,k);turns++
+     }
+     dialogs++
+    }
+   }
+   courses++
+  }
+  return {courses,stages:dialogs,turns}
+ });
+ console.log('Chapter plans',chapterTests);
  const result=await ev(()=>{
   let ids=0,sets=0;
   for(let j=0;j<grades.length;j++)for(let s=0;s<subjects.length;s++)for(const h of [false,true]){
@@ -71,8 +106,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const kids=[0,1,2].map(slot=>({slot,nickname:'測試'+slot,avatar:slot,updated:Date.now(),revision:1}));
  const snapshots=[JSON.stringify(old),JSON.stringify({grade:0,saves:[],sound:true}),'{'];
  const writes=[];
+ let unlock,blocking=new Promise(resolve=>{unlock=resolve});
  await p.route('https://dinodonislands.com/quest/**',async route=>{
   const req=route.request(),action=req.url().split('/').pop(),body=JSON.parse(req.postData()||'{}'),i=body.slot;
+  if(action==='load')await blocking;
   if(action==='list')return route.fulfill({json:{players:kids,owner:'fixture'}});
   if(action==='save'){
    writes.push(i);
@@ -89,7 +126,15 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  };
  const synced=()=>p.waitForFunction(()=>!document.querySelector('#help').classList.contains('cloudWait'));
  await ev("sessionStorage.setItem('quest-parent-token-v1','fixture');sessionStorage.setItem('quest-current-child','1')");
- await p.reload();await ready(1);assert.deepEqual(await sound(),defaults);
+ await p.reload();
+ await p.waitForFunction(()=>syncAgent?.restoring);
+ assert.equal(await p.locator('#game').isVisible(),false);
+ assert.equal(await p.locator('#boot68').isVisible(),true);
+ assert.equal(await p.locator('#home .resident').count(),0);
+ unlock();await ready(1);
+ assert.equal(await p.locator('#boot68').count(),0);
+ assert.equal(await p.locator('#game').isVisible(),true);
+ assert.deepEqual(await sound(),defaults);
  await pick(0);await ready(0);
  assert.deepEqual(await sound(),defaults);
  assert.deepEqual(await ev('[S.coins,track.miss,track.basicDeck.kind]'),[527,old.saves[0].tracks[1].miss,'點數']);

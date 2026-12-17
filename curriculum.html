@@ -23,10 +23,10 @@ table{border-spacing:0;width:100%;text-align:left;table-layout:fixed;margin:10px
 <div class="path">
 <div class="pick"><label>年級<select id="grade"></select></label><label>科目<select id="subject"></select></label></div>
 <table><caption id="track"></caption><thead><tr><th>區域</th><th>一般</th><th>進階</th></tr></thead><tbody id="units"></tbody></table>
-<p>每區有 6 關。先練表中的本區目標，進階模式還會穿插跨科應用。直接跳關也從選取的區域出題。</p>
+<p>每章前五關各有一個練習重點，第六關由首領輪流考這五種內容。下方依關卡順序列出練習。下一章會增加難題比例，後段也要更常換方法解題。進階模式另有跨科任務。</p>
 <p>智慧難度依各小孩、年級、科目和模式分開記錄。最近 10 題冒險答對 0～5 題就多練基礎，6～8 題維持，9～10 題加深。未滿 10 題先按照關卡出題。調整範圍最多前後兩關，留在同一區內。複習本和測驗不列入。</p>
 </div>
-<script src="route61.js?v=63"></script><script src="goals63.js?v=63"></script>
+<script src="route61.js?v=63"></script><script src="goals63.js?v=66"></script><script src="chapters68.js?v=68"></script>
 <script>
 const grade=document.getElementById('grade'),subject=document.getElementById('subject');
 function options(el,list,key){
@@ -38,7 +38,7 @@ function options(el,list,key){
 function show(){
  const j=+grade.value,s=+subject.value;
  document.getElementById('track').textContent=grade.selectedOptions[0].text+' · '+subject.selectedOptions[0].text;
- document.getElementById('units').innerHTML=['萌芽草原','古樹森林','水晶瀑布','琥珀峽谷','星光礦谷','烈焰火山','五行聖域'].map((v,w)=>'<tr><th scope="row">'+(w+1)+' '+v+'</th><td>'+objective(s,j,false,w)+'</td><td>'+objective(s,j,true,w)+'</td></tr>').join('')
+ document.getElementById('units').innerHTML=['萌芽草原','古樹森林','水晶瀑布','琥珀峽谷','星光礦谷','烈焰火山','五行聖域'].map((v,w)=>'<tr><th scope="row">'+(w+1)+' '+v+'</th><td>'+chapter68.titles(s,j,false,w).map((v,i)=>(i+1)+'．'+v).join('<br>')+'</td><td>'+chapter68.titles(s,j,true,w).map((v,i)=>(i+1)+'．'+v).join('<br>')+'</td></tr>').join('')
 }
 options(grade,['中班','大班','小一','小二','小三','小四','小五','小六'],'g');
 options(subject,['英語','數學','邏輯','畫圖','自然'],'s');

@@ -405,4 +405,8 @@ document.addEventListener('keydown',e=>{
  if(i>=0&&!q.draw){voiceReady=true;answer(i)}
  if(e.key==='Enter'&&locked&&(!e.target.closest?.('button')||e.target.dataset.act==='continue')){e.preventDefault();advance()}
 });
-themes66.init();loadGrade(data.grade);initFamily();parentTimer.start();
+function ready68(){
+ $('boot68')?.remove();themes66.init();parentTimer.start()
+}
+initFamily();
+if(!syncAgent?.restoring){loadGrade(data.grade);ready68()}

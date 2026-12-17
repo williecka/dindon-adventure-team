@@ -59,17 +59,7 @@ function deal(s,j,hard,path){
 function nextLesson(){
  if(subject===3&&paint?.retry)return paint.id;
  if(b.mode!=='quest')return b.ids[b.at];
- // One spaced review at most every fourth adventure. Never reinsert a question from this round.
- if(b.at===2&&track.visits%4===0){
-  const missed=track.miss.filter(id=>{const t=lesson(id,g);return t.tier===b.world&&Number(id.slice(b.hard?2:1))>=30000&&id.startsWith('X')===b.hard&&!b.recent.includes(id)&&!track.lastSeen.includes(id)});
-  if(missed.length)return choose(missed)
- }
- // Interleave application tasks without changing the selected course or grade.
- if(b.hard){
-  const interval=b.world<2?4:b.world<5?3:2;
-  if(b.at%interval===1)return bridgeDeal(subject,g,b.world)
- }
- return trailDeal(subject,g,b.hard,track,journal.stage(b.stage),b.stage)
+ return chapterDeal68(subject,g,b.hard,track,b.stage)
 }
 function mathSet({j,hard,rand,rows,num}){
  const objects=['🍎','🍓','🐟','🌷','⭐','🐱','🐸','🐘','🐥','🐢','🐝','🦋','🦁','🐰','🐌','🐙','🐦','🐬','🐼','🦆'];

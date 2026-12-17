@@ -127,7 +127,7 @@ window.startQuestSync=function(){
  else if(dirty)await flush();
  else{
   paint('進度會自動同步到雲端');
-  notice(recovered?'未同步草稿無法讀取，已在本機另存備份。已開啟雲端進度。':'換 '+r.nickname+' 出發！')
+  if(recovered||!restoring)notice(recovered?'未同步草稿無法讀取，已在本機另存備份。已開啟雲端進度。':'換 '+r.nickname+' 出發！')
  }
  }
  async function connect(){
@@ -135,7 +135,7 @@ window.startQuestSync=function(){
  if(active){blocked=false;await flush();if(!dirty)paint('進度會自動同步到雲端');panelCloud();return}
  const last=sessionStorage.getItem(activeKey);
  if(last!==null&&!active&&players.some(p=>String(p.slot)===last))await openSlot(+last);
- else{paint('已登入');familyPanel()}
+ else{if(restoring)loadGrade(data.grade,false);paint('已登入');familyPanel()}
  }
  function detach(){
  active=null;dirty=blocked=false;clearTimeout(delay);sessionStorage.removeItem(activeKey);
@@ -196,9 +196,12 @@ window.startQuestSync=function(){
  let restoring=!!ticket;
  if(restoring){
   game.inert=true;
-  const slow=setTimeout(()=>{if(restoring)notice('正在同步雲端進度…')},900);
-  queueMicrotask(()=>connect().catch(err=>{pop.close();fail(err)}).finally(()=>{
-   clearTimeout(slow);restoring=false;game.inert=false;parentTimer.check()
+  $('boot68').querySelector('span').textContent='正在讀取雲端進度…';
+  queueMicrotask(()=>connect().catch(err=>{
+   if(!active)loadGrade(data.grade,false);
+   fail(err);familyPanel()
+  }).finally(()=>{
+   restoring=false;game.inert=false;ready68()
   }))
  }
  return {get restoring(){return restoring},changed,render,panelCloud,get canChange(){return !!ticket&&!blocked&&!switching},get signedIn(){return !!ticket},get current(){return active},profileChanged(){}}
