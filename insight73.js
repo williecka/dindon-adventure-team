@@ -1,6 +1,6 @@
 'use strict';
 const insight73=(()=>{
- const version=74;
+ const version=75;
  const topics=['題目看不懂','答案可能有誤','圖文不符','朗讀或注音','太難','太簡單','操作或畫面','存檔問題','希望有新恐龍','希望有新家具','希望有新關卡','希望有新題型'];
  const nonce=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('');
  let pending=[],sending=false,session='',sequence=0;
@@ -28,15 +28,17 @@ const insight73=(()=>{
   if(!answer||pending.length>=5)void flush()
  }
  function consent(){
-  if(!key())return familyPanel();
-  const enabled=!!localStorage.getItem(key());
-  panel('家長・協助改善題庫','<div class="page73"><h3>'+escapeName(currentPlayer().name)+' · '+(enabled?'已同意':'尚未同意')+'</h3><p>只套用這台裝置的目前雲端檔案。開啟後用隨機代號統計關卡、題號、答題結果與秒數、重聽、恐龍、獎勵和消費。測試檔不列入。</p><p>不傳姓名、畫作或錄音。統計採最近 30 天，伺服器收到新資料時清理舊紀錄。隨時可關閉，不影響遊戲與存檔。</p></div><div class="bottomActions">'+action('family','返回')+action('vConsent',enabled?'停止分享':'家長同意分享',+!enabled,'primary')+'</div>')
+  const active=!!key()&&syncAgent.signedIn,enabled=active&&!!localStorage.getItem(key());
+  const current='<div class="privacy75"><div class="focus75"><b>'+escapeName(currentPlayer().name)+'</b><strong>'+(enabled?'分享中':'未分享')+'</strong></div>';
+  const tip=active?'只適用於這台裝置目前的小孩檔案。可隨時停止分享。':'登入家長 Google 帳號並選擇雲端檔案後，家長可決定是否分享。';
+  const text='<h3>家長選擇 · 協助改善題庫</h3><p>'+tip+'</p><p>無論是否分享，都能查看學習報告，也不影響存檔。</p><h3>分享哪些資料？</h3><p>用隨機代號記錄關卡、題號、答題結果與時間、重聽次數、恐龍和金幣收支。</p><p>統計保留 30 天，不含姓名、畫作或錄音。測試檔不會列入。</p></div>';
+  notebook75(2,current+text,active?action('vConsent',enabled?'停止分享':'家長同意分享',+!enabled,enabled?'':'primary'):action('family','前往家庭檔案','','primary'))
  }
  function toggle(on){
-  const k=key();if(!k)return;
+  const k=key();if(!k||!syncAgent.signedIn)return;
   pending=[];session='';
   if(on)localStorage.setItem(k,nonce(16));else localStorage.removeItem(k);
-  familyPanel();notice(on?'已開啟這份檔案的統計。':'已停止分享。')
+  consent();notice(on?'已開啟這份檔案的統計。':'已停止分享。')
  }
  const feedback=()=>launch74.feedback(meta(),topics);
  const send=(i,go)=>launch74.send(i,go);

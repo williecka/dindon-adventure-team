@@ -35,15 +35,23 @@ function drawFamilyButton(){
  $('help').title=kid.name+' · 選項設定'
 }
 const escapeName=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function profile75(iconId,name,info,selected,button){
+ return '<div class="kid75'+(selected?' current75':'')+'"><img alt="" src="'+asset(iconId,1,false)+'"><div><b>'+escapeName(name)+'</b>'+info+'</div>'+button+'</div>'
+}
 function familyPanel(){
  if(syncAgent?.current||syncAgent?.signedIn)return syncAgent.panelCloud();
- const rows=family.players.map(({name,icon:i},n)=>{
- const state=n===family.current?data:localPlayer(n);
- const summary=grades[state.grade]+' · '+(state.saves[state.grade]?.coins||0)+' 金幣';
- return `<div class="player">${art(i,1)}<div><b>${escapeName(name)}</b><small>${summary}</small></div>${action(n===family.current?'rename':'take',n===family.current?'編輯暱稱':'切換檔案',n,n===family.current?'selected':'')}</div>`
+ const rows=family.players.map(({name,icon},n)=>{
+  const now=n===family.current,state=now?data:localPlayer(n);
+  const info='<small>'+(now?'<strong>遊玩中</strong> · ':'')+grades[state.grade]+' · '+(state.saves[state.grade]?.coins||0)+' 金幣</small>';
+  return profile75(icon,name,info,now,action(now?'rename':'take',now?'編輯':'切換',n))
  }).join('');
- optionsFrame65('family',`<section id="cloudBox"></section><h3>本機小孩檔案</h3>${rows}<div class="row">${family.players.length<3?action('addPlayer','＋ 新增小孩檔案','','primary'):''}</div>`+launch74.localTools()+playerTools());
+ optionsFrame65('family','<div class="family75"><h3>這台裝置的小孩檔案 <small>'+family.players.length+' / 3</small></h3>'+rows+
+ (family.players.length<3?action('addPlayer','＋ 新增小孩檔案','','newKid75'):'')+
+ '<section id="cloudBox"></section>'+manage75(launch74.localTools(),true)+'</div>');
  if(syncAgent)syncAgent.render();else $('cloudBox').textContent='目前保存在這台裝置。'
+}
+function manage75(erase,reset){
+ return '<details class="manage75"><summary>管理檔案</summary><p>刪除會移除所選小孩的所有年級進度。</p>'+(reset?playerTools():'')+erase+'</details>'
 }
 function localPlayer(n){
  try{return profiles67.read(localStorage.getItem(profileKey(n)))}catch{return {grade:0,saves:[]}}
@@ -96,7 +104,7 @@ function initFamily(){
 }
 
 function playerTools(){
- if(b)return '<p>回小屋後，可以輸入兌換碼或重置帳號。</p>';
+ if(b)return '<p>回小屋後，可以輸入兌換碼或重置進度。</p>';
  return '<details class="reset65"><summary>重置進度</summary><p>只會清除「'+escapeName(currentPlayer().name)+'」的遊戲進度。</p>'+action('resetChild','重置帳號','','caution')+'</details>'
 }
 // Idempotent content grants, applied on load to opted-in profiles. Never add

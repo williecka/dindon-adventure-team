@@ -49,7 +49,7 @@ window.startQuestSync=function(){
  dirty=active.snapshot!==sent;
  if(dirty)draft();else localStorage.removeItem(draftKey(active.slot))
  }
- paint('進度已自動同步到雲端')
+ paint('已同步到雲端')
  }catch(e){fail(e)}finally{busy=null}
  })();
  return busy
@@ -67,27 +67,36 @@ window.startQuestSync=function(){
  const btn=(a,label,idx='',primary=false)=>`<button class="action ${primary?'primary':''}" data-sync="${a}" data-num="${idx}">${label}</button>`;
  function render(){
  const box=$('cloudBox');if(!box)return;
- box.innerHTML=`<h3>${ticket?'雲端小孩檔案':'家長登入'}</h3><p id="syncStatus" role="status"></p>`;
- paint(status);
- if(!ticket){box.innerHTML+='<p>登入後選擇小孩檔案，進度會自動同步。</p>'+btn('login','使用 Google 登入','',true);return}
- if(!account){box.innerHTML+=btn('refresh','重新連線',0,true);return}
- if(!active)box.innerHTML+='<p>選擇或新增小孩檔案後，進度會自動同步到雲端。</p>';
- box.innerHTML+=players.map(p=>`<div class="player">${art(p.avatar,1)}<b>${escapeName(p.nickname)}</b>${active?.slot===p.slot?'<span class="current">遊玩中</span>':btn('load','切換檔案',p.slot)}<small>上次同步 <time id="syncTime${p.slot}">${syncTime(p.updated)}</time></small></div>`).join('');
- if(players.length)box.innerHTML+='<details class="erase74"><summary>刪除小孩檔案</summary>'+players.map(p=>btn('erase','刪除 '+escapeName(p.nickname),p.slot)).join('')+'</details>';
- if(active)box.innerHTML+=action('vPrivacy','學習統計與隱私');
- if(players.length<3)box.innerHTML+=btn('new','＋ 新增小孩檔案','',true)+(!active?btn('copy','複製目前本機進度'):'');
- if(blocked)box.innerHTML+=btn('conflict','保留備份或讀取雲端');
-
- box.innerHTML+=btn('logout','登出冒險隊');
+ const expanded=box.querySelector('.manage75')?.open;
+ const auth=box.querySelector('.erase74')?.open;
+ const hint='<div id="syncStatus" role="status"></div>';
+ if(!ticket){
+  box.innerHTML='<div class="auth75"><b>家長登入</b><p>'+(active?'請重新登入原帳號，以繼續同步。':'登入後選擇或建立雲端檔案，就能換裝置繼續玩。')+'</p>'+btn('login','使用 Google 登入','',true)+hint+'</div>';paint(status);return
+ }
+ if(!account){box.innerHTML=hint+btn('refresh','重新連線',0,true);paint(status);return}
+ const cards=players.map(p=>{
+  const current=p.slot===active?.slot;
+  const time='<small><time id="syncTime'+p.slot+'">'+syncTime(p.updated)+'</time></small>';
+  return profile75(p.avatar,p.nickname,time,current,current?'<strong>遊玩中</strong>':btn('load','切換',p.slot))
+ }).join('');
+ const erase=players.length?'<details class="erase74"><summary>刪除小孩檔案</summary>'+players.map(p=>btn('erase','刪除 '+escapeName(p.nickname),p.slot)).join('')+'</details>':'';
+ box.innerHTML='<h3>雲端小孩檔案 <small>'+players.length+' / 3</small></h3>'+hint+
+ (blocked?btn('conflict','保留備份或讀取雲端'):'')+
+ (active?'':players.length?'<p>選一份檔案繼續玩。</p>':'<p>先建立第一份雲端檔案，也可以複製目前的本機進度。</p>')+cards+
+ (players.length<3?'<div class="add75">'+btn('new','＋ 新增小孩檔案','',true)+(!active?btn('copy','複製本機進度'):'')+'</div>':'')+
+ (players.length?manage75(erase,!!active):'')+'<div class="exit75">已登入 Google'+btn('logout','登出')+'</div>';
+ if(expanded&&box.querySelector('.manage75'))box.querySelector('.manage75').open=true;
+ if(auth&&box.querySelector('.erase74'))box.querySelector('.erase74').open=true;
+ paint(status)
  }
  function panelCloud(){
- optionsFrame65('family','<section id="cloudBox"></section>'+(active?playerTools():''));
+ optionsFrame65('family','<div class="family75"><section id="cloudBox"></section></div>');
  render();
- if(active&&ticket){
+ if(account&&ticket){
  const parent=account,box=$('cloudBox');
  call('list').then(r=>{
  if(parent!==account||r.owner!==parent||box!==$('cloudBox'))return;
- if(!dirty&&!switching){players=r.players;render()}
+ if(!dirty&&!switching&&JSON.stringify(players)!==JSON.stringify(r.players)){players=r.players;render()}
  }).catch(()=>{})
  }
  }
@@ -131,7 +140,7 @@ window.startQuestSync=function(){
  if(blocked){fail({code:409});panelCloud()}
  else if(dirty)await flush();
  else{
-  paint('進度會自動同步到雲端');
+  paint('已同步到雲端');
   if(recovered||!restoring)notice(recovered?'未同步草稿無法讀取，已在本機另存備份。已開啟雲端進度。':'換 '+r.nickname+' 出發！')
  }
  }
@@ -140,7 +149,7 @@ window.startQuestSync=function(){
  if(active){blocked=false;await flush();if(!dirty)paint('進度會自動同步到雲端');panelCloud();return}
  const last=sessionStorage.getItem(activeKey);
  if(last!==null&&!active&&players.some(p=>String(p.slot)===last))await openSlot(+last);
- else{if(restoring)loadGrade(data.grade,false);paint('已登入');familyPanel()}
+ else{if(restoring)loadGrade(data.grade,false);paint('');familyPanel()}
  }
  function detach(){
  lock();active=null;dirty=blocked=false;clearTimeout(delay);sessionStorage.removeItem(activeKey);

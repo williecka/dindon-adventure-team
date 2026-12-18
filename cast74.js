@@ -1,4 +1,5 @@
 'use strict';
+const royalSpirit=new Image();royalSpirit.src='dragon75.webp';
 // Coordinates follow the two actors. The skill preview calls this same renderer.
 function cast74(cv,k,n,armed,ms,box,alive=()=>true){
  const ctx=cv.getContext('2d'),start=performance.now(),stamp=cv.stamp=Symbol();
@@ -14,12 +15,82 @@ function cast74(cv,k,n,armed,ms,box,alive=()=>true){
  const line=(pts,w,c)=>{ctx.beginPath();ctx.moveTo(...pts[0]);pts.slice(1).forEach(a=>ctx.lineTo(...a));stroke(w,c)};
  const poly=(p,c)=>{ctx.beginPath();p.forEach(v=>ctx.lineTo(...v));ctx.closePath();ctx.fillStyle=c;ctx.fill()};
  const ring=(x,y,rx,ry,w,c,rot=0,from=0,span=tau)=>{ctx.beginPath();ctx.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),rot,from,from+span);stroke(w,c)};
+ function regal(t){
+  const launch=clamp((t-.12)/.46),speed=launch*launch*(3-2*launch),hit=clamp((t-.55)/.45);
+  const head=90+343*speed,alt=-39*Math.sin(pi*speed);
+  const palette=['#38dfff','#d1b9ff','#76ed9e','#ffd76c','#ff673b'];
+  const fade=alpha=>ctx.globalAlpha*=clamp(alpha);
+  const slash=(x,y,rotation,progress)=>{
+   at(x,y,rotation,()=>{
+    ctx.save();fade((1-progress)*2);
+    for(const [radius,width,tint] of [[195,32,'#ffb02c52'],[195,17,'#ffbb39'],[196,7,'#fff9ca'],[209,2,'white']]){
+     const arc=Math.min(1,progress*3)*1.94;
+     ring(-188,0,radius,radius, width*(1-progress*.5),tint,0,-1+progress*.28,arc)
+    }
+    ctx.restore()
+   })
+  };
+  ctx.save();
+  const shade=ctx.createRadialGradient(204,0,12,204,0,306);shade.addColorStop(0,'#091331');shade.addColorStop(.62,'#091331ba');shade.addColorStop(1,'#09133100');
+  ctx.fillStyle=shade;fade(.62*clamp(t*8)*clamp((1-t)*4));ctx.scale(1,.48);ctx.fillRect(-110,-310,640,620);ctx.restore();
+  ctx.save();fade((.46-t)*4);
+  aura(36,4,154,154,'#ffbb32');
+  const r=65+33*Math.sin(pi*t*2);
+  for(let i=0;i<5;i++){
+   const theta=t*9+i*tau/5;
+   ring(36,4,r,r,3,gold,0,theta+.12,tau/5-.24);
+   at(36+Math.cos(theta)*r,4+Math.sin(theta)*r,theta,()=>{
+    poly([[-14,0],[0,-11],[14,0],[0,11]],'#ffec86');
+    poly([[-9,0],[0,-8],[9,0],[0,8]],palette[i]);line([[-4,0],[0,-4],[5,0]],2,'white')
+   })
+  }
+  ctx.restore();
+  ctx.save();fade((t-.095)*8);fade((.73-t)*7);
+  for(let j=0;j<5;j++){
+   const pts=Array.from({length:29},(_,m)=>{
+    const z=m/28,a=t*13+j*tau/5+z*4;
+    return [z*head,(1-z)*Math.sin(a)*87+z*alt+12*Math.sin(pi*z)]
+   });
+   line(pts,10,'#ffc14245');line(pts,j===k?5:2.3,j===k?light:'#ffed96')
+  }
+  at(head,alt,Math.sin((speed-.44)*pi)*.14,()=>{
+   const width=armed?412:448;
+   aura(-98,2,161,87,'#ffb526');
+   if(royalSpirit.naturalWidth)ctx.drawImage(royalSpirit,-width,-width/3,width,width*2/3);
+   else ring(-100,0,70,65,9,gold);
+   ctx.globalCompositeOperation='screen';aura(-40,14,48,34,'#ffc83b')
+  });
+  ctx.restore();
+  if(armed&&t>.35&&t<.8){
+   const p=clamp((t-.36)/.34),s=p*p*(3-2*p);
+   ctx.save();fade((t-.35)*10);fade((.8-t)*7);
+   at(166+83*s,-58+70*s,-1.27+2.16*s,()=>{
+    aura(100,0,212,50,'#ffc039');
+    if(kingBlade.naturalWidth)ctx.drawImage(kingBlade,-70,-56,334,112)
+   });
+   ctx.restore()
+  }
+  if(t>.49)slash(380,0,-.65,clamp((t-.49)/.42));
+  if(armed&&t>.56)slash(397,0,.82,clamp((t-.56)/.4));
+  if(hit>0){
+   const rad=145*ease(hit);
+   ctx.save();ctx.globalCompositeOperation='screen';
+   aura(390,0,165*(1-hit)+1,141*(1-hit)+1,gold);
+   ring(390,0,rad,rad,5*(1-hit),light);
+   for(let i=0;i<39;i++)at(390,0,i*2.4,()=>{
+    const d=rad*(.43+(i*61%100)/107);
+    oval(d,(i%3-1)*6,(1-hit)*(8+i%20),2.3,i%4===0?light:'#ffe9a5')
+   });
+   ctx.restore()
+  }
+ }
  function frame(now){
   if(cv.stamp!==stamp||!cv.isConnected||!alive())return;
   const t=clamp((now-start)/ms),p=ease((t-.19)/.39),hit=clamp((t-.55)/.45),a=clamp(t/.1)*clamp((1-t)/.26);
   ctx.clearRect(0,0,cv.width,cv.height);
   if(t>=1){if(box)cv.remove();return}
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(size,size);ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=a;
+  if(n===4){regal(t);ctx.restore();requestAnimationFrame(frame);return}
   const z=390*p,boost=1+.06*n+(armed?.13:0);
   // Cast wind-up and nested rotating weapon seals
   const r=(27+n*6)*(1+Math.sin(t*pi*1.3)*.5);
@@ -48,23 +119,7 @@ function cast74(cv,k,n,armed,ms,box,alive=()=>true){
     if(d<z)line([[Math.max(0,d-15-i*2),dy],[d,dy*.88]],1+i%3,gold)
    }ctx.restore();
    ctx.shadowColor=mid;ctx.shadowBlur=5;
-   if(n===4){
-    // Five orbital jewels converge on the sword's path.
-    for(let i=0;i<5;i++){
-     const th=t*10+i*tau/5,dy=Math.sin(th)*83*(1-p*.8);
-     const color=['#38dfff','#ecd0ff','#6eee89','#ffca42','#ff562a'][i];
-     ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(z*.5,dy*2,z,dy*.24);stroke(3,gold);
-     aura(z,dy*.24,20,20,color)
-    }
-    if(armed&&kingBlade.naturalWidth)at(280,-26,(-1.22+ease((t-.24)/.37)*1.95),()=>{
-     aura(58,0,210,54,'#ffba32');ctx.drawImage(kingBlade,-72,-46,316,104)
-    });
-    if(p>.6){ctx.shadowColor=mid;ctx.shadowBlur=16;
-     for(const [w,c] of [[60,'#ffa90955'],[26,'#ffca39'],[11,'#fffce4']]){
-      ctx.beginPath();ctx.moveTo(152,-132);ctx.quadraticCurveTo(470,-45,418,132);stroke(w,c)
-     }
-    }
-   }else if(n===1&&k!==3){
+   if(n===1&&k!==3){
     // Hatchlings carry a single elemental crest. Fitted armor releases a second ring.
     at(z,Math.sin(pi*p)*-37,t*10,()=>{
      aura(0,0,84,84,mid);

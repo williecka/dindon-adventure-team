@@ -15,7 +15,7 @@ function animateTurn({hit,loss,bonus,reduced,revived,skill,drain,effect}){
  const token=++fxToken,root=$('fx'),back=loss||reduced;
  const nextButton=$('feedback').querySelector('button');
  const frames=data.motion?1:0;
- const speed=hit&&back?930:1170;
+ const speed=hit&&S.form===4?(back?1480:1790):hit&&back?930:1170;
  const wait=(t,f)=>{if(!frames)f();else setTimeout(()=>{if(token===fxToken)f()},t)};
  flight=true;nextButton.disabled=true;
  $('intent').replaceChildren();
@@ -35,8 +35,8 @@ function animateTurn({hit,loss,bonus,reduced,revived,skill,drain,effect}){
  const source=retaliation?'enemy':'hero',target=retaliation?'hero':'enemy';
  $(source).classList.remove('ouch');$(source).classList.add('attack');
  if(retaliation)report(skill||wilds[b.enemy][1],true);
- if(frames)burst(root,retaliation?5+wilds[b.enemy][2]:S.hero,speed,token,retaliation?skill:null);
- wait(speed*.57,()=>{
+ if(frames)burst(root,retaliation?5+wilds[b.enemy][2]:S.hero,retaliation&&hit?930:speed,token,retaliation?skill:null);
+ wait(retaliation&&hit?530:speed*.57,()=>{
  $(source).classList.remove('attack');
  if(!retaliation||loss)$(target).classList.add('ouch');
  let num=document.createElement('b');num.className=retaliation?'bad':'';num.textContent=retaliation?(loss?'−'+loss:'擋'):'−'+hit;root.append(num);
@@ -54,7 +54,7 @@ function animateTurn({hit,loss,bonus,reduced,revived,skill,drain,effect}){
  if(hit){report(activeSkill());cast(false)}
  if(back)wait(hit?speed:0,()=>cast(true));
  if(!back&&!hit)report('再試試看！');
- wait(speed*(Number(!!hit)+Number(!!back)),()=>{flight=false;nextButton.disabled=false;if(!pop.open)nextButton.focus({preventScroll:true})})
+ wait(hit&&back?speed+930:speed,()=>{flight=false;nextButton.disabled=false;if(!pop.open)nextButton.focus({preventScroll:true})})
 }
 
 // Draw the effect in the free space between the actors, in units of the available sprite height.

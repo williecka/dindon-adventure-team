@@ -26,3 +26,7 @@ jobs:
           BROWSER_CHANNEL: chrome
       - name: Verify public release and management boundaries
         run: node release-check.cjs
+      - name: Verify family, notebook, independent gear preview and skills
+        run: node panels-check.cjs
+        env:
+          BROWSER_CHANNEL: chrome

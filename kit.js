@@ -5,7 +5,7 @@ const specialty=(i=S.hero,n=S.form)=>n<1?-1:n===4?15:3*i+n-1;
 const houseId=()=>S.form===4?5:S.hero;
 const homeScene=i=>(i===5?'team':crew[i][0])+'-arena.webp';
 const partner=()=>S.form===4?'五龍王':H[1];
-const activeSkill=()=>worn(specialty())?special().title:S.form===4?'五行星光':skills[S.hero];
+const activeSkill=()=>S.form===4?(worn(specialty())?'擎天龍王斬':'金龍破曉'):worn(specialty())?special().title:skills[S.hero];
 const worn=(id)=>S.kit[id]===2;
 const dinoNames=['湧泉波紋鎧','金角星鑽鎧','翠葉幸運鎧','琥珀岩盾鎧','焰羽鳳凰鎧'];
 const vehicleNames=['海龍浪潮炮','星環螺旋鑽','翠藤龍爪','琥珀龍牙鏟','赤焰鳳凰翼'];

@@ -9,7 +9,7 @@ function audioSettings66(){
  const options=[['music','首頁音樂'],['effects','遊戲音效'],['voice','自動朗讀'],['slow','慢速朗讀']];
  const rows=options.map(([key,title])=>'<button class="toggle65" role="switch" aria-checked="'+!!data[key]+'" data-act="channel66" data-channel="'+key+'"><span>'+title+'</span><b>'+(data[key]?'開':'關')+'</b></button>').join('');
  const id=houseId();
- optionsFrame65('audio66','<div class="tune66">'+'<img src="'+asset(id===5?0:id,id===5?4:1)+'" alt="">'+'<div><small>'+cabinNames[id]+'</small>《'+themeNames66[id]+'》</div></div><div class="toggles65">'+rows+'</div><p class="hint65">音樂只在首頁播放。關閉自動朗讀後，仍可點題目或選項的喇叭聽一次。</p><p class="hint65">設定會自動儲存。</p>')
+ optionsFrame65('audio66','<div class="tune66">'+'<img src="'+asset(id===5?0:id,id===5?4:1)+'" alt="">'+'<div><small>'+cabinNames[id]+'</small>《'+themeNames66[id]+'》</div></div><div class="toggles65">'+rows+'</div><p class="hint65">音樂只在首頁播放。關閉自動朗讀後，仍可點題目或選項的喇叭聽一次。</p>')
 }
 function settings(){
  const kid=currentPlayer();
@@ -19,9 +19,8 @@ function settings(){
  optionsFrame65('settings',profile+'<div class="toggles65">'+'<button class="toggle65" data-act="audio66"><span>音樂、音效與朗讀</span><strong>設定 ›</strong></button>'+toggle('motion','戰鬥動畫',data.motion)+(!b?toggle('adaptive','智慧難度',!data.fixed):'')+'</div>'+
  (b?'':'<p class="hint65">智慧難度會依最近 10 題的表現調整練習。</p>')+
  parentTimer.settingsRow()+
- (b?'':'<div class="tools65">'+action('bookPage','學習報告',2)+action('coupon','兌換碼')+'</div>')+
- (b?action('vFeedback','回報這一題'):'<div class="tools65">'+action('vNews','冒險快報')+action('vFeedback','回報與許願')+'</div><a class="adminLink73" href="manage.html" target="_blank" rel="noopener">網頁管理中心 ↗</a>')+
- '<p class="hint65">'+(persistent?'變更會自動儲存':'目前無法儲存進度')+'</p>')
+ (b?action('vFeedback','回報這一題'):'<div class="quick75">'+action('coupon','兌換碼')+action('vNews','冒險快報')+action('vFeedback','回報與許願')+'</div>')+
+ (persistent?'':'<p role="alert" class="hint65">目前無法儲存進度</p>'))
 }
 function how65(){
  optionsFrame65('how65','<div class="guide65">'+

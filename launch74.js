@@ -11,14 +11,15 @@ const launch74=(()=>{
   const count=journal.values(journal.daily()).filter((n,i)=>n>=journal.targets[i]).length;
   const left=6-[0,1,2,3,4,5].filter(adventure73.done).length;
   const content=tasks?((left?tile('vGuide',art(0,1),'新手任務','跟沃特出發 · 已完成 '+(6-left)+' / 6',0):'')+tile('bookPage',icon('star'),'每日任務','今天已完成 '+count+' / 3',0)):
-   tile('bookPage',icon('book'),'怪物圖鑑','已發現 '+S.album.filter(Boolean).length+' / '+S.album.length,1)+tile('vDex',art(S.hero,1),'恐龍圖鑑','夥伴、招式與專屬裝備',0);
+   tile('bookPage',icon('book'),'怪物圖鑑','已發現 '+S.album.filter(Boolean).length+' / '+S.album.length,1)+tile('vDex',art(S.hero,1),'恐龍圖鑑','全型態試穿與招式預覽',0);
   panel(tasks?'任務':'圖鑑','<div class="menu74">'+content+'</div>'+action('close','回小屋'))
  }
  const updates=[
- ['7.4','新的任務與圖鑑','第一次出發可以請沃特帶路，也能自己探索。六個新手任務完成後，任務選單只保留每日任務。','恐龍和怪物各有一本圖鑑。恐龍圖鑑能試播目前穿戴的武器招式，五龍王的巨劍會跟著帶隊元素變化。','需要幫忙時，點小旗或到設定回報。家長可以加入說明和一張截圖。雲端自動同步，刪除小孩檔案需要家長再次確認。'],
- ['7.3','恐龍技能圖鑑','點選夥伴，再挑選恐龍、交通工具、機甲或五龍王。尚未解鎖的型態會顯示剪影和解鎖條件。','比較天生能力與專屬裝備。招式預覽不會扣金幣，也不會改變出動夥伴。'],
+ ['7.5','金龍破曉，擎天龍王斬','恐龍圖鑑可以欣賞全部型態。先試試五龍擎天王的金龍破曉，再穿戴五行擎天劍，看看擎天龍王斬。圖鑑試穿不會改變冒險小隊。','打開複習本，切換練習、學習報告及統計與隱私。每一科的待複習題數都會標在圖示旁。','家庭檔案會標出正在遊玩的小孩。重置與刪除移到管理檔案中。'],
+ ['7.4','新的任務與圖鑑','第一次出發可以請沃特帶路，也能自己探索。六個新手任務完成後，任務選單只保留每日任務。','恐龍和怪物各有一本圖鑑。恐龍圖鑑能試播武器招式，五龍王的巨劍會跟著帶隊元素變化。','需要幫忙時，點小旗或到設定回報。家長可以加入說明和一張截圖。雲端自動同步，刪除小孩檔案需要家長再次確認。'],
+ ['7.3','恐龍技能圖鑑','點選夥伴，再挑選恐龍、交通工具、機甲或五龍王。新版圖鑑已開放全部型態供預覽。','比較天生能力與專屬裝備。招式預覽不會扣金幣，也不會改變出動夥伴。'],
  ['7.1','沃特帶路','贏得第一場、認識夥伴、升級、布置小屋、複習和擊敗首領，每個任務都能獲得一次獎勵。','布置小屋能拿到星月夜燈。擊敗首領可以獲得首領勳章。'],
- ['7.0','回報與學習統計','答題畫面右上角的小旗可以回報題號、圖片、選項或朗讀問題。','家長可在家庭檔案決定是否分享這台裝置的學習統計。預設關閉，遊戲進度仍會自動同步。'],
+ ['7.0','回報與學習統計','答題畫面右上角的小旗可以回報題號、圖片、選項或朗讀問題。','家長可在複習本決定是否分享這台裝置的學習統計。預設關閉，遊戲進度仍會自動同步。'],
  ['6.9','首領的五枚印記','前五關各有不同主題，首領會依序考驗五種能力。答對就能蓋章，下次從下一種主題接著挑戰。','破甲後下次答對多打 2 點。解封能獲得 2 枚金幣，進階模式獲得 4 枚。']
  ];
  function news(){
@@ -85,7 +86,7 @@ const launch74=(()=>{
  async function send(i,go){
   const d=draft;if(!d||d.busy)return;
   if(!go&&i===0)return editor(d);
-  const text='v7.4 · '+grades[d.g]+' · '+subjects[d.s]+' '+stageName(d.stage)+' '+(d.hard?'進階':'一般')+' '+d.qid+' · '+d.topics[d.category]+'\n'+d.note;
+  const text='v7.5 · '+grades[d.g]+' · '+subjects[d.s]+' '+stageName(d.stage)+' '+(d.hard?'進階':'一般')+' '+d.qid+' · '+d.topics[d.category]+'\n'+d.note;
   const signed=syncAgent?.signedIn;
   if(!go)return panel('確認回報','<div class="report74"><p class="message74">'+escapeName(text)+'</p>'+(d.photo?'<img src="'+d.photo+'" alt="附圖">':'')+'<p>'+(signed?'只有管理員能查看內容。保留最多 90 天。':'需要登入家長 Google 帳號才能上傳。可先複製文字，附圖不會傳送。')+'</p></div><div class="bottomActions">'+action('vReason','繼續編輯',0)+action('vSend',signed?'確認送出':'複製文字',0,'primary')+'</div>');
   if(!signed){await navigator.clipboard.writeText(text);return notice('已複製文字。')}

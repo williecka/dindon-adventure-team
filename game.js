@@ -186,15 +186,25 @@ function buy(a,i,confirmed=false){
 }
 
 
-function review(){
- const rows=[],seen=new Set();
- track.miss.forEach((id,i)=>{
- const t=lesson(id,g);
- if(seen.has(t.topic))return;seen.add(t.topic);
- const text=t.word||t.draw?t.topic:t.topic+'<small>'+describe(t.a)+' · '+t.why+'</small>';
- rows.push('<div class="item"><div>'+text+'</div>'+(t.draw&&!t.listen?'':action('listen',icon('sound'),i))+'</div>')
+function notebook75(page,body,footer=''){
+ const tab=[['review','練習'],['bookPage','學習報告'],['vPrivacy','統計與隱私']];
+ const nav=tab.map(([a,t],i)=>'<button data-act="'+a+'" data-i="'+(i===1?2:0)+'" '+(page===i?'aria-current="page"':'')+'>'+t+'</button>').join('');
+ panel('複習本','<div class="notebook75"><div class="switch65">'+nav+'</div>'+body+'</div><div class="bottomActions">'+(footer||action('close','完成','','primary'))+'</div>')
+}
+function review(s=subject){
+ const rows=[],seen=new Set(),path=pathFor(s);
+ path.miss.forEach((id,i)=>{
+  const t=lesson(id,g);
+  if(seen.has(t.topic))return;seen.add(t.topic);
+  const visual=t.line?line63(t):t.photo?token(t.photo-1):t.sequence?t.sequence.map(v=>v in pictures?token(pictures[v]):v).join(' '):'';
+  const text=t.word||t.draw?t.topic:t.topic+(visual?'<span class="pic75">'+visual+'</span>':'')+'<small>答案　'+describe(t.a)+'</small>'+(t.why&&t.why!==t.a?'<small>'+t.why+'</small>':'');
+  rows.push('<div class="item"><div>'+text+'</div>'+(t.draw&&!t.listen?'':action('listen',icon('sound'),i))+'</div>')
  });
- panel('複習本',tabs('reviewSubject',subject)+'<p>在同區冒險時可能遇到錯題。也可以在這裡複習，答對就能移除。</p><div class="row">'+(track.miss.length?action('practice','複習 '+Math.min(track.miss.length,10)+' 題','','primary'):'')+action('exam','十題小測驗')+'</div><p>'+subjects[subject]+'測驗最佳成績 '+track.record+' / 10</p>'+(rows.join('')||'<div class="result">'+dressed(S.hero,S.form)+'<p>目前沒有錯題！</p></div>'))
+ const choices=subjects.map((name,i)=>action('reviewSubject',tile(i)+name+(pathFor(i).miss.length?'<sup>'+pathFor(i).miss.length+'</sup>':''),i,i===s?'selected':'')).join('');
+ const head='<div class="focus75" data-focus="'+s+'"><b>'+grades[g]+' · '+subjects[s]+'</b><span>測驗最佳 '+path.record+' / 10</span></div>';
+ const blank='<div class="noMiss75">'+art(0,1)+'<div><b>目前沒有錯題！</b><p>來試試十題小測驗吧。</p></div></div>';
+ const footer=(path.miss.length?action('practice','複習 '+Math.min(path.miss.length,10)+' 題','','primary'):'')+action('exam','十題小測驗','',path.miss.length?'':'primary');
+ notebook75(0,'<div class="subjects">'+choices+'</div>'+head+(rows.length?'<p>有 '+path.miss.length+' 題待複習，答對就能移除。</p>'+rows.join(''):blank),footer);
  if(junior64())pop.querySelectorAll('.item>div').forEach(mark64)
 }
 const taiwanClips=Object.create(null);
@@ -380,7 +390,8 @@ document.addEventListener('click',e=>{
  if(a==='pickGrade')return gradesPanel(i);
  if(a==='switch'){const chosen=subject;loadGrade(i);selectSubject(chosen);return mapPanel()}
  if(a==='openMap'){home();return mapPanel()}
- if(a==='subject'||a==='reviewSubject'){selectSubject(i);return a==='subject'?mapPanel():review()}
+ if(a==='reviewSubject')return review(i);
+ if(a==='subject'){selectSubject(i);return mapPanel()}
  if(a==='map'||a==='world')return mapPanel(a==='world'?i:b?.world);
  if(a==='restart'&&i<=track.stage)return start(i);
  if(a==='hard'){S.hard=!S.hard;save();const pos=pop.scrollTop;mapPanel(worldChoice,stepChoice);pop.scrollTop=pos;return}
@@ -403,7 +414,9 @@ document.addEventListener('click',e=>{
  if(a==='growHero'&&maxForm(i))return shop(1,0,false,i);
  if(['evolve','approveGrowth','useForm'].includes(a))return growthAction(a,i);
  if(a==='review')return review();
- if(a==='listen'){const t=lesson(track.miss[i],g);if(junior64()&&t.listen)return play63([...t.listen,'答案是。',...response64(t,true).slice(1)],true);return readAloud(t,true)}
+ const page75=pop.open&&pop.querySelector('.focus75');
+ if(page75&&(a==='practice'||a==='exam'))selectSubject(+page75.dataset.focus);
+ if(a==='listen'){const t=lesson((page75?pathFor(+page75.dataset.focus):track).miss[i],g);if(junior64()&&t.listen)return play63([...t.listen,'答案是。',...response64(t,true).slice(1)],true);return readAloud(t,true)}
  if(a==='practice')return start(track.stage,'review',mix(track.miss).slice(0,10));
  if(a==='exam'){
  const ids=Array.from({length:10},()=>deal(subject,g,S.hard,track));
