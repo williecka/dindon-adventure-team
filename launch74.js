@@ -1,0 +1,112 @@
+'use strict';
+const launch74=(()=>{
+ const completed=()=>[0,1,2,3,4,5].every(adventure73.done);
+ const flag=()=>data.guided74||data.fullUnlock||completed()||S.clears||S.tasks73;
+ function welcome(){
+  if(!S||b||game.inert||pop.open||flag()||syncAgent?.restoring||unreadable67.has(profileKey())||data.limit?.until<=Date.now())return;
+  panel('歡迎加入龍咚冒險隊！','<div class="welcome74">'+art(0,1)+'<h3>我是沃特！要我帶你玩嗎？</h3><p>我會帶你選第一關、認識夥伴，還能一起布置小屋。之後也能從「任務」找到我。</p></div><div class="bottomActions">'+action('vNo74','先自己玩')+action('vYes74','請沃特帶路','','primary')+'</div>',true)
+ }
+ const tile=(a,img,name,caption,k)=>action(a,'<span>'+img+'</span><span><b>'+name+'</b><small>'+caption+'</small></span><em>›</em>',k,'tile74');
+ function menu(tasks){
+  const count=journal.values(journal.daily()).filter((n,i)=>n>=journal.targets[i]).length;
+  const left=6-[0,1,2,3,4,5].filter(adventure73.done).length;
+  const content=tasks?((left?tile('vGuide',art(0,1),'新手任務','跟沃特出發 · 已完成 '+(6-left)+' / 6',0):'')+tile('bookPage',icon('star'),'每日任務','今天已完成 '+count+' / 3',0)):
+   tile('bookPage',icon('book'),'怪物圖鑑','已發現 '+S.album.filter(Boolean).length+' / '+S.album.length,1)+tile('vDex',art(S.hero,1),'恐龍圖鑑','夥伴、招式與專屬裝備',0);
+  panel(tasks?'任務':'圖鑑','<div class="menu74">'+content+'</div>'+action('close','回小屋'))
+ }
+ const updates=[
+ ['7.4','新的任務與圖鑑','第一次出發可以請沃特帶路，也能自己探索。六個新手任務完成後，任務選單只保留每日任務。','恐龍和怪物各有一本圖鑑。恐龍圖鑑能試播目前穿戴的武器招式，五龍王的巨劍會跟著帶隊元素變化。','需要幫忙時，點小旗或到設定回報。家長可以加入說明和一張截圖。雲端自動同步，刪除小孩檔案需要家長再次確認。'],
+ ['7.3','恐龍技能圖鑑','點選夥伴，再挑選恐龍、交通工具、機甲或五龍王。尚未解鎖的型態會顯示剪影和解鎖條件。','比較天生能力與專屬裝備。招式預覽不會扣金幣，也不會改變出動夥伴。'],
+ ['7.1','沃特帶路','贏得第一場、認識夥伴、升級、布置小屋、複習和擊敗首領，每個任務都能獲得一次獎勵。','布置小屋能拿到星月夜燈。擊敗首領可以獲得首領勳章。'],
+ ['7.0','回報與學習統計','答題畫面右上角的小旗可以回報題號、圖片、選項或朗讀問題。','家長可在家庭檔案決定是否分享這台裝置的學習統計。預設關閉，遊戲進度仍會自動同步。'],
+ ['6.9','首領的五枚印記','前五關各有不同主題，首領會依序考驗五種能力。答對就能蓋章，下次從下一種主題接著挑戰。','破甲後下次答對多打 2 點。解封能獲得 2 枚金幣，進階模式獲得 4 枚。']
+ ];
+ function news(){
+  panel('冒險快報','<div class="news74">'+updates.map(([v,t,...notes],i)=>'<details '+(!i?'open':'')+'><summary><b>v'+v+'</b> '+t+'</summary>'+notes.map(n=>'<p>'+n+'</p>').join('')+'</details>').join('')+'</div><div class="bottomActions">'+action('close','看完了','','primary')+'</div>')
+ }
+ const localTools=()=>'<details class="erase74"><summary>刪除本機小孩檔案</summary>'+family.players.map((p,i)=>action('vErase74','刪除 '+escapeName(p.name),i)).join('')+'</details>';
+ const warning=n=>'<p>將永久刪除「<b>'+escapeName(n)+'</b>」所有年級的進度、畫作和備份。其他小孩的進度會保留。</p><label>輸入完整暱稱確認<input class="toolInput" maxlength="12" autocomplete="off" id="remove74"></label>'+action('family','取消');
+ function erase(i,yes){
+  if(syncAgent?.signedIn||b||!family.players[i])return;
+  const p=family.players[i];
+  if(!yes)return panel('刪除本機檔案',warning(p.name)+action('vDelete74','確定永久刪除',i,'caution'));
+  if($('remove74')?.value!==p.name)return notice('請輸入完整暱稱。');
+  const k=profileKey(i),players=family.players.map((v,j)=>({...v,slot74:v.slot74??j})).filter((_,j)=>j!==i);
+  if(!players.length)players.push({name:'小隊員',icon:0,storage:crypto.randomUUID()});
+  const next={players,current:i===family.current?0:family.current-Number(i<family.current)};
+  changePlayer(next);
+  if(family!==next)return;
+  localStorage.removeItem(k);localStorage.removeItem(k+'-recovery73');unreadable67.delete(k);
+  notice('已刪除指定的本機檔案。')
+ }
+ function act(a,i){
+  if(b)return false;
+  if(a==='vNo74'||a==='vYes74'){
+   data.guided74=true;data.skip74=a==='vNo74';save();home();
+   if(!data.skip74)document.querySelector('.tip73')?.click()
+  }else if(a==='vTasks'||a==='vBooks')menu(a==='vTasks');
+  else if(a==='vErase74'||a==='vDelete74')erase(i,a==='vDelete74');
+  else return false;
+  return true
+ }
+ let draft;
+ function feedback(m,topics){
+  const d=draft={...m,category:m.qid?0:6,photo:'',note:'',topics};
+  editor(d)
+ }
+ function editor(d){
+  panel(d.qid?'回報這一題':'回報與許願','<div class="report74"><strong>'+grades[d.g]+' · '+subjects[d.s]+' '+stageName(d.stage)+' · '+(d.hard?'進階':'一般')+(d.qid?' · '+escapeName(d.qid):'')+'</strong><label>想告訴我們什麼？<select id="topic74">'+d.topics.map((v,i)=>'<option value="'+i+'" '+(i===d.category?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>意見或想法<textarea rows="4" maxlength="600" id="note74" placeholder="例如：我選了紅色的蘋果，但語音說是香蕉。"></textarea></label><small id="count74"></small><label class="file74">＋ 附一張圖片<input type="file" accept="image/png,image/jpeg,image/webp" id="file74"></label><div id="preview74"></div><p>請家長一起檢查，避免出現真實姓名、臉部、學校或聯絡資料。圖片只會在確認送出後上傳。</p><p id="err74" role="status"></p></div><div class="bottomActions">'+action('close','取消')+action('vReason','預覽回報',1,'primary')+'</div>');
+  const update=()=>{d.note=$('note74').value;$('count74').textContent=d.note.length+' / 600'};
+  $('note74').value=d.note;update();$('note74').oninput=update;
+  $('topic74').onchange=e=>d.category=+e.target.value;
+  const preview=()=>{
+   const div=$('preview74');div.replaceChildren();
+   if(!d.photo)return;
+   const image=new Image(),remove=document.createElement('button');image.src=d.photo;image.alt='附圖預覽';remove.className='action';remove.textContent='移除圖片';
+   remove.onclick=()=>{d.photo='';$('file74').value='';preview()};div.append(image,remove)
+  };preview();
+  $('file74').onchange=async e=>{
+   const file=e.target.files[0],err=$('err74');if(!file)return;
+   d.busy=true;err.textContent='正在處理圖片…';d.photo='';preview();
+   try{
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>12*1024*1024)throw Error();
+    const img=await createImageBitmap(file);
+    const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+    for(const size of [1200,960,720,540]){
+     let s=Math.min(1,size/Math.max(img.width,img.height));cv.width=Math.max(1,Math.round(img.width*s));cv.height=Math.max(1,Math.round(img.height*s));
+     ctx.fillStyle='white';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);
+     const url=cv.toDataURL('image/jpeg',.8);if(url.length<355000){d.photo=url;break}
+    }
+    img.close();if(!d.photo)throw Error();
+    if(err.isConnected){preview();err.textContent=''}
+   }catch{err.textContent='請改選 12 MB 以內的 JPG、PNG 或 WebP 圖片。'}finally{d.busy=false}
+  }
+ }
+ async function send(i,go){
+  const d=draft;if(!d||d.busy)return;
+  if(!go&&i===0)return editor(d);
+  const text='v7.4 · '+grades[d.g]+' · '+subjects[d.s]+' '+stageName(d.stage)+' '+(d.hard?'進階':'一般')+' '+d.qid+' · '+d.topics[d.category]+'\n'+d.note;
+  const signed=syncAgent?.signedIn;
+  if(!go)return panel('確認回報','<div class="report74"><p class="message74">'+escapeName(text)+'</p>'+(d.photo?'<img src="'+d.photo+'" alt="附圖">':'')+'<p>'+(signed?'只有管理員能查看內容。保留最多 90 天。':'需要登入家長 Google 帳號才能上傳。可先複製文字，附圖不會傳送。')+'</p></div><div class="bottomActions">'+action('vReason','繼續編輯',0)+action('vSend',signed?'確認送出':'複製文字',0,'primary')+'</div>');
+  if(!signed){await navigator.clipboard.writeText(text);return notice('已複製文字。')}
+  const {topics,busy,...body}=d;
+  await syncAgent.api('feedback',{...body,slot:syncAgent.current?.slot??0});
+  draft=null;
+  if(pop.open&&pop.querySelector('[data-act=vSend]'))panel('收到囉！','<p>已送到管理中心，謝謝你告訴我們！</p>'+action('close',b?'回到挑戰':'完成','','primary'))
+ }
+ return {news,welcome,act,feedback,send,localTools,warning}
+})();
+window.inspect74=x=>{
+ if(x.qid){
+ const t=lesson(x.qid,x.g);
+ return t?[x.qid,t.prompt||t.mode||t.topic,(t.line||[]).map(n=>n?namesForPics[n-1]:'？').join(' '),(t.choices||[]).join(' ／ '),'答案 '+t.a,t.why].filter(Boolean).join('\n'):'這個版本找不到該題。'
+ }
+ const all=library(x.s,x.g,!!x.hard).concat(x.hard?worlds.flatMap((_,w)=>bridgeRows(x.s,x.g,w)):[]);
+ const map=new Map();
+ for(const t of all){
+ const sig=JSON.stringify([t.prompt,t.mode,t.model,t.seedGrid,t.line,t.listen,t.photo,t.look,t.sequence,t.split,t.remove,t.a]);
+ if(!map.has(sig))map.set(sig,[]);map.get(sig).push(t.id)
+ }
+ const dup=[...map.values()].filter(v=>v.length>1);
+ return '相似題候選 '+dup.length+' 組\n'+dup.slice(0,80).map(ids=>ids.join('、')).join('\n')
+};

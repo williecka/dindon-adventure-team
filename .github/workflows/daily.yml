@@ -1,0 +1,24 @@
+name: Daily operations report
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/daily.yml']
+permissions:
+  id-token: write
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Request the previous Taipei day without downloading any player data
+        shell: bash
+        run: |
+          set -euo pipefail
+          url=https://dinodonislands.com/quest/tick
+          token=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$url" | jq -er '.value')
+          echo "::add-mask::$token"
+          curl -fsS --retry 2 -H "Authorization: Bearer $token" -X POST "$url" -o /dev/null
+

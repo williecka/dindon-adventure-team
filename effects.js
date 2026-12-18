@@ -15,7 +15,7 @@ function animateTurn({hit,loss,bonus,reduced,revived,skill,drain,effect}){
  const token=++fxToken,root=$('fx'),back=loss||reduced;
  const nextButton=$('feedback').querySelector('button');
  const frames=data.motion?1:0;
- const speed=hit&&back?730:890;
+ const speed=hit&&back?930:1170;
  const wait=(t,f)=>{if(!frames)f();else setTimeout(()=>{if(token===fxToken)f()},t)};
  flight=true;nextButton.disabled=true;
  $('intent').replaceChildren();
@@ -63,6 +63,14 @@ function burst(root,k,ms,token,skill=''){
  const cv=document.createElement('canvas'),rect=root.getBoundingClientRect(),w=rect.width,h=rect.height;
  if(!w||!h)return;
  const side=k>=5;
+ if(!side){
+  const pos=id=>$(id).querySelector('.actor').getBoundingClientRect(),a=pos('hero'),d=pos('enemy');
+  root.append(cv);cv.setAttribute('aria-hidden','true');
+  const scale=Math.min(2,devicePixelRatio,1800/w);
+  cv.width=Math.round(w*scale);cv.height=Math.round(h*scale);
+  cast74(cv,S.hero,S.form,worn(specialty()),ms,[(a.left+a.width*.71-rect.left)*scale,(a.top+a.height*.5-rect.top)*scale,(d.left+d.width*.5-rect.left)*scale,(d.top+d.height*.52-rect.top)*scale],()=>token===fxToken);
+  return
+ }
  if(side)k-=5;
  const king=!side&&S.form===4,armed=!side&&worn(specialty());
  const box=id=>$(id).querySelector('.actor').getBoundingClientRect();

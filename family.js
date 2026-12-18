@@ -1,7 +1,7 @@
 'use strict';
 const householdKey='dinodon-quest-players-v1';
 let family={current:0,players:[{name:'小隊員',icon:0}]},syncAgent=null;
-const profileKey=(i=family.current)=>i?key+'-child-'+i:key;
+const profileKey=(i=family.current,f=family)=>f.players[i]?.storage ? key+'-kid-'+f.players[i].storage : (f.players[i]?.slot74??i)?key+'-child-'+(f.players[i]?.slot74??i):key;
 const unreadable67=new Set();
 function readPlayer(fallback){
  family=JSON.parse(localStorage.getItem(householdKey))||family;
@@ -42,7 +42,7 @@ function familyPanel(){
  const summary=grades[state.grade]+' · '+(state.saves[state.grade]?.coins||0)+' 金幣';
  return `<div class="player">${art(i,1)}<div><b>${escapeName(name)}</b><small>${summary}</small></div>${action(n===family.current?'rename':'take',n===family.current?'編輯暱稱':'切換檔案',n,n===family.current?'selected':'')}</div>`
  }).join('');
- optionsFrame65('family',`<section id="cloudBox"></section><h3>本機小孩檔案</h3>${rows}<div class="row">${family.players.length<3?action('addPlayer','＋ 新增小孩檔案','','primary'):''}${action('vHistory','本機進度復原',-1)}</div>`+playerTools());
+ optionsFrame65('family',`<section id="cloudBox"></section><h3>本機小孩檔案</h3>${rows}<div class="row">${family.players.length<3?action('addPlayer','＋ 新增小孩檔案','','primary'):''}</div>`+launch74.localTools()+playerTools());
  if(syncAgent)syncAgent.render();else $('cloudBox').textContent='目前保存在這台裝置。'
 }
 function localPlayer(n){
@@ -50,7 +50,7 @@ function localPlayer(n){
 }
 function changePlayer(next){
  try{
- const slot=profileKey(next.current),raw=localStorage.getItem(slot);
+ const slot=profileKey(next.current,next),raw=localStorage.getItem(slot);
  const profile=raw===null?profiles67.freshProfile(data.motion):profiles67.read(raw);
  const previous={data,family};
  try{
@@ -75,7 +75,7 @@ function familyAction(a,i,el){
  }else if(a==='storePlayer'){
  const name=$('kidName').value.trim();
  if(!name||family.players.some((p,k)=>p.name===name&&i!==k)){notice('請取一個不同的暱稱。');return true}
- const players=family.players.slice();players[i]={...players[i],name,icon:+pop.querySelector('.avatars .selected').dataset.i};
+ const players=family.players.slice();players[i]={...(players[i]||{storage:crypto.randomUUID()}),name,icon:+pop.querySelector('.avatars .selected').dataset.i};
  changePlayer({players,current:i});syncAgent?.profileChanged(i)
  }else if(a==='take'){
  panel('切換小孩檔案','<p>換成「'+escapeName(family.players[i].name)+'」繼續玩嗎？<br>原本的進度會保留。</p><div class="bottomActions">'+action('family','取消')+action('confirmTake','確定切換',i,'primary')+'</div>')
@@ -160,7 +160,7 @@ function childToolsAction(a){
  if(reset&&$('resetText')?.value!=='重置')return true;
  const code=$('coupon')?.value.trim().toLowerCase();
  if(!reset&&!['test123','money9999'].includes(code)){notice('兌換碼不正確，請再檢查一次。');return true}
- if(!reset&&!syncAgent?.admin){notice('測試碼需先在設定的開發者中心驗證。');return true}
+ if(!reset&&!syncAgent?.admin){notice('請先用最高管理者的 Google 帳號登入。');return true}
  if(syncAgent?.current&&!syncAgent.canChange){notice('請先在小孩檔案重新登入或處理同步問題。');return true}
  const next={...data,saves:reset?[]:data.saves.slice()};
  let message;

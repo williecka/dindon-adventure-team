@@ -3,6 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const p=await br.newPage({viewport:{width:390,height:744}}),ev=s=>p.evaluate(s),errors=[];
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
  await p.goto(process.argv[2]||require('url').pathToFileURL(require('path').join(__dirname,'index.html')).href);
+ if(await p.locator('[data-act=vNo74]').count())await p.click('[data-act=vNo74]');
 
  p.setDefaultTimeout(12000);
  const sound=()=>ev('[data.music,data.effects,data.voice,data.slow]');

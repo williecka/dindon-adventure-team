@@ -3,29 +3,14 @@
 window.startQuestSync=function(){
  const server='https://dinodonislands.com',sessionKey='quest-parent-token-v1',activeKey='quest-current-child';
  let ticket=sessionStorage.getItem(sessionKey),popup,account='',players=[],active=null,dirty=false,busy=null,delay,status='',blocked=false;
- let access='',checkpoint=false;
- const lock=()=>{access='';insight73.clear()};
- const api=(a,x)=>call(a,{...x,...(access&&['resolve','admin'].includes(a)?{access}:{})});
- async function unlock(code){
-  if(!ticket||code.length!==48)throw {code:403};
-  await call('admin',{access:code,verify:true});access=code
- }
- async function restore(slot,{point,revision}){
-  if(switching||!ticket||b||!pop.open)throw Error();
-  switching=true;game.inert=true;
-  const controls=[...pop.querySelectorAll('button')];controls.forEach(c=>c.disabled=true);
-  try{
-   await flush();
-   if(dirty||localStorage.getItem(draftKey(slot)))throw {code:409};
-   await call('restore',{slot,point,revision});
-   await openSlot(slot);notice('已還原，原本的進度也有備份。')
-  }finally{switching=false;game.inert=false;controls.forEach(c=>c.disabled=false)}
- }
+ let canTest=false,checkpoint=false,removing=null;
+ const lock=()=>insight73.clear();
+ const api=call;
  const draftKey=slot=>'quest-draft-'+account+'-'+slot;
  const dateFormat=new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
  const syncTime=value=>value?dateFormat.format(value):'尚未同步';
  function rememberTime(slot,updated){
- const p=players.find(item=>item.slot===slot);
+ const p=players.find(item=>item.slot===slot);if(p&&active?.slot===slot)p.revision=active.revision;
  if(!p||!updated||p.updated>updated)return;
  p.updated=updated;
  const stamp=$('syncTime'+slot);
@@ -58,7 +43,7 @@ window.startQuestSync=function(){
  busy=(async()=>{
  try{
  while(dirty){
- const sent=active.snapshot;decode(sent);const mark=checkpoint;const res=await call('save',{...active,snapshot:sent,access,checkpoint:mark});if(mark)checkpoint=false;
+ const sent=active.snapshot;decode(sent);const mark=checkpoint;const res=await call('save',{...active,snapshot:sent,checkpoint:mark});if(mark)checkpoint=false;
  active.revision=res.revision;
  rememberTime(active.slot,res.updated);
  dirty=active.snapshot!==sent;
@@ -77,7 +62,7 @@ window.startQuestSync=function(){
  async function list(){
  const r=await call('list');
  if(active&&account!==r.owner){ticket=null;sessionStorage.removeItem(sessionKey);throw {code:401}}
- account=r.owner;players=r.players
+ account=r.owner;players=r.players;canTest=!!r.canTest
  }
  const btn=(a,label,idx='',primary=false)=>`<button class="action ${primary?'primary':''}" data-sync="${a}" data-num="${idx}">${label}</button>`;
  function render(){
@@ -88,11 +73,11 @@ window.startQuestSync=function(){
  if(!account){box.innerHTML+=btn('refresh','重新連線',0,true);return}
  if(!active)box.innerHTML+='<p>選擇或新增小孩檔案後，進度會自動同步到雲端。</p>';
  box.innerHTML+=players.map(p=>`<div class="player">${art(p.avatar,1)}<b>${escapeName(p.nickname)}</b>${active?.slot===p.slot?'<span class="current">遊玩中</span>':btn('load','切換檔案',p.slot)}<small>上次同步 <time id="syncTime${p.slot}">${syncTime(p.updated)}</time></small></div>`).join('');
- box.innerHTML+='<div class="historyLinks73">'+players.map(p=>action('vHistory',escapeName(p.nickname)+' · 復原',p.slot)).join('')+'</div>';
+ if(players.length)box.innerHTML+='<details class="erase74"><summary>刪除小孩檔案</summary>'+players.map(p=>btn('erase','刪除 '+escapeName(p.nickname),p.slot)).join('')+'</details>';
  if(active)box.innerHTML+=action('vPrivacy','學習統計與隱私');
  if(players.length<3)box.innerHTML+=btn('new','＋ 新增小孩檔案','',true)+(!active?btn('copy','複製目前本機進度'):'');
  if(blocked)box.innerHTML+=btn('conflict','保留備份或讀取雲端');
- box.innerHTML+=btn('refresh','更新檔案清單');
+
  box.innerHTML+=btn('logout','登出冒險隊');
  }
  function panelCloud(){
@@ -102,7 +87,7 @@ window.startQuestSync=function(){
  const parent=account,box=$('cloudBox');
  call('list').then(r=>{
  if(parent!==account||r.owner!==parent||box!==$('cloudBox'))return;
- for(const p of r.players)rememberTime(p.slot,p.updated)
+ if(!dirty&&!switching){players=r.players;render()}
  }).catch(()=>{})
  }
  }
@@ -164,7 +149,7 @@ window.startQuestSync=function(){
  async function act(a,i){
  if(a==='refresh')return connect();
  if(a==='login'){
- popup=window.open(server+'/quest/connect'+(location.origin==='https://afa-mahjong.com'?'?site=afa':''),'_blank','popup,width=500,height=670');
+ popup=window.open(server+'/quest/connect','_blank','popup,width=500,height=670');
  if(!popup)notice('請允許登入視窗，再試一次。');
  return
  }
@@ -180,6 +165,18 @@ window.startQuestSync=function(){
  return openSlot(active.slot,true)
  }
  await flush();if(dirty)return notice('請先完成存檔，或處理進度差異。');
+ if(a==='erase'){
+  const p=players.find(p=>p.slot===i);
+  if(!p||localStorage.getItem(draftKey(i)))return notice('這份檔案還有未同步的進度。');
+  removing={...p,owner:account};
+  return panel('刪除雲端小孩檔案',launch74.warning(p.nickname)+btn('authorizeRemoval','請家長確認刪除',i))
+ }
+ if(a==='authorizeRemoval'){
+  if(!removing||removing.slot!==i||$('remove74')?.value!==removing.nickname)return notice('請輸入完整暱稱。');
+  popup=window.open(server+'/quest/connect?purpose=remove','_blank','popup,width=500,height=670');
+  if(!popup)notice('請允許登入視窗。');
+  return
+ }
  if(a==='load')return openSlot(i);
  if(a==='copy'||a==='new'){
  const copy=a==='copy';
@@ -190,7 +187,7 @@ window.startQuestSync=function(){
  const slot=[0,1,2].find(n=>!players.some(p=>p.slot===n));
  const snapshot=profiles67.encode(a==='transfer'?data:profiles67.freshProfile(data.motion));
  decode(snapshot);
- await call('save',{slot,nickname,avatar:slot,snapshot,revision:0,access});await list();await openSlot(slot)
+ await call('save',{slot,nickname,avatar:slot,snapshot,revision:0});await list();await openSlot(slot)
  }else if(a==='logout'){
  await call('logout');ticket=null;sessionStorage.removeItem(sessionKey);players=[];account='';detach();paint('已登出冒險隊');familyPanel()
  }
@@ -198,7 +195,22 @@ window.startQuestSync=function(){
  let switching=false;
  window.addEventListener('message',async e=>{
  if(!popup||e.origin!==server||e.source!==popup||e.data?.type!=='quest-sign-in'||!(/^[0-9a-f]{64}$/).test(e.data.token))return;
- popup=null;ticket=e.data.token;sessionStorage.setItem(sessionKey,ticket);
+ if(e.data.purpose==='remove'){
+  popup=null;
+  const p=removing;removing=null;
+  if(!p||account!==p.owner||dirty||b||!pop.open||$('remove74')?.value!==p.nickname||localStorage.getItem(draftKey(p.slot)))return;
+  switching=true;game.inert=true;
+  try{
+   await call('remove',{slot:p.slot,nickname:p.nickname,revision:p.revision,proof:e.data.token});
+   if(active?.slot===p.slot)detach();
+   localStorage.removeItem('share73-'+account+'-'+p.slot);
+   players=players.filter(k=>k.slot!==p.slot);
+   paint('已刪除指定的小孩檔案。');familyPanel()
+  }catch(e){fail(e);familyPanel()}finally{switching=false;game.inert=false}
+  return
+ }
+ if(e.data.purpose&&e.data.purpose!=='play')return;
+ popup=null;canTest=false;ticket=e.data.token;sessionStorage.setItem(sessionKey,ticket);
  if(!active)sessionStorage.removeItem(activeKey);
  if(b){ticket=null;sessionStorage.removeItem(sessionKey);return notice('請在小屋開啟小孩檔案，再次連線。')}
  try{await connect()}catch(err){fail(err)}
@@ -224,5 +236,5 @@ window.startQuestSync=function(){
    restoring=false;game.inert=false;ready68()
   }))
  }
- return {api,unlock,lock,restore,kid(slot){return players.find(p=>p.slot===slot)?.nickname||'小隊員'},get identity(){return account},get admin(){return !!access&&!!ticket},checkpoint(){checkpoint=true},get restoring(){return restoring},changed,render,panelCloud,get canChange(){return !!ticket&&!blocked&&!switching},get signedIn(){return !!ticket},get current(){return active},profileChanged(){}}
+ return {api,lock,kid(slot){return players.find(p=>p.slot===slot)?.nickname||'小隊員'},get identity(){return account},get admin(){return canTest&&!!ticket},checkpoint(){checkpoint=true},get restoring(){return restoring},changed,render,panelCloud,get canChange(){return !!ticket&&!blocked&&!switching},get signedIn(){return !!ticket},get current(){return active},profileChanged(){}}
 };

@@ -22,7 +22,7 @@ const missions=[
 const fresh=()=>({stage:0,stars:{},hero:0,form:1,xp:[0,0,0,0,0],coins:0,items:[],revive:false,slot:-1,miss:[],clears:0,hard:false,record:0});
 const key='dinodon-en-v1';
 let data=profiles67.freshProfile(!matchMedia('(prefers-reduced-motion: reduce)').matches),persistent=true;
-try{data=readPlayer(data)}catch{persistent=false}
+const catalog74=location.search==="?catalog74"&&window!==top;try{if(!catalog74)data=readPlayer(data)}catch{persistent=false}
 const save=()=>{try{persistPlayer(data)}catch(e){persistent=false;notice(e.code==='profile'||e.code==='newer'?'這份進度目前無法儲存，已保留上次存檔。':'瀏覽器無法儲存，進度將只保留到關閉頁面。')}};
 let g,S,H,b,q,locked=false,toastTimer,ctx,voiceReady=false,lastSpeak=0;
 function notice(s){
@@ -118,7 +118,7 @@ function loadGrade(n,write=true){
  // A legacy purchase covered all five homes. Keep both ownership and placement.
  S.ownedDecor??=crew.map((_,i)=>[...new Set([...(S.decor||[]),...S.gardens[i]])]);
  initKit();house.init();initGrowth(S);journal.init();
- subject=S.subject||0;track=pathFor(subject);H=crew[S.hero];home();if(write)save();queueMicrotask(parentTimer.check)
+ subject=S.subject||0;track=pathFor(subject);H=crew[S.hero];home();if(write)save();queueMicrotask(parentTimer.check);if(!document.getElementById("boot68"))setTimeout(launch74.welcome,0)
 }
 function selectSubject(i){
  subject=S.subject=i;track=pathFor(i);save();
@@ -156,7 +156,7 @@ function home(){
  const completed=journal.values(journal.daily()).filter((n,i)=>n>=journal.targets[i]).length;
  const sign=document.querySelector('#home .sign'),row=document.createElement('div');
  row.className='bookDock';sign.before(row);
- row.innerHTML=action('bookPage',icon('star')+'任務<small>'+completed+'/3</small>',0)+action('bookPage',icon('book')+'圖鑑',1);
+ row.innerHTML=action('vTasks',icon('star')+'任務<small>'+completed+'/3</small>',0)+action('vBooks',icon('book')+'圖鑑',1);
  row.firstElementChild.after(sign);row.after(bubble);adventure73.coach(bubble)
 }
 function talk(){
@@ -340,6 +340,7 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
  voiceReady=true;
  const a=el.dataset.act,i=+el.dataset.i;
+ if(launch74.act(a,i,el))return;
  if(a.startsWith('v'))return adventure73.click(a,i,el);
  if(b&&['say','sayAgain','option63'].includes(a))b.repeat73=(b.repeat73||0)+1;
  if(b&&!pop.open&&Object.prototype.hasOwnProperty.call(exitNames,a))return requestExit(a);
@@ -417,7 +418,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&locked&&(!e.target.closest?.('button')||e.target.dataset.act==='continue')){e.preventDefault();advance()}
 });
 function ready68(){
- $('boot68')?.remove();themes66.init();parentTimer.start()
+ $('boot68')?.remove();themes66.init();parentTimer.start();launch74.welcome()
 }
-initFamily();
-if(!syncAgent?.restoring){loadGrade(data.grade);ready68()}
+if(!catalog74){initFamily();
+if(!syncAgent?.restoring){loadGrade(data.grade);ready68()}}

@@ -24,3 +24,5 @@ jobs:
         run: node adventure-check.cjs
         env:
           BROWSER_CHANNEL: chrome
+      - name: Verify public release and management boundaries
+        run: node release-check.cjs

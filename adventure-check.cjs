@@ -4,11 +4,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
  p.setDefaultTimeout(9000);
  const base=process.argv[2]||require('url').pathToFileURL(require('path').resolve(__dirname,'index.html')).href;
- await p.goto(base);
+ await p.goto(base);await p.click('[data-act=vNo74]');
  const tap=async a=>(await ev('pop.open')?p.locator('#pop'):p).locator('[data-act="'+a+'"]:visible').first().click();
 
  await ev("data.motion=data.effects=data.voice=false");
- await tap('vGuide');await tap('vGo');await tap('launch');
+ await tap('vTasks');await tap('vGuide');await tap('vGo');await tap('launch');
  const play=()=>ev("for(let t=0;t<40&&!b.finished;t++){answer(q.choices.indexOf(q.a));flight=false;advance()} b.finished&&b.hp>0");
  assert(await play());await tap('home');
  assert(await ev("adventure73.done(0)&&S.coins>=25"));

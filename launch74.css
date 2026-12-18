@@ -1,0 +1,15 @@
+.menu74,.report74,.news74{display:grid;gap:12px;margin:5px 0 16px;color:#153856;text-align:left}
+.menu74 .tile74{display:grid;grid-template-columns:26% 1fr auto;gap:12px;text-align:left;align-items:center;padding:12px;background:linear-gradient(115deg,#fff,#cbefff);border-color:#358abd}
+.menu74 .tile74+button{background:linear-gradient(115deg,#fffdf7,#ffe8a5);border-color:#d98b22}
+.menu74 .tile74 :is(img,svg){width:100%;height:76px;object-fit:contain}
+.tile74 b,.tile74 small{display:block}.tile74 b{font-size:21px}.tile74 small{margin-top:4px;font-size:15px}.tile74 em{font-size:28px}
+.welcome74 img{height:135px;max-width:90%;object-fit:contain}.welcome74 h3{margin:0}
+.welcome74 p{font-size:17px}.news74 details{border:2px solid #dbbf81;background:#fffdf9;border-radius:15px;overflow:hidden}
+.news74 summary,.erase74 summary{cursor:pointer;padding:13px;font-weight:850}.news74 details[open] summary{background:#d9f4ff}.news74 summary b{color:#126792}.news74 p{margin:12px 14px;font-size:16px;line-height:1.65}
+.report74 :is(select,textarea){display:block;width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:12px;border:2px solid #81a5ba;background:white;color:#17334c}
+.report74 p{margin:0;font-size:16px}.report74 label{display:grid;gap:4px}.report74 img{display:block;max-width:100%;max-height:225px;margin:6px auto;border-radius:10px}
+.report74 .file74{display:block;border:2px dashed #4185ad;color:#145786;border-radius:12px;padding:13px;text-align:center;background:#edfaff;cursor:pointer}.file74 input{display:block;width:100%;font:14px sans-serif;margin-top:6px}
+.message74{white-space:pre-wrap;overflow-wrap:anywhere}.erase74{margin-top:10px;color:#8c3420}.erase74 button{margin:5px 0;max-width:100%;overflow-wrap:anywhere}
+#err74{color:#9b3426}#count74{text-align:right;margin-top:-9px;color:#315470}
+.adminLink73{display:block;padding:10px;text-align:center;text-decoration:underline}
+@media(max-height:660px){.welcome74 img{height:90px}}.welcome74 img{display:block;margin:2px auto 12px}.welcome74{background:radial-gradient(ellipse at top,#d1f5ff,transparent 65%);border-radius:18px}.welcome74 p{padding:0 8px}
