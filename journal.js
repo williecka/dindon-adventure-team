@@ -38,7 +38,7 @@ const journal=(()=>{
  for(const el of [document.getElementById('pop'),document.getElementById('parentTimer')])new MutationObserver(()=>el.open?stop():resume()).observe(el,{attributes:true,attributeFilter:['open']});
  function begin(){spent=0;since=null;resume()}
  function record(ok){
-  stop();
+  stop();b.elapsed73=spent/1000;
   const d=day(),book=data.study??={};
   for(const date of Object.keys(book))if(+date<d-13)delete book[date];
   const row=book[d]??={};
@@ -89,7 +89,7 @@ const journal=(()=>{
    return '<div class="dailyRow '+(done?'complete':'')+'">'+[icon('star'),icon('map'),icon('grade')][i]+'<div><b>'+name+'</b><progress max="'+targets[i]+'" value="'+Math.min(a[i],targets[i])+'"></progress></div><strong>'+(done?'✓ 已領':a[i]+' / '+targets[i])+'<small>'+icon('coin')+' '+coins[i]+'</small></strong></div>'
   }).join('');
   const i=S.hero,mission=maxForm(i)<3?'<div class="featured">'+art(i,1)+'<div><b>'+crew[i][1]+'的進化任務</b><br>'+ch.text+'<br><small>'+ch.hint+'，只計勝場。</small></div></div>':'';
-  index(0,'<p><b>'+shortDate(day())+'　完成 '+a.filter((v,i)=>v>=targets[i]).length+' / 3</b></p>'+cards+'<p class="logHint">冒險結束自動發獎。各年級一起累積，每天午夜更新。</p>'+mission,action('growHero','進化',i)+action('map','選關卡','','primary'))
+  index(0,action('vGuide',adventure73.done(5)?'首領勳章 · 新手任務':'沃特帶路 · 新手任務','','primary')+'<p><b>'+shortDate(day())+'　完成 '+a.filter((v,i)=>v>=targets[i]).length+' / 3</b></p>'+cards+'<p class="logHint">冒險結束自動發獎。各年級一起累積，每天午夜更新。</p>'+mission,action('growHero','進化',i)+action('map','選關卡','','primary'))
  }
  function album(pick,zone){
   const list=S.album,total=list.filter(Boolean).length;
@@ -106,7 +106,7 @@ const journal=(()=>{
    const i=start+j;
    return '<button data-act="specimen" data-i="'+i+'" aria-pressed="'+(i===pick)+'" class="action '+(i===pick?'selected ':'')+(boss(i)?'elite57':'')+'">'+wildArt(i,!count)+'<small>'+(count?title(i):level(i)+(boss(i)?' 首領':' 解鎖'))+'</small></button>'
   }).join('');
-  index(1,heading+lead+'<div class="fieldNote note57">'+note+'</div><div class="specimens">'+cards+'</div>',action('trace57',pick<=track.stage?'前往 '+level(pick):'看冒險地圖',pick,'primary'))
+  index(1,action('vDex','恐龍技能圖鑑','','primary')+heading+lead+'<div class="fieldNote note57">'+note+'</div><div class="specimens">'+cards+'</div>',action('trace57',pick<=track.stage?'前往 '+level(pick):'看冒險地圖',pick,'primary'))
  }
 
  const percent=(t,r)=>t?Math.round(100*r/t)+'%':'—';

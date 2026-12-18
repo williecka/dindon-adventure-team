@@ -10,6 +10,7 @@ const house=(()=>{
   return flip?dims.reverse():dims
  };
  const picture=i=>{
+  if(i===99)return '<svg class="prop" viewBox="0 0 100 100" aria-label="星月夜燈"><ellipse cx="50" cy="87" rx="34" ry="9" fill="#293b6d"/><path d="M19 85L31 72H69L81 85Z" stroke="#7c492b" stroke-width="3" fill="#ffbe40"/><path d="M48 79C-6 70 10 8 59 6C25 41 55 69 87 43Q83 75 48 79" fill="#ffe477" stroke="#a25a1c" stroke-width="4"/><path d="M67 14L73 26L87 29L76 38L76 50L65 43L52 48L56 35L47 25L61 25Z" stroke="#125278" stroke-width="3" fill="#6ceaff"/></svg>';
   if(i>=16)return badge(Math.floor((i-16)/5),(i-16)%5);
   const row=i>>2,cut=[0,322,630,933,1254],y=cut[row],x=[0,317,632,939,1254][i%4];
   return sprite('props50.webp',x,y,[317,632,939,1254][i%4]-x,cut[row+1]-y,1254,1254,goods[i],'prop')
@@ -97,7 +98,7 @@ const house=(()=>{
     <div class="placeRow">${action('rmCancel','取消')}${S.house.placed[id]>=0?action('rmStore','收起',id):''}${base(id)===4&&S.house.placed[id]>=0?action('rmCinema','影片'):''}${action('rmPlace','放這裡','','primary').replace('<button',ok?'<button':'<button disabled')}</div></div>`
  }
  const base=id=>id<goods.length?id:S.house.copies[id-goods.length];
- const labelOf=id=>goods[base(id)];
+ const labelOf=id=>base(id)===99?'星月夜燈':goods[base(id)];
  const spanOf=(i,turn)=>span(base(i),turn);
  const priceOf=i=>i<16?costs[i]:prices[(i-16)%5];
  function card(kind,all=false){
@@ -143,6 +144,8 @@ const house=(()=>{
   const before=S.house,cash=S.coins;
   S.house=structuredClone(before);
   try{fn();persistPlayer(data)}catch{S.house=before;S.coins=cash;notice('無法儲存，這次沒有變動。');return}
+  if(S.coins<cash)insight73.record(4,0,cash-S.coins,3,0);
+  if(S.house.placed.some((p,i)=>p>=0&&before.placed[i]!==p))adventure73.grant(3);
   draft=confirming=null;bar();render(note,restore,keep);sound()
  }
  function confirmBuy(kind,id,cost,label,pic){
@@ -193,7 +196,7 @@ const house=(()=>{
   panel('共用小屋的掛畫','<p>選一幅畫掛到牆上，或挑一位夥伴一起畫。</p><div class="roomCards">'+decor.map((_,i)=>`<div class="furnCard">${S.drawings[i]?'<img src="'+S.drawings[i]+'" alt="畫作">':formPreview(i===5?S.hero:i,i===5?4:1)}<b>${zoneName(i)}</b>${S.drawings[i]?action('rmFrame',S.house.frame===i?'取下':'掛上',i,S.house.frame===i?'selected':'primary'):''}${action('rmDraw','畫畫',i)}</div>`).join('')+'</div>'+action('rmBack','回小屋'))
  }
  function act(a,i){
-  if(a==='rmEnter')return open();
+  if(a==='rmEnter'){insight73.record(7);return open()}
   if(a==='rmToggle'){shop=!shop;draft=null;stock=false;return render()}
   if(a==='rmFilter'){focus=i;return render('',pop.scrollTop,true)}
   if(a==='rmKind'){category=i;return render('',pop.scrollTop,true)}

@@ -3,6 +3,24 @@
 window.startQuestSync=function(){
  const server='https://dinodonislands.com',sessionKey='quest-parent-token-v1',activeKey='quest-current-child';
  let ticket=sessionStorage.getItem(sessionKey),popup,account='',players=[],active=null,dirty=false,busy=null,delay,status='',blocked=false;
+ let access='',checkpoint=false;
+ const lock=()=>{access='';insight73.clear()};
+ const api=(a,x)=>call(a,{...x,...(access&&['resolve','admin'].includes(a)?{access}:{})});
+ async function unlock(code){
+  if(!ticket||code.length!==48)throw {code:403};
+  await call('admin',{access:code,verify:true});access=code
+ }
+ async function restore(slot,{point,revision}){
+  if(switching||!ticket||b||!pop.open)throw Error();
+  switching=true;game.inert=true;
+  const controls=[...pop.querySelectorAll('button')];controls.forEach(c=>c.disabled=true);
+  try{
+   await flush();
+   if(dirty||localStorage.getItem(draftKey(slot)))throw {code:409};
+   await call('restore',{slot,point,revision});
+   await openSlot(slot);notice('已還原，原本的進度也有備份。')
+  }finally{switching=false;game.inert=false;controls.forEach(c=>c.disabled=false)}
+ }
  const draftKey=slot=>'quest-draft-'+account+'-'+slot;
  const dateFormat=new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
  const syncTime=value=>value?dateFormat.format(value):'尚未同步';
@@ -27,7 +45,7 @@ window.startQuestSync=function(){
  function fail(err){
  if(err.code===401){sessionStorage.removeItem(sessionKey);ticket=null}
  if(active&&dirty&&(err.code===409||err.code===413))blocked=true;
- const msg=err.code==='newer'?'這份進度來自較新版本，請重新整理後再試。':err.code==='draft'?'本機草稿需要備份，請先騰出儲存空間。':err.code==='profile'?'這份進度的格式無法讀取，原檔已保留。請更新網頁後重試。':err.code===409?'另一台裝置已更新，已停止上傳。這台的進度保留在本機。':err.code===401?'登入已過期，請重新登入。':err.code===413?'畫作與進度超過雲端容量，已保留在本機。':'連線暫停，請稍後再試。';
+ const msg=err.code===422?'進度檢查未通過，已保留原檔與草稿。':err.code===403?'測試功能需要管理者驗證。':err.code==='newer'?'這份進度來自較新版本，請重新整理後再試。':err.code==='draft'?'本機草稿需要備份，請先騰出儲存空間。':err.code==='profile'?'這份進度的格式無法讀取，原檔已保留。請更新網頁後重試。':err.code===409?'另一台裝置已更新，已停止上傳。這台的進度保留在本機。':err.code===401?'登入已過期，請重新登入。':err.code===413?'畫作與進度超過雲端容量，已保留在本機。':'連線暫停，請稍後再試。';
  paint(msg);if($('cloudBox')&&pop.open)render();notice(msg)
  }
  function draft(){
@@ -40,7 +58,7 @@ window.startQuestSync=function(){
  busy=(async()=>{
  try{
  while(dirty){
- const sent=active.snapshot;decode(sent);const res=await call('save',{...active,snapshot:sent});
+ const sent=active.snapshot;decode(sent);const mark=checkpoint;const res=await call('save',{...active,snapshot:sent,access,checkpoint:mark});if(mark)checkpoint=false;
  active.revision=res.revision;
  rememberTime(active.slot,res.updated);
  dirty=active.snapshot!==sent;
@@ -70,6 +88,8 @@ window.startQuestSync=function(){
  if(!account){box.innerHTML+=btn('refresh','重新連線',0,true);return}
  if(!active)box.innerHTML+='<p>選擇或新增小孩檔案後，進度會自動同步到雲端。</p>';
  box.innerHTML+=players.map(p=>`<div class="player">${art(p.avatar,1)}<b>${escapeName(p.nickname)}</b>${active?.slot===p.slot?'<span class="current">遊玩中</span>':btn('load','切換檔案',p.slot)}<small>上次同步 <time id="syncTime${p.slot}">${syncTime(p.updated)}</time></small></div>`).join('');
+ box.innerHTML+='<div class="historyLinks73">'+players.map(p=>action('vHistory',escapeName(p.nickname)+' · 復原',p.slot)).join('')+'</div>';
+ if(active)box.innerHTML+=action('vPrivacy','學習統計與隱私');
  if(players.length<3)box.innerHTML+=btn('new','＋ 新增小孩檔案','',true)+(!active?btn('copy','複製目前本機進度'):'');
  if(blocked)box.innerHTML+=btn('conflict','保留備份或讀取雲端');
  box.innerHTML+=btn('refresh','更新檔案清單');
@@ -120,7 +140,7 @@ window.startQuestSync=function(){
   ({active,dirty,blocked,data}=old);loadGrade(data.grade,false);
   throw {code:'profile'}
  }
- if(raw&&!pending&&localStorage.getItem(key)===raw)localStorage.removeItem(key);
+ lock();if(raw&&!pending&&localStorage.getItem(key)===raw)localStorage.removeItem(key);
  rememberTime(slot,r.updated);
  drawFamilyButton();
  if(blocked){fail({code:409});panelCloud()}
@@ -138,7 +158,7 @@ window.startQuestSync=function(){
  else{if(restoring)loadGrade(data.grade,false);paint('已登入');familyPanel()}
  }
  function detach(){
- active=null;dirty=blocked=false;clearTimeout(delay);sessionStorage.removeItem(activeKey);
+ lock();active=null;dirty=blocked=false;clearTimeout(delay);sessionStorage.removeItem(activeKey);
  data=profiles67.freshProfile(true);try{data=readPlayer(data)}catch{persistent=false}loadGrade(data.grade)
  }
  async function act(a,i){
@@ -170,7 +190,7 @@ window.startQuestSync=function(){
  const slot=[0,1,2].find(n=>!players.some(p=>p.slot===n));
  const snapshot=profiles67.encode(a==='transfer'?data:profiles67.freshProfile(data.motion));
  decode(snapshot);
- await call('save',{slot,nickname,avatar:slot,snapshot,revision:0});await list();await openSlot(slot)
+ await call('save',{slot,nickname,avatar:slot,snapshot,revision:0,access});await list();await openSlot(slot)
  }else if(a==='logout'){
  await call('logout');ticket=null;sessionStorage.removeItem(sessionKey);players=[];account='';detach();paint('已登出冒險隊');familyPanel()
  }
@@ -204,5 +224,5 @@ window.startQuestSync=function(){
    restoring=false;game.inert=false;ready68()
   }))
  }
- return {get restoring(){return restoring},changed,render,panelCloud,get canChange(){return !!ticket&&!blocked&&!switching},get signedIn(){return !!ticket},get current(){return active},profileChanged(){}}
+ return {api,unlock,lock,restore,kid(slot){return players.find(p=>p.slot===slot)?.nickname||'小隊員'},get identity(){return account},get admin(){return !!access&&!!ticket},checkpoint(){checkpoint=true},get restoring(){return restoring},changed,render,panelCloud,get canChange(){return !!ticket&&!blocked&&!switching},get signedIn(){return !!ticket},get current(){return active},profileChanged(){}}
 };

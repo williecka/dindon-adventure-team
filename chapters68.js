@@ -140,7 +140,7 @@ function nextSet68(s,j,h,stage,turn){
 }
 function chapterDeal68(s,j,h,path,stage){
  const w=Math.floor(stage/6),shift=journal.range().shift;
- const focus=nextSet68(s,j,h,stage,b.at);
+ const focus=boss(stage)?adventure73.focus():nextSet68(s,j,h,stage,b.at);
  if(focus===5)return bridgeDeal(s,j,w);
  const {rows,keys}=chapterBook68(s,j,h);
  const band=chapterSet68(s,j,h,w,shift)[focus];

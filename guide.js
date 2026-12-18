@@ -59,7 +59,7 @@ function team(i=S.hero,n=i===S.hero?S.form:Math.min(1,maxForm(i))){
  const introBox=`<div class="bio">${formPreview(i,n)}<div><b>${n===4?'五龍王 · '+c[1]+'帶隊':c[1]+' '+c[2]+' · '+c[3]+'系'+formName(i,n)}</b><strong>「${line}」</strong><span>${intro}</span></div></div>`;
  const equipped=n>=1&&worn(specialty(i,n))?'<br>已穿戴 '+special(i,n).title+' · '+special(i,n).desc:'';
  const skill=n?'天生 · '+skills[i]+' · '+bonusText(i,innate[i][n])+'<br>':'';
- const info='<p class="perk">'+skill+(f?'Lv.'+level(i)+' · 累積 '+S.xp[i]+' 勝<br>':'')+unlockText(i,n)+equipped+'</p>';
+ const info=action('vDino','查看技能圖鑑',i,'mini73')+'<p class="perk">'+skill+(f?'Lv.'+level(i)+' · 累積 '+S.xp[i]+' 勝<br>':'')+unlockText(i,n)+equipped+'</p>';
  const buttons=(f?action('growHero','去升級進化',i,available?'':'primary'):'')+(available?action('deploy','確認出動',i,'primary'):action('petBack',f?'選回夥伴':'選回目前夥伴'));
  panel('冒險小隊',`<div class="tabs pets">${heads}</div>${introBox}<div class="forms">${forms}</div>${info}<div class="bottomActions">${buttons}</div>`)
 }
@@ -80,7 +80,7 @@ function mapPanel(w=Math.floor(track.stage/6),step=Math.min(track.stage,w*6+5)){
  }).join('');
  const status=unlocked?(boss(step)?bossArts[w].hint:S.album[step]?wilds[step][0]+' · '+wilds[step][1]:story):'先通過前面的關卡，就能來這裡。';
  const go=unlocked?action('launch','出發冒險','','primary depart'):action('goLatest','回到可玩關卡','','primary');
- panel('冒險地圖','<div class="mapTop58">'+action('grades',icon('grade')+' '+grades[g]+' '+icon('down'),'','mapGrade').replace('<button','<button aria-label="選擇年級，目前是'+grades[g]+'"')+`<p class="course">第 ${w+1} 章 · ${unlocked?topics[step%6]:"五種練習"} · ${journal.range().label}<br>本章 ${chapterCount68(subject,g,S.hard,w)} 題 · 過關 ${Object.keys(track.stars).length}/42 ${icon('star')}${Object.values(track.stars).reduce((a,c)=>a+c,0)}/126</p></div>${tabs('subject',subject)}<div class="tabs">${regions}</div><div class="land" style="background-image:url(${worlds[w][1]}.webp)">${worlds[w][0]}</div><p class="mission" role="status">${status}${S.hard?"<br>跨科任務 · "+bridges[subject]:""}</p><div class="stages">${rows}</div><div class="bottomActions launchRow">${S.hard?'<strong class="bonus" role="status">進階跨科挑戰 · 2 倍金幣</strong>':''}${action('hard',S.hard?'進階模式':'一般模式','',S.hard?'expert':'standard')}${go}</div>`);
+ panel('冒險地圖','<div class="mapTop58">'+action('grades',icon('grade')+' '+grades[g]+' '+icon('down'),'','mapGrade').replace('<button','<button aria-label="選擇年級，目前是'+grades[g]+'"')+`<p class="course">第 ${w+1} 章 · ${unlocked?topics[step%6]:"五種練習"} · ${journal.range().label}<br>本章 ${chapterCount68(subject,g,S.hard,w)} 題 · 過關 ${Object.keys(track.stars).length}/42 ${icon('star')}${Object.values(track.stars).reduce((a,c)=>a+c,0)}/126</p></div>${tabs('subject',subject)}<div class="tabs">${regions}</div><div class="land" style="background-image:url(${worlds[w][1]}.webp)">${worlds[w][0]}</div><p class="mission" role="status">${status}${S.hard?"<br>跨科任務 · "+bridges[subject]:""}</p>${unlocked&&boss(step)?adventure73.stamps(step):''}<div class="stages">${rows}</div><div class="bottomActions launchRow">${S.hard?'<strong class="bonus" role="status">進階跨科挑戰 · 2 倍金幣</strong>':''}${action('hard',S.hard?'進階模式':'一般模式','',S.hard?'expert':'standard')}${go}</div>`);
  const mode=pop.querySelector('[data-act=hard]');mode.setAttribute('aria-pressed',S.hard);mode.title='點一下切換難度'
 }
 function gradesPanel(choice=g){
@@ -93,6 +93,7 @@ function requestExit(a){
  pop.querySelector('.bottomActions [data-act=close]')?.focus()
 }
 function leaveTo(a){
+ if(b&&!b.finished&&b.mode==='quest')insight73.record(3);
  home();
  if(a==='map')mapPanel();
  if(a==='shop')shop();

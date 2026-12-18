@@ -9,7 +9,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,5 +18,9 @@ jobs:
         run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.56.1
       - name: Check saves and settings with simulated families
         run: node profile-check.cjs
+        env:
+          BROWSER_CHANNEL: chrome
+      - name: Play all stages and verify the shop, home, recovery after defeat and boss rotation
+        run: node adventure-check.cjs
         env:
           BROWSER_CHANNEL: chrome

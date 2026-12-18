@@ -99,7 +99,7 @@ function changeKit(key,confirmed=false){
  if(!owned)S.coins-=price;
  S.kit[id]=prev===2?1:2;
  try{persistPlayer(data)}catch{S.kit[id]=prev;if(!owned)S.coins+=price;return notice('無法儲存，請再試一次。')}
- delete fitting.trial;home();shop(0,key,true);
+ if(!owned)insight73.record(4,0,price,0,id);delete fitting.trial;home();shop(0,key,true);
  if(worn(id))reveal(key)
 }
 const cabinArt=i=>'house'+i+'.webp';

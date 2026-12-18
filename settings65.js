@@ -20,6 +20,7 @@ function settings(){
  (b?'':'<p class="hint65">智慧難度會依最近 10 題的表現調整練習。</p>')+
  parentTimer.settingsRow()+
  (b?'':'<div class="tools65">'+action('bookPage','學習報告',2)+action('coupon','兌換碼')+'</div>')+
+ (b?action('vFeedback','回報這一題'):'<div class="tools65">'+action('vNews','冒險快報')+action('vFeedback','回報與許願')+'</div><button class="adminLink73" data-act="vAdmin">開發者中心 · v7.3</button>')+
  '<p class="hint65">'+(persistent?'變更會自動儲存':'目前無法儲存進度')+'</p>')
 }
 function how65(){

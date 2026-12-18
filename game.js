@@ -157,7 +157,7 @@ function home(){
  const sign=document.querySelector('#home .sign'),row=document.createElement('div');
  row.className='bookDock';sign.before(row);
  row.innerHTML=action('bookPage',icon('star')+'任務<small>'+completed+'/3</small>',0)+action('bookPage',icon('book')+'圖鑑',1);
- row.firstElementChild.after(sign);row.after(bubble)
+ row.firstElementChild.after(sign);row.after(bubble);adventure73.coach(bubble)
 }
 function talk(){
  themes66.duck(1900);
@@ -182,7 +182,7 @@ function buy(a,i,confirmed=false){
  const cost=45;
  if(cost>S.coins)return notice('還差 '+(cost-S.coins)+' 枚金幣，先去冒險吧！');
  if(!confirmed)return panel('確認購買','<p>'+relicIcon(13,'復活果露')+' 復活果露</p><p>花 45 枚金幣，還剩 '+(S.coins-cost)+' 枚。</p><div class="bottomActions">'+action('shopTab','取消',0)+action('pay','確定購買','potion-1','primary')+'</div>');
- S.coins-=cost;S.revive=true;save();home();notice('已帶上復活果露，愛心用完就會自動補滿！')
+ S.coins-=cost;S.revive=true;insight73.record(4,0,cost,4,0);save();home();notice('已帶上復活果露，愛心用完就會自動補滿！')
 }
 
 
@@ -261,7 +261,7 @@ function fighters(){
 function next(){
  locked=false;
  const id=nextLesson();
- q=lesson(id,g);journal.begin();
+ q=lesson(id,g);b.repeat73=0;journal.begin();
  b.recent.push(id);
  track.lastSeen=[id,...track.lastSeen.slice(0,15)];
  save();bar();
@@ -274,26 +274,31 @@ function answer(i){
  locked=true;let ok=q.choices[i]===q.a;
  btns.forEach((e,j)=>{e.disabled=true;e.classList.toggle('right',q.choices[j]===q.a);e.classList.toggle('wrong',!ok&&j===i)});
  stopAudio();sound(ok);journal.record(ok);
+ const src=subject===3?null:chapterBook68(subject,g,b.hard).rows.find(t=>t.id===q.id);
+ const choice=src?.choices.indexOf(q.choices[i])??-1;
+ insight73.record(b.mode==='review'?5:0,ok,0,choice<0?9:choice);
  let hit=0,healed=0;
  if(ok){
  b.combo++;b.correct++;b.money+=(2+power(2))*(b.mode==='quest'&&b.hard?2:1);
  const water=b.correct%3===0?power(0):0;
  if(water&&b.hp<b.max){healed=Math.min(b.max-b.hp,water);b.hp+=healed}
 
- const dmg=b.mode==='quest'?strike(b.combo):10;
+ const dmg=b.mode==='quest'?strike(b.combo)+(b.break73||0):10;
+ b.break73=0;
  hit=Math.min(Math.max(1,dmg-b.guard),b.mp);b.guard=0;b.mp-=hit;
  track.miss=track.miss.filter(v=>v!==q.id&&(!q.word||lesson(v,g).word!==q.word))
  }else{
  b.combo=0;b.wrong++;
  if(!track.miss.includes(q.id))track.miss.push(q.id);if(!subject)track.miss=distinctMistakes(track.miss)
  }
+ const phase=adventure73.record(ok);
  const back=b.mode==='quest'&&b.mp>0?counter(ok):{};
  save();$('cash').innerHTML=icon('coin')+(S.coins+b.money);
  const end=!b.mp||b.mode!=='quest'&&b.at+1===b.ids.length||b.hp<=0;
  reportAnswer(i,ok,end,back.revived);
  if(ok&&b.combo%2===0)b.pairs=(b.pairs||0)+1;
  if(back.reduced)b.savesMade=(b.savesMade||0)+1;
- const bonus=elementMessage(ok,healed,back.reduced);
+ const bonus=[phase,elementMessage(ok,healed,back.reduced)].filter(Boolean).join(' · ');
  animateTurn({hit,bonus,...back});
  if(q.listen)play63(q.feedback63=junior64()||g<2&&!q.reply?response64(q,ok,back.revived):feedback63(ok));
  else if(!q.draw&&(!q.zh||g<2))readAloud(q,false,true)
@@ -323,7 +328,10 @@ function finish(){
  }
  if(!won)notes+='<p>'+wilds[b.enemy][0]+' 剩下 '+b.mp+' / '+b.total+' 點體力</p>'
  if(b.mode==='exam')track.record=Math.max(track.record,b.correct);
- S.coins+=earned;b.money=0;b.finished=true;b.earned=earned;save();bar();queueMicrotask(parentTimer.check);
+ S.coins+=earned;
+ if(b.mode==='quest')insight73.record(won?1:2,0,earned);
+ notes+=adventure73.finish(won);
+ b.money=0;b.finished=true;b.earned=earned;save();bar();queueMicrotask(parentTimer.check);
  const complete=b.stage===41&&won&&b.mode==='quest';
  const title=b.mode==='exam'?'小測驗 '+b.correct+' / 10':b.mode==='review'?'複習完成':!won?'挑戰未成功':complete?subjects[subject]+'全通關！':'關卡勝利！';
  panel(title,'<div class="result">'+(won&&b.mode==='quest'?'<div class="stars">'+starRow(stars)+'</div>':dressed(S.hero,S.form))+'<p>答對 '+b.correct+' 題　'+icon('coin')+' +'+earned+(b.hard&&b.mode==='quest'?'（已加倍）':'')+'</p>'+notes+'<p>'+(track.miss.length?'這科還有 '+track.miss.length+' 道錯題，隨時可以再練習。':partner()+'說「'+forForm(S.hero,S.form)[0]+'」')+'</p><div class="row">'+action('home','回小屋')+(!won?action('prepare58','去強化','','primary'):'')+(b.mode==='quest'?action('restart','再玩一次',b.stage):action('openMap','選擇關卡'))+(won&&b.mode==='quest'&&!complete?action('restart','下一關 ›',b.stage+1,'primary'):track.miss.length?action('practice','練習錯題','','primary'):'')+'</div></div>',true)
@@ -332,6 +340,8 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
  voiceReady=true;
  const a=el.dataset.act,i=+el.dataset.i;
+ if(a.startsWith('v'))return adventure73.click(a,i,el);
+ if(b&&['say','sayAgain','option63'].includes(a))b.repeat73=(b.repeat73||0)+1;
  if(b&&!pop.open&&Object.prototype.hasOwnProperty.call(exitNames,a))return requestExit(a);
  if(a==='leave')return leaveTo(el.dataset.i);
  if(locked&&!pop.open&&!['continue','sound','answer','home','sayAgain'].includes(a)){notice('請先看這題的結果。');return}
@@ -376,6 +386,7 @@ document.addEventListener('click',e=>{
  if(a==='chooseStage')return mapPanel(worldChoice,i);
  if(a==='launch'&&stepChoice<=track.stage)return start(stepChoice);
  if(a==='goLatest')return mapPanel();
+ if(a==='team'&&!b)adventure73.grant(1);
  if(a==='team'||a==='pet')return team(a==='pet'?i:S.hero);
  if(a==='form')return team(candidate.i,i);
  if(a==='petBack')return maxForm(candidate.i)?team(candidate.i,1):team();

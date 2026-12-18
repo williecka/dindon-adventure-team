@@ -1,0 +1,63 @@
+/* Version 7.3 adventure notebook */
+#game.atHome #flag73{display:none}
+#flag73 svg{width:65%;height:65%}
+#flag73{padding:0}
+#game .greeting:has(.tip73){pointer-events:auto;padding:0}
+.tip73,.adminLink73{color:#134d73;font:inherit;border:0;background:transparent;box-shadow:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.tip73{padding:8px 16px;min-height:42px}
+#home .greeting .tip73{font-size:clamp(15px,4vw,19px)}
+.adminLink73{font-size:14px;margin-top:6px;min-height:38px}
+.glow73{outline:3px solid #fff8a2;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ #game:not(.still) .glow73{animation:help73 1.6s ease-in-out 3}
+ @keyframes help73{50%{filter:drop-shadow(0 0 9px #ffe381) brightness(1.12)}}
+}
+.page73{color:#143c58;display:grid;gap:10px;text-align:left;min-width:0}
+.inside .page73 p,.inside .desc73 p{margin:3px 0;line-height:1.55}
+.page73 h3,.desc73 h3{margin:3px auto;text-align:center}
+.page73 .row{flex-wrap:wrap;gap:7px}
+.page73 section,.stat73,.desc73{background:#fffef4;border:2px solid #dbbc80;border-radius:16px;padding:10px}
+.page73 section{box-shadow:inset 0 -3px #f7eacc}
+.task73,.wato73,.stat73,.historyLinks73,.seals73{display:flex;align-items:center;gap:8px}
+.wato73{border:2px solid #6fbfce;border-radius:18px;background:linear-gradient(120deg,#dbfaff,#efffff);padding:8px;font-size:clamp(16px,4.3vw,20px)}
+.wato73>img,.wato73>.dressed{width:22%;height:75px;object-fit:contain}
+.wato73 .action{margin-left:auto;padding:7px;min-width:43px}
+.wato73 .action svg{width:24px;height:24px}
+.task73>span svg,.task73>span img{width:28px;height:28px}
+.task73>span{display:grid;place-items:center;width:35px}
+.task73 div{flex:1}.task73 small{display:block;color:#985312}
+.task73.got{background:#e9f9e6;border-color:#86c996;color:#12613e}
+.got>b{font-size:14px}
+.page73 .task73{padding:5px 9px;font-size:17px}
+.task73 .action{min-height:40px;margin-bottom:3px}
+.inside .mini73{padding:3px 16px;font-size:15px;margin-top:7px}
+.forms73 .action{padding:6px 1px;flex:1;min-width:0}
+.demo73{height:clamp(148px,28svh,270px);position:relative;border-radius:19px;border:3px solid #c28a39;overflow:hidden;background-size:cover;background-position:50% 60%;margin:10px 0}
+.demo73 div{position:absolute;inset:7% 38% 6% 3%;display:grid;place-items:center}
+.demo73 div>.dressed,.demo73 div>img{width:100%;height:100%;max-height:100%;min-height:0;object-fit:contain;position:absolute}
+.demo73 canvas{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.demo73 b{position:absolute;right:3%;top:6%;padding:4px 12px;border-radius:24px;font-size:16px;color:white;background:#113652ec;border:2px solid #ffe993}
+.desc73{background:#edf9ff;border-color:#80c3df}
+.desc73 small{display:block;color:#26547b}
+.seals73{flex-wrap:wrap;justify-content:center;gap:4px;margin:5px auto 10px}
+.seals73 span{font-size:13px;color:#596579;border:1px dashed #98a9b5;background:#f7f5eb;border-radius:9px;padding:3px 5px}
+.seals73 .lit{background:#e6ffeb;color:#12613e;border:1px solid #249964}
+.history73{display:grid;gap:8px}.history73 .action{display:block}
+.historyLinks73{flex-wrap:wrap;justify-content:center;margin:6px auto}
+.historyLinks73 .action{font-size:14px}
+.stats73 .action{font-size:14px;line-height:1.5;padding:6px 10px;white-space:normal;overflow-wrap:anywhere}
+.stats73 .row{gap:5px}.stats73 small{color:#336182}
+.stat73{justify-content:space-between;gap:4px;flex-wrap:wrap;border-width:1px;font-size:15px;overflow-wrap:anywhere}
+.stat73 b{color:#0b6581}
+.news73 section b{color:#075a85}
+#admin73,#recover73{width:100%;min-height:44px;border:2px solid #489ccd;background:#fff;color:#173655;border-radius:10px;padding:6px;font-size:18px}
+@media(max-width:540px){
+ #game:not(.atHome) header .logo{width:30vw;max-width:144px}
+ #game:not(.atHome) header .tools{gap:4px}
+ #game:not(.atHome) header .tools button{width:clamp(32px,9vw,44px);height:clamp(32px,9vw,44px);min-width:0}
+ #game:not(.atHome) header #cash{padding:0 6px;font-size:14px}
+ .forms73 .action{font-size:14px}
+ .page73 .task73{font-size:16px}
+}
+
+.options65 .bottomActions{position:sticky;bottom:0;z-index:3;background:linear-gradient(transparent,#fffbe8 14%);padding:9px 0 4px}.options65 .bottomActions .action{min-height:42px}

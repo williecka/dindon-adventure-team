@@ -62,7 +62,7 @@ function levelAction(a,i,el){
  const before=S.coins;
  S.coins-=price;S.levels[i]++;
  try{persistPlayer(data)}catch{S.coins=before;S.levels[i]=lv;return notice('儲存失敗，金幣已退回。')}
- home();shop(1,0,false,i);sound();notice(name+' 升到 Lv.'+level(i)+'！體力 +1，攻擊 +1')
+ insight73.record(4,0,price,1,i);adventure73.grant(2);home();shop(1,0,false,i);sound();notice(name+' 升到 Lv.'+level(i)+'！體力 +1，攻擊 +1')
 }
 function growthAction(a,k){
  const i=Math.floor(k/10),n=k%10;
@@ -79,5 +79,5 @@ function growthAction(a,k){
  const before={coins:S.coins,forms:S.forms,hero:S.hero,form:S.form};
  S.coins-=price;S.forms=S.forms.map((f,j)=>n===4||i===j?n:f);S.hero=i;S.form=n;
  try{persistPlayer(data)}catch{Object.assign(S,before);return notice('儲存失敗，金幣已退回。')}
- H=crew[i];home();sound();notice(name+'已出動！')
+ insight73.record(4,0,price,2,i);H=crew[i];home();sound();notice(name+'已出動！')
 }

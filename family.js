@@ -17,6 +17,7 @@ function persistPlayer(state){
  if(syncAgent?.current)return syncAgent.changed(slot,value);
  if(unreadable67.has(slot))throw {code:'profile'};
  if(localStorage.getItem(slot)===value)return;
+ try{recovery73.keep(slot)}catch{}
  localStorage.setItem(slot,value);
  syncAgent?.changed(slot,value)
 }
@@ -41,7 +42,7 @@ function familyPanel(){
  const summary=grades[state.grade]+' · '+(state.saves[state.grade]?.coins||0)+' 金幣';
  return `<div class="player">${art(i,1)}<div><b>${escapeName(name)}</b><small>${summary}</small></div>${action(n===family.current?'rename':'take',n===family.current?'編輯暱稱':'切換檔案',n,n===family.current?'selected':'')}</div>`
  }).join('');
- optionsFrame65('family',`<section id="cloudBox"></section><h3>本機小孩檔案</h3>${rows}<div class="row">${family.players.length<3?action('addPlayer','＋ 新增小孩檔案','','primary'):''}</div>`+playerTools());
+ optionsFrame65('family',`<section id="cloudBox"></section><h3>本機小孩檔案</h3>${rows}<div class="row">${family.players.length<3?action('addPlayer','＋ 新增小孩檔案','','primary'):''}${action('vHistory','本機進度復原',-1)}</div>`+playerTools());
  if(syncAgent)syncAgent.render();else $('cloudBox').textContent='目前保存在這台裝置。'
 }
 function localPlayer(n){
@@ -119,7 +120,12 @@ const testContent=new Map([
    }
   })
  }],
- ['house',state=>house.unlockItems(state)]
+ ['house',state=>house.unlockItems(state)],
+ ['newcomer',state=>{
+  state.tasks73=63;
+  const room=state.house;
+  if(!room.copies.includes(99)){room.copies.push(99);room.placed.push(-1);room.turn.push(false)}
+ }]
 ]);
 function grantTestContent(profile,redeem=false){
  if(!profile.fullUnlock)return;
@@ -144,7 +150,7 @@ function childToolsAction(a){
  }
  if(a==='resetChild'){
  const where=syncAgent?.current?'這個雲端檔案會同步重置，其他裝置也會更新。':'只會重置這台裝置上的這份本機檔案。';
- panel('重置帳號','<h3>要讓「'+name+'」重新開始嗎？</h3><p>這會清除這位小孩所有年級的關卡、複習紀錄、金幣、恐龍成長、裝備、裝飾和畫作。保留暱稱和頭像，其他小孩不受影響。</p><p>'+where+'</p><p class="warningText">重置後無法復原。</p><label>請輸入「重置」<input id="resetText" class="toolInput" maxlength="2" autocomplete="off"></label><div class="bottomActions">'+action('settings','取消','','primary')+action('confirmReset','確定重置','','resetDanger')+'</div>');
+ panel('重置帳號','<h3>要讓「'+name+'」重新開始嗎？</h3><p>這會清除這位小孩所有年級的關卡、複習紀錄、金幣、恐龍成長、裝備、裝飾和畫作。保留暱稱和頭像，其他小孩不受影響。</p><p>'+where+'</p><p class="warningText">重置前會保留一份復原點。</p><label>請輸入「重置」<input id="resetText" class="toolInput" maxlength="2" autocomplete="off"></label><div class="bottomActions">'+action('settings','取消','','primary')+action('confirmReset','確定重置','','resetDanger')+'</div>');
  const confirmButton=pop.querySelector('[data-act="confirmReset"]');
  confirmButton.disabled=true;
  $('resetText').oninput=()=>{confirmButton.disabled=$('resetText').value!=='重置'};
@@ -154,11 +160,13 @@ function childToolsAction(a){
  if(reset&&$('resetText')?.value!=='重置')return true;
  const code=$('coupon')?.value.trim().toLowerCase();
  if(!reset&&!['test123','money9999'].includes(code)){notice('兌換碼不正確，請再檢查一次。');return true}
+ if(!reset&&!syncAgent?.admin){notice('測試碼需先在設定的開發者中心驗證。');return true}
  if(syncAgent?.current&&!syncAgent.canChange){notice('請先在小孩檔案重新登入或處理同步問題。');return true}
  const next={...data,saves:reset?[]:data.saves.slice()};
  let message;
  if(reset){
- delete next.fullUnlock;delete next.today;delete next.study;next.grade=0;message='已重置「'+name+'」的遊戲進度。'
+ try{recovery73.beforeReset()}catch{notice('無法建立復原點，已取消重置。');return true}
+ delete next.test73;delete next.fullUnlock;delete next.today;delete next.study;next.grade=0;message='已重置「'+name+'」的遊戲進度。'
  }else if(code==='test123'){
  next.fullUnlock=true;
  next.saves=structuredClone(data.saves);
@@ -168,7 +176,8 @@ function childToolsAction(a){
  next.saves[g]={...S,coins:S.coins+9999};
  message=grades[g]+'獲得 9,999 枚金幣！<br>現在有 '+next.saves[g].coins.toLocaleString('zh-TW')+' 枚。'
  }
- try{persistPlayer(next)}catch{notice('無法儲存，這次變更沒有生效。');return true}
+ if(!reset)next.test73=true;
+ try{persistPlayer(next);if(reset&&syncAgent?.current)syncAgent.checkpoint()}catch{notice('無法儲存，這次變更沒有生效。');return true}
  data=next;loadGrade(data.grade);
  panel(reset?'重置完成':'兌換成功','<div class="result">'+art(S.hero,1)+'<p>'+message+'</p></div><div class="bottomActions">'+(code==='test123'?action('team','冒險小隊','','primary'):code==='money9999'?action('shop','逛商店','','primary'):'')+action('close','回小屋')+'</div>');
  return true
