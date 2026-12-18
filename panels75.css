@@ -63,3 +63,5 @@
 .notebook75 .activity{min-width:0}
 .notebook75 .report75 p{overflow-wrap:anywhere}
 .pic75 .line63 i>.token{display:block;width:96%;height:96%}.pic75 .line63{min-width:0;max-width:100%}.report75 .subjectRow>span{white-space:nowrap}
+
+.family75 .exit75>span{display:flex;gap:7px;flex-wrap:wrap;justify-content:end}

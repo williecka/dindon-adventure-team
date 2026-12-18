@@ -15,6 +15,7 @@ const launch74=(()=>{
   panel(tasks?'任務':'圖鑑','<div class="menu74">'+content+'</div>'+action('close','回小屋'))
  }
  const updates=[
+ ['7.7','聽聲音，猜猜是誰出招！','點小屋前的夥伴，聽聽六位夥伴的新聲音。到「聲音」可以單獨開關角色語音。','在「圖鑑」打開恐龍圖鑑，挑一種型態，試試穿戴裝備前後的招式。仔細看看，水炮掀起的浪和法亞的火焰有什麼不同？','家長可以在「選項設定」的「家庭檔案」切換 Google 帳號或登出。登入後會在原分頁回到冒險隊。'],
  ['7.6','五龍開口，試穿變招！','點首頁的恐龍，聽聽夥伴的聲音！五隻恐龍各有自己的聲音，合體後換五龍擎天王說話。可到「聲音」單獨開關角色語音。','進入恐龍圖鑑，選好恐龍和型態，按「穿戴裝備」試試另一招。切換夥伴會保留預覽型態，從未穿戴開始。','沃特用水炮喚來海龍，梅透用雷鑽突破岩石，伍迪揮出森龍爪，厄提舉盾衝鋒，法亞使出鳳凰十字斬。','五龍擎天王也會跟著帶隊夥伴變招。穿上五行擎天劍，試試潮、雷、森、岩、焰五種龍王斬！'],
  ['7.5','金龍破曉，擎天龍王斬','恐龍圖鑑可以欣賞全部型態。先試試五龍擎天王的金龍破曉，再穿戴五行擎天劍，看看擎天龍王斬。圖鑑試穿不會改變冒險小隊。','打開複習本，切換練習、學習報告及統計與隱私。每一科的待複習題數都會標在圖示旁。','家庭檔案會標出正在遊玩的小孩。重置與刪除移到管理檔案中。'],
  ['7.4','新的任務與圖鑑','第一次出發可以請沃特帶路，也能自己探索。六個新手任務完成後，任務選單只保留每日任務。','恐龍和怪物各有一本圖鑑。恐龍圖鑑能試播武器招式，五龍王的巨劍會跟著帶隊元素變化。','需要幫忙時，點小旗或到設定回報。家長可以加入說明和一張截圖。雲端自動同步，刪除小孩檔案需要家長再次確認。'],
@@ -87,7 +88,7 @@ const launch74=(()=>{
  async function send(i,go){
   const d=draft;if(!d||d.busy)return;
   if(!go&&i===0)return editor(d);
-  const text='v7.6 · '+grades[d.g]+' · '+subjects[d.s]+' '+stageName(d.stage)+' '+(d.hard?'進階':'一般')+' '+d.qid+' · '+d.topics[d.category]+'\n'+d.note;
+  const text='v7.7 · '+grades[d.g]+' · '+subjects[d.s]+' '+stageName(d.stage)+' '+(d.hard?'進階':'一般')+' '+d.qid+' · '+d.topics[d.category]+'\n'+d.note;
   const signed=syncAgent?.signedIn;
   if(!go)return panel('確認回報','<div class="report74"><p class="message74">'+escapeName(text)+'</p>'+(d.photo?'<img src="'+d.photo+'" alt="附圖">':'')+'<p>'+(signed?'只有管理員能查看內容。保留最多 90 天。':'需要登入家長 Google 帳號才能上傳。可先複製文字，附圖不會傳送。')+'</p></div><div class="bottomActions">'+action('vReason','繼續編輯',0)+action('vSend',signed?'確認送出':'複製文字',0,'primary')+'</div>');
   if(!signed){await navigator.clipboard.writeText(text);return notice('已複製文字。')}

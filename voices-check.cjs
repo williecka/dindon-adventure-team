@@ -9,6 +9,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 
  await tap('vNo74');
  assert(await ev("data.actorVoice && !profiles67.read(JSON.stringify({grade:0,saves:[],profileVersion:1,voice:false})).actorVoice"));
+ assert(await ev("partnerVoice76.lines[0][0].includes('衝浪')&&partnerVoice76.lines[1][3].includes('擊掌')"),'Missing actor dialogue');
  await tap('petTalk');await p.waitForFunction(()=>!player.paused&&player.currentTime>0);
  assert(await ev('player.src.endsWith(castVoices76[0][0])'));
  await tap('sound');
@@ -59,3 +60,4 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  console.log('6 voices, 70 decoded lines, 40 calls matched, mute persistence, results and narration priority passed');
 assert.deepEqual(errors,[])
 }finally{await br.close()}})().catch(e=>{console.error(e);process.exitCode=1})
+

@@ -137,10 +137,12 @@ function bar(){
  $('stage').innerHTML='<strong>'+(b.mode==='quest'?(b.hard?'進階 ':'')+subjects[subject]+' '+stageName(b.stage):b.mode==='exam'?'十題小測驗':'錯題複習')+'</strong><span class="steps">'+(b.mode==='quest'?Array.from({length:6},(_,i)=>'<i class="'+(i===b.stage%6?'now':track.stars[b.world*6+i]?'done':'')+'"></i>').join(''):Math.min(b.ids.length,b.at+1)+' / '+b.ids.length)+'</span>';
 }
 function clearCombat(){
+ stopRush77();
  journal.stop();fxToken++;flight=locked=false;paint=null;pop.close();stopAudio();
  $('fx').className='';$('fx').replaceChildren();$('question').className='';$('question').replaceChildren();$('hero').className='unit';$('enemy').className='unit';$('intent')?.replaceChildren();$('motes')?.remove()
 }
 function home(){
+ if(data.actorVoice)partnerVoice76.load(houseId());
  clearCombat();b=q=null;bar();game.classList.add('atHome');game.dataset.world='home';
  game.style.backgroundImage='url('+homeScene(houseId())+')';
  let i=houseId(),c=cabinNames[i];themes66.sync();
@@ -373,7 +375,7 @@ document.addEventListener('click',e=>{
   if(!['music','voice','effects','actorVoice','slow'].includes(key))return;
   data[key]=!data[key];
   if(key==='voice'&&!data.voice)stopAudio();
-  if(key==='effects'&&data.effects)sound();
+  if(key==='effects'){if(data.effects)sound();else stopRush77()}
   save();bar();audioSettings66();themes66.sync();
   if(key==='actorVoice'&&data.actorVoice)partnerVoice76.say(houseId(),0);
   pop.querySelector('[data-channel="'+key+'"]')?.focus({preventScroll:true});return
@@ -381,7 +383,7 @@ document.addEventListener('click',e=>{
  if(a==='home')return home();
  if(a==='prepare58'){home();return shop(1)}
  if(a==='petTalk')return talk();
- if(a==='close'){if($('paper')&&strokes.length&&!confirm('還沒儲存畫作，確定要離開嗎？'))return;partnerVoice76.cancel();pop.close();if(b)selectSubject(b.subject);bar();return}
+ if(a==='close'){if($('paper')&&strokes.length&&!confirm('還沒儲存畫作，確定要離開嗎？'))return;stopRush77();partnerVoice76.cancel();pop.close();if(b)selectSubject(b.subject);bar();return}
  if(a.startsWith('rm'))return house.act(a,i);
  if(a==='studio')return studio();
  if(['color','thick','blank','undo','hang'].includes(a))return studioAction(a,i,el);

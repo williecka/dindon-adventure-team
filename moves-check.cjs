@@ -8,7 +8,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const tap=a=>p.locator('[data-act="'+a+'"]').first().click();
 
  await tap('vNo74');await ev('data.motion=data.voice=data.effects=false;home()');
- await ev("Promise.all([spirits76,royalSpirit,kingBlade,relics76].map(image=>image.decode()))");
+ await ev("Promise.all([atlas77,spirits76,royalSpirit,kingBlade,relics76].map(image=>image.decode()))");
+ assert(await ev("atlas77.naturalWidth===1024&&atlas77.src.includes('/fx77.webp')"),'Missing painted effect sheet');
  const before=await ev('JSON.stringify(data)');
  await tap('vBooks');await tap('vDex');
  const names=new Set(),renders=new Set();
@@ -21,11 +22,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    go();
    if(!call||!next)throw Error('Missing animation');
    const [cv,i,n,on,ms]=call,ctx=cv.getContext('2d'),start=performance.now();
-   let hash=0,draws=0;
+   let hash=0,draws=0,painted=0;
    for(const key of ['drawImage','fill','stroke','translate','rotate','lineTo','ellipse']){
     const fn=ctx[key].bind(ctx);
     ctx[key]=(...args)=>{
-     draws++;
+     draws++;if(key==='drawImage'&&args[0].src?.includes('fx77.webp'))painted++;
      for(const num of args)if(typeof num==='number'){
       if(!Number.isFinite(num))throw Error('Nonfinite path');
       hash=((hash<<5)-hash+Math.round(num*10))|0
@@ -35,7 +36,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    }
    for(let j=1;j<20;j++)next(start+ms*j/20);
    next(start+ms+10);
-   return {i,n,on,draws,hash}
+   if(!painted)throw Error('no painted effect');return {i,n,on,draws,hash}
   }finally{cast74=run;window.requestAnimationFrame=original}
  }`);
  const sizes=[[320,568],[390,844],[768,1024],[1280,800]];
@@ -73,3 +74,6 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  console.log('40 moves, distinct titles & trajectories, 40 combat casts, 4 sizes, no preview writes, motion off OK.');
 assert.deepEqual(errors,[])
 }finally{await br.close()}})().catch(e=>{console.error(e);process.exitCode=1})
+
+
+
