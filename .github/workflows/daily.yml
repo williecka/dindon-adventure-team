@@ -20,5 +20,15 @@ jobs:
           url=https://dinodonislands.com/quest/tick
           token=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$url" | jq -er '.value')
           echo "::add-mask::$token"
-          curl -fsS --retry 2 -H "Authorization: Bearer $token" -X POST "$url" -o /dev/null
+          printf '%s' "$token" | node -e '
+            const [h,p] = require("fs").readFileSync(0,"utf8").split(".").map(x=>Buffer.from(x,"base64url").toString());
+            const t=JSON.parse(p);
+            console.log("Identity checks", JSON.parse(h).alg, t.iss, t.aud, t.repository, t.workflow_ref, t.ref, t.event_name, t.exp> Date.now()/1000);
+          '
+          code=$(curl -sS --retry 2 -H "Authorization: Bearer $token" -X POST "$url" -o result.txt -w '%{http_code}')
+          if [ "$code" != 204 ]; then
+            echo "Report request failed with status $code"
+            grep -Eo '^Invalid report (proof|authorization)' result.txt || true
+            exit 1
+          fi
 
