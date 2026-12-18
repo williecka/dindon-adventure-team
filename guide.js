@@ -58,15 +58,15 @@ function team(i=S.hero,n=i===S.hero?S.form:Math.min(1,maxForm(i))){
  const forms=[0,1,2,3,4].map(k=>`<button class="form ${n===k?'selected':''}" data-act="form" data-i="${k}" aria-pressed="${n===k}">${formPreview(i,k)}${formName(i,k)}<small>${!k&&f?'已孵化':k>f||!k?icon('lock'):S.hero===i&&S.form===k?'出動中':n===k?'已選擇':'可選'}</small></button>`).join('');
  const introBox=`<div class="bio">${formPreview(i,n)}<div><b>${n===4?'五龍王 · '+c[1]+'帶隊':c[1]+' '+c[2]+' · '+c[3]+'系'+formName(i,n)}</b><strong>「${line}」</strong><span>${intro}</span></div></div>`;
  const equipped=n>=1&&worn(specialty(i,n))?'<br>已穿戴 '+special(i,n).title+' · '+special(i,n).desc:'';
- const skill=n?'天生 · '+skills[i]+' · '+bonusText(i,innate[i][n])+'<br>':'';
- const info=action('vDino','查看技能圖鑑',i,'mini73')+'<p class="perk">'+skill+(f?'Lv.'+level(i)+' · 累積 '+S.xp[i]+' 勝<br>':'')+unlockText(i,n)+equipped+'</p>';
+ const skill=n?'招式 · '+moveName(i,n,worn(specialty(i,n)))+' · '+bonusText(i,innate[i][n])+'<br>':'';
+ const info=action('vDino','預覽招式',i,'mini73')+'<p class="perk">'+skill+(f?'Lv.'+level(i)+' · 累積 '+S.xp[i]+' 勝<br>':'')+unlockText(i,n)+equipped+'</p>';
  const buttons=(f?action('growHero','去升級進化',i,available?'':'primary'):'')+(available?action('deploy','確認出動',i,'primary'):action('petBack',f?'選回夥伴':'選回目前夥伴'));
  panel('冒險小隊',`<div class="tabs pets">${heads}</div>${introBox}<div class="forms">${forms}</div>${info}<div class="bottomActions">${buttons}</div>`)
 }
 function approveDeploy(){
  const {i,n}=candidate;
  if(!n||n>maxForm(i))return;
- S.hero=i;H=crew[i];S.form=n;save();home();notice((n===4?'五龍王':H[1]+' · '+formName(i,n))+'已出動！')
+ S.hero=i;H=crew[i];S.form=n;save();home();notice((n===4?'五龍王':H[1]+' · '+formName(i,n))+'已出動！');partnerVoice76.say(houseId(),2)
 }
 function mapPanel(w=Math.floor(track.stage/6),step=Math.min(track.stage,w*6+5)){
  worldChoice=w;stepChoice=step;

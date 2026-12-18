@@ -44,7 +44,7 @@ function sound(success=true){
 }
 const pronunciation={};
 let player=new Audio();
-function stopAudio(){lastSpeak++;highlight64();player.onended=player.onerror=null;player.pause();window.speechSynthesis?.cancel()}
+function stopAudio(){partnerVoice76.cancel();lastSpeak++;highlight64();player.onended=player.onerror=null;player.pause();window.speechSynthesis?.cancel()}
 function speak(str,manual=false){
  if(!manual&&(!voiceReady||!data.voice))return;
  stopAudio();
@@ -94,6 +94,7 @@ function build(id,grade=g){
 }
 function action(a,label,i='',style=''){return '<button class="action '+style+'" data-act="'+a+'" data-i="'+i+'">'+label+'</button>'}
 function panel(title,body,done=false){
+ partnerVoice76.cancel();
  pop.dataset.done=done?'yes':'no';pop.innerHTML='<div class="pophead"><h2 id="heading">'+title+'</h2>'+(done?'':'<button data-act="close" aria-label="關閉">×</button>')+'</div><div class="inside">'+body+'</div>';
  if(!pop.open){stopAudio();pop.showModal()}pop.scrollTop=0
 }
@@ -126,7 +127,7 @@ function selectSubject(i){
 function bar(){
  drawFamilyButton();
  $('cash').innerHTML=icon('coin')+(S.coins+(b?.money||0));
- $('sound').innerHTML=icon(data.effects||data.music||data.voice?'sound':'silent');$('sound').setAttribute('aria-label','聲音設定');
+ $('sound').innerHTML=icon(data.effects||data.music||data.voice||data.actorVoice?'sound':'silent');$('sound').setAttribute('aria-label','聲音設定');
  $('help').innerHTML=icon('gear');
  game.classList.toggle('still',!data.motion);game.style.setProperty('--element',S.form===4?'#ffe675':H[9]);
  const missed=subjects.reduce((total,_,i)=>total+pathFor(i).miss.length,0);
@@ -161,7 +162,7 @@ function home(){
 }
 function talk(){
  themes66.duck(1900);
- const p=document.querySelector('.resident');p.classList.remove('bounce');void p.offsetHeight;p.classList.add('bounce');notice(partner()+'說「'+captainName()+'，'+forForm(S.hero,S.form)[0]+'」');sound()
+ const p=document.querySelector('.resident');p.classList.remove('bounce');void p.offsetHeight;p.classList.add('bounce');notice(partner()+'說「'+partnerVoice76.chat(houseId())+'」');if(!data.actorVoice)sound()
 }
 function tabs(a,chosen){
  return '<div class="subjects">'+subjects.map((name,i)=>action(a,tile(i)+name,i,i===chosen?'selected':'')).join('')+'</div>'
@@ -310,8 +311,11 @@ function answer(i){
  if(back.reduced)b.savesMade=(b.savesMade||0)+1;
  const bonus=[phase,elementMessage(ok,healed,back.reduced)].filter(Boolean).join(' · ');
  animateTurn({hit,bonus,...back});
+ const narration=lastSpeak;
  if(q.listen)play63(q.feedback63=junior64()||g<2&&!q.reply?response64(q,ok,back.revived):feedback63(ok));
- else if(!q.draw&&(!q.zh||g<2))readAloud(q,false,true)
+ else if(!q.draw&&(!q.zh||g<2))readAloud(q,false,true);
+ // A spoken solution always takes priority, including while it is still loading.
+ if(ok&&b.mode==='quest'&&narration===lastSpeak)partnerVoice76.move(S.hero,S.form,worn(specialty()))
 }
 function advance(){
  if(!locked||flight)return;stopAudio();locked=false;
@@ -344,7 +348,9 @@ function finish(){
  b.money=0;b.finished=true;b.earned=earned;save();bar();queueMicrotask(parentTimer.check);
  const complete=b.stage===41&&won&&b.mode==='quest';
  const title=b.mode==='exam'?'小測驗 '+b.correct+' / 10':b.mode==='review'?'複習完成':!won?'挑戰未成功':complete?subjects[subject]+'全通關！':'關卡勝利！';
- panel(title,'<div class="result">'+(won&&b.mode==='quest'?'<div class="stars">'+starRow(stars)+'</div>':dressed(S.hero,S.form))+'<p>答對 '+b.correct+' 題　'+icon('coin')+' +'+earned+(b.hard&&b.mode==='quest'?'（已加倍）':'')+'</p>'+notes+'<p>'+(track.miss.length?'這科還有 '+track.miss.length+' 道錯題，隨時可以再練習。':partner()+'說「'+forForm(S.hero,S.form)[0]+'」')+'</p><div class="row">'+action('home','回小屋')+(!won?action('prepare58','去強化','','primary'):'')+(b.mode==='quest'?action('restart','再玩一次',b.stage):action('openMap','選擇關卡'))+(won&&b.mode==='quest'&&!complete?action('restart','下一關 ›',b.stage+1,'primary'):track.miss.length?action('practice','練習錯題','','primary'):'')+'</div></div>',true)
+ const reaction=won?3:4;
+ panel(title,'<div class="result">'+(won&&b.mode==='quest'?'<div class="stars">'+starRow(stars)+'</div>':dressed(S.hero,S.form))+'<p>答對 '+b.correct+' 題　'+icon('coin')+' +'+earned+(b.hard&&b.mode==='quest'?'（已加倍）':'')+'</p>'+notes+'<p>'+(track.miss.length?'這科還有 '+track.miss.length+' 道錯題，隨時可以再練習。<br>':'')+partner()+'說「'+partnerVoice76.lines[houseId()][reaction]+'」'+'</p><div class="row">'+action('home','回小屋')+(!won?action('prepare58','去強化','','primary'):'')+(b.mode==='quest'?action('restart','再玩一次',b.stage):action('openMap','選擇關卡'))+(won&&b.mode==='quest'&&!complete?action('restart','下一關 ›',b.stage+1,'primary'):track.miss.length?action('practice','練習錯題','','primary'):'')+'</div></div>',true);
+ if(b.mode==='quest')partnerVoice76.say(houseId(),reaction)
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
@@ -364,17 +370,18 @@ document.addEventListener('click',e=>{
  if(a==='sound'||a==='audio66')return audioSettings66();
  if(a==='channel66'){
   const key=el.dataset.channel;
-  if(!['music','voice','effects','slow'].includes(key))return;
+  if(!['music','voice','effects','actorVoice','slow'].includes(key))return;
   data[key]=!data[key];
   if(key==='voice'&&!data.voice)stopAudio();
   if(key==='effects'&&data.effects)sound();
   save();bar();audioSettings66();themes66.sync();
+  if(key==='actorVoice'&&data.actorVoice)partnerVoice76.say(houseId(),0);
   pop.querySelector('[data-channel="'+key+'"]')?.focus({preventScroll:true});return
  }
  if(a==='home')return home();
  if(a==='prepare58'){home();return shop(1)}
  if(a==='petTalk')return talk();
- if(a==='close'){if($('paper')&&strokes.length&&!confirm('還沒儲存畫作，確定要離開嗎？'))return;pop.close();if(b)selectSubject(b.subject);bar();return}
+ if(a==='close'){if($('paper')&&strokes.length&&!confirm('還沒儲存畫作，確定要離開嗎？'))return;partnerVoice76.cancel();pop.close();if(b)selectSubject(b.subject);bar();return}
  if(a.startsWith('rm'))return house.act(a,i);
  if(a==='studio')return studio();
  if(['color','thick','blank','undo','hang'].includes(a))return studioAction(a,i,el);

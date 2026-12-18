@@ -105,15 +105,17 @@ const adventure73=(()=>{
   const id=n===4?5:i,c=crew[i],item=special(i,n);
   const cards=crew.map((p,k)=>action('vDino','<img alt="" src="'+asset(k,1,false)+'">'+p[1],k,k===i?'selected':'')).join('');
   const forms=[1,2,3,4].map(k=>action('vForm',formName(i,k),10*i+k,n===k?'selected':'')).join('');
-  const label=n===4?'五龍擎天王':c[1]+' · '+c[3]+'系'+formName(i,n);
-  const title=n===4?(on?'擎天龍王斬':'金龍破曉'):on?item.title:skills[i];
+  const label=n===4?'五龍擎天王 · '+c[1]+'帶隊':c[1]+' · '+c[3]+'系'+formName(i,n);
+  const title=moveName(i,n,on);
   panel('恐龍圖鑑','<div class="tabs pets">'+cards+'</div><div class="tabs forms73">'+forms+'</div><div class="demo73" style="background-image:url('+homeScene(id)+')"><div>'+dressed(i,n,on,false,false,false)+'</div><canvas width="760" height="360" aria-hidden="true"></canvas><b>'+title+'</b></div><div class="details75"><b>'+label+'</b><p>'+bonusText(i,innate[i][n]*(on?2:1))+'</p><div>'+kitIcon(0,i,n)+'<span>'+item.title+' · '+(on?'已試穿':'未穿戴')+'</span></div></div><div class="bottomActions">'+action('vEquip75',on?'卸下裝備':'穿戴裝備',Number(!on))+action('vDemo','播放招式',0,'primary')+'</div>');
   if(data.motion)demo()
  }
  function demo(){
   const cv=pop.querySelector('.demo73 canvas');if(!cv)return;
   const code=+pop.querySelector('.forms73 .selected').dataset.i;
-  cast74(cv,Math.floor(code/10),code%10,pop.querySelector('[data-act=vEquip75]').dataset.i==='0',code%10===4?2100:1650,undefined,()=>pop.open)
+  const i=Math.floor(code/10),n=code%10,on=pop.querySelector('[data-act=vEquip75]').dataset.i==='0';
+  partnerVoice76.move(i,n,on);
+  cast74(cv,i,n,on,code%10===4?2100:code%10===3?1900:1650,undefined,()=>pop.open)
  }
  async function act(a,i,el){
   if(a==='vGuide'){guide();speakTip(next());return}
@@ -122,7 +124,10 @@ const adventure73=(()=>{
   if(a==='vSkip'){data.skip74=!(data.skip74||S.skip73);S.skip73=false;save();return home()}
   if(a==='vNews')return launch74.news();
   if(a==='vDex')return dex();
-  if(a==='vDino')return dex(i);
+  if(a==='vDino'){
+   const stage=pop.querySelector('.forms73 .selected')?.dataset.i;
+   return dex(i,stage?Number(stage)%10:el?.classList.contains('mini73')?candidate?.n||1:1)
+  }
   if(a==='vForm')return dex(Math.floor(i/10),i%10);
   if(a==='vEquip75'){
    const code=+pop.querySelector('.forms73 .selected').dataset.i;

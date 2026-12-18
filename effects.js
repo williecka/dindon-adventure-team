@@ -15,7 +15,7 @@ function animateTurn({hit,loss,bonus,reduced,revived,skill,drain,effect}){
  const token=++fxToken,root=$('fx'),back=loss||reduced;
  const nextButton=$('feedback').querySelector('button');
  const frames=data.motion?1:0;
- const speed=hit&&S.form===4?(back?1480:1790):hit&&back?930:1170;
+ const speed=hit&&S.form===4?(back?1480:1790):hit&&S.form===3?(back?1210:1510):hit&&back?930:1170;
  const wait=(t,f)=>{if(!frames)f();else setTimeout(()=>{if(token===fxToken)f()},t)};
  flight=true;nextButton.disabled=true;
  $('intent').replaceChildren();

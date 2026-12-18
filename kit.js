@@ -5,7 +5,16 @@ const specialty=(i=S.hero,n=S.form)=>n<1?-1:n===4?15:3*i+n-1;
 const houseId=()=>S.form===4?5:S.hero;
 const homeScene=i=>(i===5?'team':crew[i][0])+'-arena.webp';
 const partner=()=>S.form===4?'五龍王':H[1];
-const activeSkill=()=>S.form===4?(worn(specialty())?'擎天龍王斬':'金龍破曉'):worn(specialty())?special().title:skills[S.hero];
+// Pairs are the base move and its specialty-equipped version, in playable form order.
+const moves76=[
+ [['跳跳水泡','波紋連環擊'],['飛瀑水柱','浪潮螺旋炮'],['激流脈衝','海龍咆哮炮'],['金龍破曉・潮','擎天龍王斬・潮']],
+ [['三角突刺','雷角穿雲'],['鑽地突襲','星環雷光鑽'],['鋼輪三連擊','星核破山鑽'],['金龍破曉・雷','擎天龍王斬・雷']],
+ [['萌芽藤鞭','幸運葉飛輪'],['藤蔓纏繞','翠藤龍爪夾'],['千葉旋風','森龍裂空爪'],['金龍破曉・森','擎天龍王斬・森']],
+ [['岩尾震地','琥珀滾石'],['飛岩連投','龍牙翻山鏟'],['岩晶地裂','地龍鎮岳擊'],['金龍破曉・岩','擎天龍王斬・岩']],
+ [['飛火三羽','雙焰迴旋'],['流星火雨','鳳翼俯衝'],['烈焰翼斬','鳳凰十字斬'],['金龍破曉・焰','擎天龍王斬・焰']]
+];
+const moveName=(i,n,on)=>moves76[i][n-1][Number(!!on)];
+const activeSkill=()=>moveName(S.hero,S.form,worn(specialty()));
 const worn=(id)=>S.kit[id]===2;
 const dinoNames=['湧泉波紋鎧','金角星鑽鎧','翠葉幸運鎧','琥珀岩盾鎧','焰羽鳳凰鎧'];
 const vehicleNames=['海龍浪潮炮','星環螺旋鑽','翠藤龍爪','琥珀龍牙鏟','赤焰鳳凰翼'];
