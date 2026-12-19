@@ -13,7 +13,7 @@ const profiles67=(()=>{
  const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
  const integer=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
  // An advanced ID is X + subject + question number. Its subject isn't a question digit.
- const question=id=>typeof id==='string'&&/^(?:X[0-4]C[0-6]-\d{1,9}|X[0-4]\d{1,9}|[pwltedsMLAN]\d{1,9}|X\d{1,5})$/.test(id);
+ const question=id=>typeof id==='string'&&/^(?:X[0-4]C[0-6]-\d{1,9}|X[0-5]\d{1,9}|[pwltedsMLANW]\d{1,9}|X\d{1,5})$/.test(id);
  const kind=x=>Number.isSafeInteger(x)||typeof x==='string'&&/^[\p{L}\p{N} _·・、＋×，（）-]{1,96}$/u.test(x);
  function validate(node,field='',parent='',depth=0){
   check(depth<32);

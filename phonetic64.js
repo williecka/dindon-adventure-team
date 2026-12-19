@@ -27,7 +27,9 @@ function phonetic64(text,i){
  if(c==='地'&&next==='走')return 'ㄉㄜ˙';
  if(c==='相'&&next==='機')return 'ㄒㄧㄤˋ';
  if(c==='量'&&next==='一')return 'ㄌㄧㄤˊ';
- return sounds64[c]
+ if(c==='爪')return 'ㄓㄨㄚˇ';
+ if(c==='擊')return 'ㄐㄧˊ';
+ return sounds64[c]||({寫:'ㄒㄧㄝˇ',紅:'ㄏㄨㄥˊ',範:'ㄈㄢˋ',描:'ㄇㄧㄠˊ',聲:'ㄕㄥ',沿:'ㄧㄢˊ',筆:'ㄅㄧˇ',練:'ㄌㄧㄢˋ',拼:'ㄆㄧㄣ',格:'ㄍㄜˊ',注:'ㄓㄨˋ',線:'ㄒㄧㄢˋ'})[c]
 }
 function zh64(text){
  return text.replace(/[\u3400-\u9fff]/g,(c,i)=>{

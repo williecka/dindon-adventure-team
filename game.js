@@ -115,7 +115,7 @@ function loadGrade(n,write=true){
  grantTestContent(data);
  g=data.grade=n;S=data.saves[n]??=fresh();
  if(S.items.includes(1)||S.slot===1){S.revive=true;S.items=S.items.filter(k=>k!==1);if(S.slot===1)S.slot=-1}
- S.miss=distinctMistakes(S.miss);S.tracks??=subjects.map(()=>blankPath());S.gardens??=crew.map(()=>[]);S.drawings??=[];
+ S.miss=distinctMistakes(S.miss);S.tracks??=[];subjects.forEach((_,i)=>S.tracks[i]??=blankPath());S.gardens??=crew.map(()=>[]);S.drawings??=[];
  // A legacy purchase covered all five homes. Keep both ownership and placement.
  S.ownedDecor??=crew.map((_,i)=>[...new Set([...(S.decor||[]),...S.gardens[i]])]);
  initKit();house.init();initGrowth(S);journal.init();
@@ -200,7 +200,7 @@ function review(s=subject){
   const t=lesson(id,g);
   if(seen.has(t.topic))return;seen.add(t.topic);
   const visual=t.line?line63(t):t.photo?token(t.photo-1):t.sequence?t.sequence.map(v=>v in pictures?token(pictures[v]):v).join(' '):'';
-  const text=t.word||t.draw?t.topic:t.topic+(visual?'<span class="pic75">'+visual+'</span>':'')+'<small>答案　'+describe(t.a)+'</small>'+(t.why&&t.why!==t.a?'<small>'+t.why+'</small>':'');
+  const text=t.word||t.draw||t.writing?t.topic:t.topic+(visual?'<span class="pic75">'+visual+'</span>':'')+'<small>答案　'+describe(t.a)+'</small>'+(t.why&&t.why!==t.a?'<small>'+t.why+'</small>':'');
   rows.push('<div class="item"><div>'+text+'</div>'+(t.draw&&!t.listen?'':action('listen',icon('sound'),i))+'</div>')
  });
  const choices=subjects.map((name,i)=>action('reviewSubject',tile(i)+name+(pathFor(i).miss.length?'<sup>'+pathFor(i).miss.length+'</sup>':''),i,i===s?'selected':'')).join('');
@@ -221,6 +221,7 @@ function spokenTW(t,solution=false){
   .replace(/(\d+)\/(\d+)/g,'$2分之$1').replaceAll('＝','等於').replaceAll('□','空格').replaceAll('×','乘以').replaceAll('÷','除以').replaceAll('−','減').replaceAll('＋','加').replaceAll('↑','向上').replaceAll('→','向右').replaceAll('↓','向下').replaceAll('←','向左').replace(/\s+/g,' ').trim()
 }
 function readAloud(t,manual=false,solution=false){
+ if(t?.writing)return writing78.speak(t,manual);
  if(t?.listen)return play63(solution?(t.reply||response64(t,true)):recital64(t,t===q&&!pop.open),manual);
  if(!t||t.draw||(!manual&&!data.voice))return;
  if(!t.zh)return speak(solution?t.full:t.voice,manual);
@@ -278,11 +279,12 @@ function next(){
  b.recent.push(id);
  track.lastSeen=[id,...track.lastSeen.slice(0,15)];
  save();bar();
+ if(q.writing)return writing78.open(q);
  if(q.draw)paintTask();else renderChoices(q);
  if(q.listen||!q.draw&&b.mode!=='exam'&&!q.silent&&(!subject||q.zh&&g<2))readAloud(q)
 }
 function answer(i){
- if(locked||!q||i<0||i>=q.choices.length)return;
+ if(locked||!q||q.writing&&!q.last78||i<0||i>=q.choices.length)return;
  const btns=[...document.querySelectorAll('.answers button')];if(!q.draw&&btns[i]?.disabled)return;
  locked=true;let ok=q.choices[i]===q.a;
  btns.forEach((e,j)=>{e.disabled=true;e.classList.toggle('right',q.choices[j]===q.a);e.classList.toggle('wrong',!ok&&j===i)});
@@ -314,8 +316,8 @@ function answer(i){
  const bonus=[phase,elementMessage(ok,healed,back.reduced)].filter(Boolean).join(' · ');
  animateTurn({hit,bonus,...back});
  const narration=lastSpeak;
- if(q.listen)play63(q.feedback63=junior64()||g<2&&!q.reply?response64(q,ok,back.revived):feedback63(ok));
- else if(!q.draw&&(!q.zh||g<2))readAloud(q,false,true);
+ if(!q.writing&&q.listen)play63(q.feedback63=junior64()||g<2&&!q.reply?response64(q,ok,back.revived):feedback63(ok));
+ else if(!q.writing&&!q.draw&&(!q.zh||g<2))readAloud(q,false,true);
  // A spoken solution always takes priority, including while it is still loading.
  if(ok&&b.mode==='quest'&&narration===lastSpeak)partnerVoice76.move(S.hero,S.form,worn(specialty()))
 }
@@ -436,7 +438,7 @@ pop.addEventListener('cancel',e=>{if(pop.dataset.done==='yes'||$('paper')&&strok
 document.addEventListener('keydown',e=>{
  if(!b||pop.open||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
  const i='abcd'.indexOf(e.key.toLowerCase());
- if(i>=0&&!q.draw){voiceReady=true;answer(i)}
+ if(i>=0&&!q.draw&&!q.writing){voiceReady=true;answer(i)}
  if(e.key==='Enter'&&locked&&(!e.target.closest?.('button')||e.target.dataset.act==='continue')){e.preventDefault();advance()}
 });
 function ready68(){

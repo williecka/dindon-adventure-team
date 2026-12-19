@@ -42,7 +42,7 @@ const journal=(()=>{
   const d=day(),book=data.study??={};
   for(const date of Object.keys(book))if(+date<d-13)delete book[date];
   const row=book[d]??={};
-  const stat=row[g*5+subject]??=[0,0,0];
+  const stat=row[subject===5?40+g:g*5+subject]??=[0,0,0];
   stat[0]++;stat[1]+=Number(ok);stat[2]+=Math.min(120000,Math.round(spent));
   if(b.mode==='quest'){
    const key=b.hard?'recentPlus':'recentBasic';
@@ -117,7 +117,7 @@ const journal=(()=>{
   for(let d=end-6;d<=end;d++){
    let answers=0;
    for(const [k,[t,r,m]] of Object.entries(data.study?.[d]||{})){
-    const row=rows[k%5];
+    const row=rows[k>=40?5:k%5];
     row[0]+=t;row[1]+=r;row[2]+=m;
     total+=t;correct+=r;ms+=m;answers+=t
    }

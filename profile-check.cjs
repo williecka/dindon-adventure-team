@@ -56,7 +56,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    if(!rows.length)throw Error('empty bank');
    const d=profiles67.freshProfile(true);
    d.grade=j;
-   const state=d.saves[j]=fresh();
+   const state=d.saves[j]=fresh();state.subject=s;
    state.tracks=subjects.map(()=>blankPath());
    const t=s?state.tracks[s]:state;
    t.miss=rows.map(x=>x.id);
@@ -101,6 +101,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   S.coins=527;save();
   const d=JSON.parse(localStorage.getItem(profileKey()));
   delete d.profileVersion;
+  d.saves[0].tracks.length=5; // v7.7 snapshot predates the writing subject
+  const expanded=profiles67.read(JSON.stringify(d));
+  if(expanded.saves[0].tracks[5]?.stage!==0)throw Error('writing migration');
   d.slow=true;
   return d
  });

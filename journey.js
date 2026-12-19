@@ -29,7 +29,7 @@ function challengeWeight(q,s,j){
  return .15*p.length+q.choices.reduce((n,c)=>n+c.length*.06,0)+(q.choicePics?-2:0)+(q.kind===21?3:0)+(q.label.includes('兩個線索')?4:0)
 }
 // C IDs encode a fixed, reproducible integrated exercise within the selected grade, course and region.
-const bridges=['英語 × 數學','數學 × 自然','邏輯 × 數學','畫圖 × 邏輯','自然 × 數學'];
+const bridges=['英語 × 數學','數學 × 自然','邏輯 × 數學','畫圖 × 邏輯','自然 × 數學','聽音 × 寫字'];
 const bridgeCache=new Map();
 function legacyBridge(s,j,w){
  const key=[s,j,w].join('/');

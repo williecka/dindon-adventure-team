@@ -26,7 +26,7 @@ table{border-spacing:0;width:100%;text-align:left;table-layout:fixed;margin:10px
 <p>每章前五關各有一個練習重點，第六關由首領輪流考這五種內容。下方依關卡順序列出練習。下一章會增加難題比例，後段也要更常換方法解題。進階模式另有跨科任務。</p>
 <p>智慧難度依各小孩、年級、科目和模式分開記錄。最近 10 題冒險答對 0～5 題就多練基礎，6～8 題維持，9～10 題加深。未滿 10 題先按照關卡出題。調整範圍最多前後兩關，留在同一區內。複習本和測驗不列入。</p>
 </div>
-<script src="route61.js?v=63"></script><script src="goals63.js?v=66"></script><script src="chapters68.js?v=68"></script>
+<script src="route61.js?v=63"></script><script src="goals63.js?v=66"></script><script src="writing78.js?v=78"></script><script src="chapters68.js?v=78"></script>
 <script>
 const grade=document.getElementById('grade'),subject=document.getElementById('subject');
 function options(el,list,key){
@@ -41,7 +41,7 @@ function show(){
  document.getElementById('units').innerHTML=['萌芽草原','古樹森林','水晶瀑布','琥珀峽谷','星光礦谷','烈焰火山','五行聖域'].map((v,w)=>'<tr><th scope="row">'+(w+1)+' '+v+'</th><td>'+chapter68.titles(s,j,false,w).map((v,i)=>(i+1)+'．'+v).join('<br>')+'</td><td>'+chapter68.titles(s,j,true,w).map((v,i)=>(i+1)+'．'+v).join('<br>')+'</td></tr>').join('')
 }
 options(grade,['中班','大班','小一','小二','小三','小四','小五','小六'],'g');
-options(subject,['英語','數學','邏輯','畫圖','自然'],'s');
+options(subject,['英語','數學','邏輯','畫圖','自然','寫字'],'s');
 show()
 </script>
 <h2>聽題、看圖和注音</h2>
@@ -56,8 +56,8 @@ show()
 <article><b>小五 · 換個方法解釋</b><p>從分數求量、小數乘法與百分率到體積。請孩子用自己的話說明食物鏈的箭頭方向，或依英文短句排出三人的身高順序。</p></article>
 <article><b>小六 · 整理條件，檢驗推論</b><p>先畫圖整理比、折扣、時間與速率。自然實驗先問「改變了什麼？量了什麼？什麼保持不變？」再讀專有名詞。英語找原因和行程線索。</p></article>
 </section>
-<h2>臺灣課程參照與使用範圍</h2>
-<p>幼兒題參考<a href="https://sso.ntct.edu.tw/Bulletin/upload/2017/48387_1_%E5%B9%BC%E5%85%92%E5%9C%92%E6%95%99%E4%BF%9D%E6%B4%BB%E5%8B%95%E8%AA%B2%E7%A8%8B%E5%A4%A7%E7%B6%B1%E5%AE%8C%E6%95%B4%E4%B8%8A%E5%82%B3%E5%90%AB%E7%99%BC%E5%B8%83%E4%BB%A4%E7%89%88NEW1_%E9%A0%81%E7%A2%BC%E6%9B%B4%E6%96%B0%E7%89%88.pdf#page=50">教育部《幼兒園教保活動課程大綱》</a>的點數、整理數量、合成分解和辨認排列型式。幼兒課程以生活經驗及統整活動為主，遊戲的五個入口是方便選擇練習的分類。</p>
+<h2>寫字怎麼玩？</h2><p>中班和大班沿著格內紅線描單個注音和大小寫字母，再挑戰短音節。小一、小二從字母到短單字和注音拼讀，小三、小四練完整單字、詞語注音和聲調，小五、小六挑戰較長的單字。一次寫一格，英文請對齊底線。第一聲不用加記號。</p><p>小學採裝置端的近鄰分類模型，用範字和變形樣本估計相似度。一般模式達 70 分、進階達 76 分算通過。這是練習用的參考值，無法判定筆順或書法優劣。第一次沒通過可重寫該格。筆跡只用於當題比對。</p><h2>臺灣課程參照與使用範圍</h2>
+<p>幼兒題參考<a href="https://sso.ntct.edu.tw/Bulletin/upload/2017/48387_1_%E5%B9%BC%E5%85%92%E5%9C%92%E6%95%99%E4%BF%9D%E6%B4%BB%E5%8B%95%E8%AA%B2%E7%A8%8B%E5%A4%A7%E7%B6%B1%E5%AE%8C%E6%95%B4%E4%B8%8A%E5%82%B3%E5%90%AB%E7%99%BC%E5%B8%83%E4%BB%A4%E7%89%88NEW1_%E9%A0%81%E7%A2%BC%E6%9B%B4%E6%96%B0%E7%89%88.pdf#page=50">教育部《幼兒園教保活動課程大綱》</a>的點數、整理數量、合成分解和辨認排列型式。幼兒課程以生活經驗及統整活動為主，遊戲的六個入口是方便選擇練習的分類。</p>
 <p>依<a href="https://stv.naer.edu.tw/data/course_outline/%28111%E5%AD%B8%E5%B9%B4%E5%BA%A6%E5%AF%A6%E6%96%BD%29%E5%8D%81%E4%BA%8C%E5%B9%B4%E5%9C%8B%E6%95%99%E8%AA%B2%E7%A8%8B%E7%B6%B1%E8%A6%81%E7%B8%BD%E7%B6%B1.pdf">十二年國教總綱</a>，一、二年級的自然題取材自生活中的觀察，英語是額外的聽說練習。三年級起參考<a href="https://stv.naer.edu.tw/data/course_manual/A/%E8%AA%9E%E6%96%87%E9%A0%98%E5%9F%9F-%E8%8B%B1%E8%AA%9E%E6%96%87%E8%AA%B2%E7%A8%8B%E6%89%8B%E5%86%8A%28%E5%AE%9A%E7%A8%BF%E7%89%88%29.pdf#page=50">英語文課程手冊</a>和<a href="https://www.naer.edu.tw/upload/1/16/doc/2064/%E8%87%AA%E7%84%B6%E7%A7%91%E5%AD%B8%E9%A0%98%E5%9F%9F%E8%AA%B2%E7%A8%8B%E6%89%8B%E5%86%8A%28%E5%AE%9A%E7%A8%BF%E7%89%88%29.pdf">自然科學課程手冊</a>的學習階段。數學參考<a href="https://www.naer.edu.tw/upload/1/16/doc/2021/%E6%95%B8%E5%AD%B8%E9%A0%98%E5%9F%9F%E8%AA%B2%E7%A8%8B%E6%89%8B%E5%86%8A%EF%BC%88113%E5%B9%B43%E6%9C%88%E6%9B%B4%E6%96%B0%E7%89%88%EF%BC%89_2.pdf#page=117">數學領域課程手冊</a>的分年內容。邏輯、畫圖、進階推理與跨科任務為延伸遊戲。</p>
 <aside><h2>怎麼看待難度？</h2><p>七區是遊戲的練習順序，選取部分學習重點。各校使用的課本及上課順序可能不同，進階題也可能超前。尚未經教師逐題審定或同齡兒童試測。先看孩子能否聽懂、操作和說出理由，再決定是否挑戰下一區。</p></aside>
 <p>關閉這個分頁即可回到遊戲。</p></main></body></html>

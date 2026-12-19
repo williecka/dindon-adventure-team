@@ -4,12 +4,12 @@
 const courseCache=new Map();
 function library(s,j,hard){
  const key=[s,j,+hard].join('/');
- if(!courseCache.has(key))courseCache.set(key,Array.from({length:7},(_,w)=>unitRows(s,j,!!hard,w,false)).flat());
+ if(!courseCache.has(key))courseCache.set(key,Array.from({length:7},(_,w)=>s===5?writing78.rows(j,!!hard,w,false):unitRows(s,j,!!hard,w,false)).flat());
  return courseCache.get(key)
 }
 function bridgeRows(s,j,w){
  const key=[s,j,'application',w].join('/');
- if(!courseCache.has(key))courseCache.set(key,unitRows(s,j,true,w,true));
+ if(!courseCache.has(key))courseCache.set(key,s===5?writing78.rows(j,true,w,true):unitRows(s,j,true,w,true));
  return courseCache.get(key)
 }
 function originalRows(s,j,h,w,cross){
@@ -94,10 +94,10 @@ function foundation({s,j,h,w,put,shuffle,R,ask,num}){
  }
 }
 function courseLesson(id,j){
- const hard=id[0]==='X',s=hard?+id[1]:'dMLAN'.indexOf(id[0]),n=+id.slice(hard?2:1)-30000,w=Math.floor(n/1000);
+ const hard=id[0]==='X',s=hard?+id[1]:'dMLANW'.indexOf(id[0]),n=+id.slice(hard?2:1)-30000,w=Math.floor(n/1000);
  if(n< -10000)return priorLesson(id,j);
  if(n<0)return oldCourse62(id,j,s,hard,n+10000);
  const t=n%1000>=500?bridgeRows(s,j,w)[n%500]:library(s,j,hard).find(t=>t.id===id);
- return {...t,choices:t.draw?t.choices:mix(t.choices)}
+ return {...t,choices:t.draw||t.writing?t.choices:mix(t.choices)}
 }
 

@@ -54,7 +54,7 @@ const chapter68=(()=>{
  // Vary the visiting order while keeping all five skills in every chapter.
  const order=['01234','13042','20413','32104','40321','14230','23401'];
  function titles(s,j,h,w){
-  const names=plan(s,j,h)[1].split(' ');
+  const names=s===5?writing78.names(j,h):plan(s,j,h)[1].split(' ');
   return [...order[w]].map(i=>names[i]).concat('綜合挑戰')
  }
  function lane(s,j,h,t,groups){
@@ -89,10 +89,10 @@ const books68=new WeakMap();
 function chapterBook68(s,j,h){
  const rows=library(s,j,h);
  if(books68.has(rows))return books68.get(rows);
- const groups=chapter68.plan(s,j,h)[0].split(' ');
+ const groups=s===5?null:chapter68.plan(s,j,h)[0].split(' ');
  const lanes=Array.from({length:5},()=>[]),keys=new Map();
  rows.forEach((t,i)=>{
-  const lane=chapter68.lane(s,j,h,t,groups);
+  const lane=s===5?t.lane:chapter68.lane(s,j,h,t,groups);
   let score=t.rank??challengeWeight(t,s,j);
   if(!Number.isFinite(score))score=0;
   if(t.draw)score+=t.model.filter(Boolean).length+t.target.filter((v,k)=>v!==t.model[k]).length*.4+Number(!!t.seedGrid);
@@ -114,7 +114,10 @@ function window68(pool,w,shift=0){
 }
 function chapterSet68(s,j,h,w,shift=0){
  const book=chapterBook68(s,j,h);
- const sets=book.lanes.map(pool=>window68(pool,w,shift).map(o=>o.i));
+ const sets=book.lanes.map(pool=>{
+  if(s!==5)return window68(pool,w,shift).map(o=>o.i);
+  const here=pool.filter(o=>o.t.tier===w);return (shift<0?here.slice(0,10):shift>0?here.slice(2):here).map(o=>o.i)
+ });
  return [...chapter68.order[w]].map(n=>sets[n])
 }
 function chapterCount68(s,j,h,w){

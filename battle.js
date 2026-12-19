@@ -86,6 +86,7 @@ function counter(ok){
 }
 
 function reportAnswer(i,ok,end,revived){
+ if(q.writing)return writing78.result(ok,end,revived);
  const right='ABCD'[q.choices.indexOf(q.a)],picked='ABCD'[i];
  const answerText=describe(q.a);
  const note=q.draw?(ok?'畫對了！':'看看橘色格子'):(ok?'✓ 答對了！':'<em>✕ 選了 '+picked+'</em>　')+'答案 '+right+' · '+answerText;

@@ -1,5 +1,5 @@
 'use strict';
-const subjects=['英語','數學','邏輯','畫圖','自然'];
+const subjects=['英語','數學','邏輯','畫圖','自然','寫字'];
 const pathways=[
  goals,
  ['數到 5、比數量','10 以內加減','20 以內加減','九九乘法、兩位數加減','乘除、分組與周長','四則運算、面積與小數','分數、體積與小數','百分率、速率與比例'],
@@ -18,7 +18,7 @@ const decor=[
  ['星河水晶','王城徽章','星光寶塔','極光明燈','皇冠寶箱']
 ];
 const prices=[8,18,30,20,40];
-const tile=i=>'<img src="gift'+i+'.webp" alt="">';
+const tile=i=>i===5?'<img src="pencil78.svg" alt="">':'<img src="gift'+i+'.webp" alt="">';
 function numeric(prompt,result,why,step=1){
  let a=String(result),d=new Set();
  for(let n of mix([-1,1,2,-2,3])){let t=+(+result+n*step).toFixed(3);if(t>=0&&String(t)!==a)d.add(String(t))}
@@ -116,7 +116,7 @@ function questionId(s,j,stage,turn,hard=false){
  const band=chapterSet68(s,j,hard,w)[focus];return library(s,j,hard)[band[turn%band.length]].id
 }
 function lesson(id,j){
- const t=storedLesson(id,j);
+ const t=storedLesson(id,j);if(t.writing)return t;
  if(!t.bridge&&Number(id.slice(id[0]==="X"?2:1))<5000){alignChoices(t,j);t.choices=mix(t.choices)}
  return prepare64(pictured66(t),j)
 }

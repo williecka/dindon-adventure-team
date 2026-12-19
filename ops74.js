@@ -3,7 +3,7 @@
  if(window.top!==window.self)return;
  const $=q=>document.querySelector(q),server='https://dinodonislands.com',labels=['營運總覽','每日報告','回報與許願','學習分析','遊戲分析','題庫檢查'];
  const topics=['題目看不懂','答案可能有誤','圖文不符','朗讀或注音','太難','太簡單','操作或畫面','存檔問題','希望有新恐龍','希望有新家具','希望有新關卡','希望有新題型'];
- const grades=['中班','大班','小一','小二','小三','小四','小五','小六'],subjects=['英語','數學','邏輯','畫圖','自然'];
+ const grades=['中班','大班','小一','小二','小三','小四','小五','小六'],subjects=['英語','數學','邏輯','畫圖','自然','寫字'];
  let ticket='',popup,report,days=[],page=0,expiry,filter='all',seq=0,catalog;
  const msg=s=>$('#alert').textContent=s;
  const esc=v=>String(v??0).replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';');

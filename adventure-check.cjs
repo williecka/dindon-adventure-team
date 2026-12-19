@@ -41,4 +41,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  assert(await ev("!!pop.querySelector('[data-act=growHero],[data-act=levelUp]')"));
  console.log('Passed first adventure, upgrade, equipment, room, 42 stages, boss rotation, reload, feedback and defeat.');
 assert.deepEqual(errors,[])
-}finally{await br.close()}})().catch(e=>{console.error(e);process.exitCode=1})
+}finally{await br.close()}
+// Run in its own browser context so neither family fixture affects the other.
+require("node:child_process").execFileSync(process.execPath,[require("node:path").join(__dirname,"writing-check.cjs"),...process.argv.slice(2)],{stdio:"inherit"})
+})().catch(e=>{console.error(e);process.exitCode=1})
