@@ -15,6 +15,7 @@ const launch74=(()=>{
   panel(tasks?'任務':'圖鑑','<div class="menu74">'+content+'</div>'+action('close','回小屋'))
  }
  const updates=[
+ ['7.9','跟著筆順，一筆一筆寫！','寫字格變大了！按「筆順」看示範，按「停止」就能接著寫。','中班、大班從綠點開始，沿紅線跟著箭頭描。紅線沒換時，只要再試這一筆。小一以上看完示範，在空格裡自己寫。'],
  ['7.8','寫字冒險開課了！','打開冒險地圖，選「寫字」。中班、大班沿著紅線描注音和英文字母。小一開始，請看範字，在旁邊的空格自己寫。','每次寫一格，按「寫好了」就能檢查。第一次沒寫好可以重試，已經寫好的部分會保留。寫字在這台裝置上比對，筆跡不會上傳。'],
  ['7.7','聽聲音，猜猜是誰出招！','點小屋前的夥伴，聽聽六位夥伴的新聲音。到「聲音」可以單獨開關角色語音。','在「圖鑑」打開恐龍圖鑑，挑一種型態，試試穿戴裝備前後的招式。仔細看看，水炮掀起的浪和法亞的火焰有什麼不同？','家長可以在「選項設定」的「家庭檔案」切換 Google 帳號或登出。登入後會在原分頁回到冒險隊。'],
  ['7.6','五龍開口，試穿變招！','點首頁的恐龍，聽聽夥伴的聲音！五隻恐龍各有自己的聲音，合體後換五龍擎天王說話。可到「聲音」單獨開關角色語音。','進入恐龍圖鑑，選好恐龍和型態，按「穿戴裝備」試試另一招。切換夥伴會保留預覽型態，從未穿戴開始。','沃特用水炮喚來海龍，梅透用雷鑽突破岩石，伍迪揮出森龍爪，厄提舉盾衝鋒，法亞使出鳳凰十字斬。','五龍擎天王也會跟著帶隊夥伴變招。穿上五行擎天劍，試試潮、雷、森、岩、焰五種龍王斬！'],
@@ -89,7 +90,7 @@ const launch74=(()=>{
  async function send(i,go){
   const d=draft;if(!d||d.busy)return;
   if(!go&&i===0)return editor(d);
-  const text='v7.8 · '+grades[d.g]+' · '+subjects[d.s]+' '+stageName(d.stage)+' '+(d.hard?'進階':'一般')+' '+d.qid+' · '+d.topics[d.category]+'\n'+d.note;
+  const text='v7.9 · '+grades[d.g]+' · '+subjects[d.s]+' '+stageName(d.stage)+' '+(d.hard?'進階':'一般')+' '+d.qid+' · '+d.topics[d.category]+'\n'+d.note;
   const signed=syncAgent?.signedIn;
   if(!go)return panel('確認回報','<div class="report74"><p class="message74">'+escapeName(text)+'</p>'+(d.photo?'<img src="'+d.photo+'" alt="附圖">':'')+'<p>'+(signed?'只有管理員能查看內容。保留最多 90 天。':'需要登入家長 Google 帳號才能上傳。可先複製文字，附圖不會傳送。')+'</p></div><div class="bottomActions">'+action('vReason','繼續編輯',0)+action('vSend',signed?'確認送出':'複製文字',0,'primary')+'</div>');
   if(!signed){await navigator.clipboard.writeText(text);return notice('已複製文字。')}

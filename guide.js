@@ -78,14 +78,14 @@ function mapPanel(w=Math.floor(track.stage/6),step=Math.min(track.stage,w*6+5)){
  const n=w*6+i;
  return `<button class="action ${n===step?'selected':''}" aria-pressed="${n===step}" data-act="chooseStage" data-i="${n}" ${n>track.stage?'disabled':''}>${w+1}-${i+1}${i===5?' 首領':''}<span class="skill68">${topics[i]}</span><small>${n>track.stage?icon('lock'):starRow(track.stars[n]||0)}</small></button>`
  }).join('');
- const status=subject===5&&unlocked&&!boss(step)?(g<2?'手指沿紅線描，寫好一格按「寫好了」。':'看左邊的範字，在右邊空格寫黃色標出的部分。') :unlocked?(boss(step)?bossArts[w].hint:S.album[step]?wilds[step][0]+' · '+wilds[step][1]:story):'先通過前面的關卡，就能來這裡。';
+ const status=subject===5&&unlocked&&!boss(step)?(g<2?'從綠點開始，沿著紅線一筆一筆描。':'寫出黃色標出的部分，按「筆順」可看示範。') :unlocked?(boss(step)?bossArts[w].hint:S.album[step]?wilds[step][0]+' · '+wilds[step][1]:story):'先通過前面的關卡，就能來這裡。';
  const go=unlocked?action('launch','出發冒險','','primary depart'):action('goLatest','回到可玩關卡','','primary');
  panel('冒險地圖','<div class="mapTop58">'+action('grades',icon('grade')+' '+grades[g]+' '+icon('down'),'','mapGrade').replace('<button','<button aria-label="選擇年級，目前是'+grades[g]+'"')+`<p class="course">第 ${w+1} 章 · ${unlocked?topics[step%6]:"五種練習"} · ${journal.range().label}<br>本章 ${chapterCount68(subject,g,S.hard,w)} 題 · 過關 ${Object.keys(track.stars).length}/42 ${icon('star')}${Object.values(track.stars).reduce((a,c)=>a+c,0)}/126</p></div>${tabs('subject',subject)}<div class="tabs">${regions}</div><div class="land" style="background-image:url(${worlds[w][1]}.webp)">${worlds[w][0]}</div><p class="mission" role="status">${status}${S.hard?"<br>跨科任務 · "+bridges[subject]:""}</p>${unlocked&&boss(step)?adventure73.stamps(step):''}<div class="stages">${rows}</div><div class="bottomActions launchRow">${S.hard?'<strong class="bonus" role="status">進階跨科挑戰 · 2 倍金幣</strong>':''}${action('hard',S.hard?'進階模式':'一般模式','',S.hard?'expert':'standard')}${go}</div>`);
  const mode=pop.querySelector('[data-act=hard]');mode.setAttribute('aria-pressed',S.hard);mode.title='點一下切換難度'
 }
 function gradesPanel(choice=g){
  const rows=grades.map((n,i)=>action('pickGrade',n+'<small>'+chapter68.titles(subject,i,S.hard,0).slice(0,3).join('、')+'等'+'</small>',i,i===choice?'selected':'')).join('');
- panel('選擇學習年級','<p>每個年級各自存檔。選好後按「確定年級」。<br><a href="curriculum.html?v=78&amp;g='+choice+'&amp;s='+subject+'" target="_blank" rel="noopener">家長看這裡・各年級學什麼？</a></p><div class="grid">'+rows+'</div><div class="bottomActions">'+action('map','取消')+action('switch','確定年級',choice,'primary')+'</div>')
+ panel('選擇學習年級','<p>每個年級各自存檔。選好後按「確定年級」。<br><a href="curriculum.html?v=79&amp;g='+choice+'&amp;s='+subject+'" target="_blank" rel="noopener">家長看這裡・各年級學什麼？</a></p><div class="grid">'+rows+'</div><div class="bottomActions">'+action('map','取消')+action('switch','確定年級',choice,'primary')+'</div>')
 }
 const exitNames={home:'回到小屋',map:'打開冒險地圖',shop:'前往商店',review:'打開複習本',family:'切換小孩檔案'};
 function requestExit(a){

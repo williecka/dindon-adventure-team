@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({channel:process.env.BROWSER_CHANNEL||(process.platform==='win32'?'msedge':'chrome')});try{
  const p=await b.newPage({viewport:{width:390,height:748},hasTouch:true}),ev=x=>p.evaluate(x);
- const errors=[];p.on('pageerror',e=>errors.push(e.stack||e.message));p.setDefaultTimeout(7000);
+ const errors=[];p.on('pageerror',e=>errors.push(e.stack||e.message));p.setDefaultTimeout(30000);
  await p.goto(process.argv[2]||require('url').pathToFileURL(require('path').join(__dirname,'index.html')).href);
  await p.click('[data-act=vNo74]');await ev(()=>{data.motion=data.effects=data.actorVoice=data.voice=false;mapPanel()});
  assert.equal(await p.locator('[data-act=subject]').count(),6);
@@ -20,11 +20,30 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  };
  assert(await pad.isVisible());assert(await p.isDisabled('#send78'));
  await p.keyboard.press('a');assert(!await ev('locked'));
- await pad.tap();await p.click('#undo78');assert(await p.isDisabled('#send78'));
- await pad.tap();await p.click('#wipe78');assert(await p.isDisabled('#send78'));
- const guide=()=>ev('Array.from($("ink78").getContext("2d").getImageData(0,0,480,480).data).some(Boolean)');
+ assert((await pad.boundingBox()).width>=300);
+ const guide=()=>ev('Array.from($("ink78").getContext("2d").getImageData(0,0,720,720).data).some(Boolean)');
  assert(await guide());await step();assert(await ev('locked&&b.correct===1&&b.mp<b.total&&!flight'));
- await p.click('#result78 button');await step(false);assert(!await ev('locked'));await step(false);
+ await p.click('#result78 button');
+ const letter=grade=>ev('home();loadGrade('+grade+');selectSubject(5);S.hard=false;start(0,"review",[library(5,'+grade+',false).find(t=>t.a==="A").id])');
+ await letter(1);
+ const stroke=async(x,y,u,v)=>{
+  const box=await pad.boundingBox(),pt=(a,b)=>[box.x+box.width*a/100,box.y+box.height*b/100];
+  await p.mouse.move(...pt(x,y));await p.mouse.down();await p.mouse.move(...pt(u,v),{steps:8});await p.mouse.up()
+ };
+ const count=()=>ev('+$("question").dataset.step'),first=()=>stroke(50,15,20,76);
+ await pad.tap();await stroke(20,76,50,15);await stroke(50,15,80,76);
+ assert.equal(await count(),0);assert(await p.isDisabled('#send78'));
+ await first();assert.equal(await count(),1);await p.click('#undo78');assert.equal(await count(),0);
+ await first();await p.click('#wipe78');assert.equal(await count(),0);
+ await first();await stroke(32,52,68,52);assert.equal(await count(),1);
+ await p.click('#demo79');await p.waitForFunction(()=>document.querySelector('.hint78').textContent.includes('2 / 3'));
+ await p.click('#demo79');assert.equal(await count(),1);assert(await p.isDisabled('#send78'));
+ await stroke(50,15,80,76);await stroke(32,52,68,52);assert.equal(await count(),3);
+ await p.click('#send78');assert(await ev('locked&&b.correct===1&&!b.wrong'));
+ await letter(2);assert(!await guide());await p.click('#demo79');
+ await p.waitForFunction(()=>document.getElementById('demo79').getAttribute('aria-pressed')==='false');
+ assert(!await guide());assert(await p.isDisabled('#send78'));
+ await step(false);assert(!await ev('locked'));await step(false);
  assert(await ev('locked&&b.wrong===1&&track.miss.length===1'));
  await ev('home();review(5)');await p.click('[data-act=practice]');await step();assert(await ev('track.miss.length===0'));
  await ev('home();loadGrade(2);selectSubject(5);S.hard=false;const testId=library(5,2,false).find(t=>t.a==="cat").id;start(0,"review",[testId])');
@@ -36,8 +55,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const id=await ev('q.id');await p.reload();assert(await ev('subject===5&&track.miss.includes("'+id+'")'));
  const [miss,falseAccept,all]=await ev(()=>{
   const abc=Object.keys(pen78.glyphs),miss=[],falseAccept=[];
+  const zh='ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩ';
+  if([...zh].map(c=>pen78.model(c).length).join('')!=='1222231222221243342223223313221312122')throw Error('注音筆畫數');
   for(const c of abc){
    const lines=pen78.model(c);
+   for(const line of lines){if(!writing78.follow(line,line,true))miss.push("stroke "+c);if(line.length>5&&writing78.follow(line,line.slice().reverse()))falseAccept.push("reverse "+c)}
    const noisy=lines.map(a=>a.map(([x,y],i)=>[x+Math.sin(i*.18)*1.1+(y-50)*.09,y+Math.cos(i*.15)*1.4]));
    if(!pen78.grade(c,lines,true,true).ok||!pen78.grade(c,lines,false,true).ok||!pen78.grade(c,noisy,false,false).ok)miss.push(c);
    for(const other of abc)if(c!==other&&pen78.grade(c,pen78.model(other),false).ok)falseAccept.push(c+' ← '+other)

@@ -66,78 +66,192 @@ const writing78=(()=>{
   const label=t.meaning==='小寫'||t.meaning==='大寫'||t.meaning==='大小寫'?t.label+'，'+t.meaning:t.label;
   play63([label,...t.voice],manual)
  }
+ // Compare the two paths in pen order as well as position. Travel is measured
+ // by arc length, so a pause or a change in drawing speed doesn't lose a stroke.
+ function follow(target,ink,hard=false){
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  if(!ink.length||!target?.length)return false;
+  const lengths=a=>{
+   let n=0;return a.map((p,i)=>i?n+=dist(a[i-1],p):0)
+  };
+  const guide=lengths(target),total=guide.at(-1),r=hard?9:11;
+  if(dist(target[0],ink[0])>r)return false;
+  if(total<4)return ink.every(p=>dist(p,target[0])<r)&&lengths(ink).at(-1)<15;
+  if(dist(ink.at(-1),target.at(-1))>r)return false;
+  // Filter jitter without dropping the endpoint of short strokes.
+  const a=[ink[0]];
+  for(const p of ink.slice(1,-1))if(dist(a.at(-1),p)>1.75)a.push(p);
+  a.push(ink.at(-1));
+  const path=lengths(a),d=path.at(-1);
+  if(d<total*.61||d>total*1.65+3)return false;
+  const step=(s,v,f)=>{
+   const t=f*v.at(-1);
+   let i=1;while(i<v.length-1&&v[i]<t)i++;
+   return s[i-1].map((x,k)=>x+(s[i][k]-x)*(t-v[i-1])/(v[i]-v[i-1]||1))
+  };
+  let sum=0;
+  for(let i=0;i<=32;i++){
+   const e=dist(step(target,guide,i/32),step(a,path,i/32));
+   if(e>r*1.48)return false;
+   sum+=e
+  }
+  return sum/33<r*.83
+ }
  function open(t){
   const root=$('question'),trace=g<2;
-  let pos=0,lines=[],pointer=null,attempt=0;
-  root.className='writing78';
+  let pos=0,lines=[],pointer=null,attempt=0,pen=[],demo=false,frame=0,run=0;
+  const symbol=()=>t.a[pos],guide=()=>pen78.model(symbol());
+  root.className='writing78'+(trace?' trace79':'');
   root.innerHTML='<div class="ribbon">'+icon('star')+t.label+icon('star')+'</div><div class="sheet78">'+
    '<div class="sample78"><div class="prompt78"><button data-act="say" aria-label="聽題目">'+icon('sound')+'</button><span></span></div><div class="spell78"></div><div class="hint78" role="status"></div></div>'+
-   '<canvas id="ink78" width="480" height="480" aria-label="用手指或滑鼠寫字"></canvas>'+
-   '<div class="keys78"><button type="button" id="undo78" aria-label="復原上一筆">↶</button><button type="button" id="wipe78">重寫</button><button type="button" id="send78">寫好了</button></div></div><div id="result78" role="status"></div>';
+   '<div class="paper79"><canvas id="ink78" width="720" height="720"></canvas></div>'+
+   '<div class="keys78"><button id="demo79" aria-pressed="false">▶ 筆順</button><button id="undo78" aria-label="復原上一筆">↶</button><button id="wipe78">重寫</button><button id="send78">寫好了</button></div>'+
+   '<div id="result78" role="status"></div></div>';
   const pad=$('ink78'),ctx=pad.getContext('2d'),message=root.querySelector('.hint78'),title=root.querySelector('.prompt78 span');
-  title.textContent=t.meaning;mark64(title);
-  mark64(root.querySelector('.ribbon'));
-  const symbol=()=>t.a[pos];
-  const path=(c,color,width)=>{
-   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke(new Path2D(pen78.glyphs[c]))
+  const demoBtn=$('demo79'),undo=$('undo78'),wipe=$('wipe78'),send=$('send78');
+  title.textContent=t.meaning;mark64(title);mark64(root.querySelector('.ribbon'));
+  const stroke=(points,color,width)=>{
+   if(!points.length)return;
+   ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle=color;ctx.lineWidth=width;
+   ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points)ctx.lineTo(...p);
+   ctx.stroke()
   };
-  function draw(){
-   ctx.setTransform(4.8,0,0,4.8,0,0);ctx.clearRect(0,0,100,100);
-   ctx.lineCap=ctx.lineJoin='round';
-   if(trace||locked&&!t.last78?.ok){
-    path(symbol(),'#ffd7d3',10);path(symbol(),'#db3b36',2.35)
+  function dot(p,r,fill){
+   ctx.beginPath();ctx.arc(...p,r,0,2*Math.PI);ctx.fillStyle=fill;ctx.fill()
+  }
+  function draw(index=lines.length,fraction=null){
+   const ref=guide(),target=ref[index];
+   ctx.setTransform(pad.width/100,0,0,pad.height/100,0,0);ctx.clearRect(0,0,100,100);
+   if(trace||demo||(locked&&!t.last78?.ok)){
+    for(const p of ref)stroke(p,locked&&!t.last78?.ok?'#ea6358':'#e4e8ef',5.2)
    }
-   ctx.strokeStyle='#12479d';ctx.lineWidth=3.85;
-   for(const line of lines){
-    ctx.beginPath();ctx.moveTo(...line[0]);for(const p of line)ctx.lineTo(...p);
-    ctx.stroke()
+   if(!demo)for(const p of lines)stroke(p,'#1153a0',4);
+   else for(let i=0;i<index;i++)stroke(ref[i],'#1167a4',4.2);
+   if((trace||demo)&&!locked&&target){
+    const last=target.length-1,point=last<=2;
+    stroke(target,'#ffc6bc',7);stroke(target,'#d9362f',2.7);
+    if(pointer===null){
+     const start=target[0],end=target[last];
+     if(!point){
+      dot(end,2.6,'#ca352c');dot(end,1.4,'#fff');
+      const i=Math.max(1,Math.min(last-1,Math.ceil(last*.4))),p=target[i],b=target[i-1];
+      ctx.save();ctx.translate(...p);ctx.rotate(Math.atan2(p[1]-b[1],p[0]-b[0]));
+      stroke([[-2.6,-2.3],[0,0],[-2.6,2.3]],'#9c1718',1.4);ctx.restore()
+     }
+     dot(start,4.1,'#fff');dot(start,3.6,'#078457');dot(start,1.35,'#fff');
+     if(fraction!==null){
+      const i=Math.round(last*fraction);
+      stroke(target.slice(0,i+1),'#0966be',4.1);
+      dot(target[i],3.6,'#124d7a');dot(target[i],2.6,'#ffcc47')
+     }
+    }
    }
-   for(const el of [$('send78'),$('wipe78'),$('undo78')])el.disabled=locked||pointer!==null||!lines.length
+   if(pen.length){stroke(pen,'#12479d',3.95);dot(pen[0],1.98,'#12479d')}
+  }
+  function hint(text){
+   message.textContent=text;mark64(message)
+  }
+  function refresh(warning=''){
+   const busy=pointer!==null||locked||demo,done=lines.length===guide().length;
+   root.dataset.step=String(lines.length);root.dataset.strokes=String(guide().length);
+   demoBtn.disabled=locked||pointer!==null;demoBtn.setAttribute('aria-pressed',String(demo));
+   demoBtn.textContent=demo?'■ 停止':'▶ 筆順';
+   send.disabled=busy||!lines.length||trace&&!done;
+   undo.disabled=wipe.disabled=busy||!lines.length;
+   if(!locked){
+    const c=symbol(),tone={'ˇ':'三聲','ˊ':'二聲','ˋ':'四聲','˙':'輕聲'};
+    const message=trace?(done?'完成！':'第 '+(lines.length+1)+' / '+guide().length+' 筆'):
+      (pos+1)+' / '+t.a.length+'　'+(tone[c]||(/[a-z]/.test(c)?'小寫':/[A-Z]/.test(c)?'大寫':'注音'));
+    hint(warning||message)
+   }
+   draw()
+  }
+  function cancel(){
+   cancelAnimationFrame(frame);run++;demo=false
+  }
+  // Automatic cues only show the next stroke. On-demand playback starts at
+  // stroke one and restores the learner's previous work on stop or completion.
+  function animate(all=false){
+   cancel();
+   const ref=guide(),token=run;
+   if(!all&&(!trace||lines.length===ref.length||!data.motion||matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+   demo=all;
+   let i=all?0:lines.length,start=null;
+   if(all)refresh();
+   function tick(now){
+    if(run!==token||!pad.isConnected||locked||pointer!==null)return;
+    if(pop.open||document.hidden){cancel();refresh();return}
+    if(start===null){
+     start=now;
+     if(all)hint('第 '+(i+1)+' / '+ref.length+' 筆')
+    }
+    const duration=Math.max(570,Math.min(1950,ref[i].length*23)),elapsed=now-start;
+    draw(i,Math.max(0,Math.min(1,(elapsed-230)/duration)));
+    if(elapsed>duration+520){
+     if(all&&++i<ref.length)start=null;
+     else {cancel();refresh();return}
+    }
+    frame=requestAnimationFrame(tick)
+   }
+   frame=requestAnimationFrame(tick)
   }
   function show(){
-   const c=symbol(),tone={'ˇ':'三聲','ˊ':'二聲','ˋ':'四聲','˙':'輕聲'};
+   const c=symbol();
    pad.className=/[A-Za-z]/.test(c)?'latin78':'square78';
    pad.setAttribute('aria-label',(trace?'描寫':'書寫')+c);
    const spell=root.querySelector('.spell78');
    let k=0;
    spell.innerHTML=[...t.prompt].map(v=>v===' '?'　':'<span class="'+(k++===pos?'here78':k<=pos?'done78':'')+'"><svg viewBox="0 0 100 100" aria-label="'+v+'"><path d="'+pen78.glyphs[v]+'" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>').join('');
-   spell.classList.toggle('long78',t.a.length>5);spell.style.setProperty('--cells',t.a.length+(t.prompt.length-t.a.length)*.45);
-   message.textContent=(pos+1)+' / '+t.a.length+'　'+(tone[c]||(trace?'描紅線':/[a-z]/.test(c)?'寫小寫':/[A-Z]/.test(c)?'寫大寫':'寫注音'));
-   mark64(message);draw()
+   spell.classList.toggle('long78',t.a.length>5);
+   spell.style.setProperty('--cells',t.a.length+(t.prompt.length-t.a.length)*.55);
+   refresh();animate()
   }
+
   function add(e){
    const r=pad.getBoundingClientRect(),unit=v=>Math.max(0,Math.min(100,v));
-   const pt=[unit((e.clientX-r.left)/r.width*100),unit((e.clientY-r.top)/r.height*100)];
-   const line=lines.at(-1),prev=line.at(-1);
-   if(!prev){line.push(pt);return}
+   const pt=[unit((e.clientX-r.left)*100/r.width),unit((e.clientY-r.top)*100/r.height)];
+   const prev=pen.at(-1);
+   if(!prev){pen.push(pt);return}
    const d=Math.hypot(prev[0]-pt[0],prev[1]-pt[1]);
-   if(d<.55||line.length>2300)return;
+   if(d<.55||pen.length>2300)return;
    const n=Math.ceil(d/1.5);
-   for(let k=1;k<=n;k++)line.push(pt.map((v,i)=>prev[i]+(v-prev[i])*k/n))
+   for(let k=1;k<=n;k++)pen.push(pt.map((v,i)=>prev[i]+(v-prev[i])*k/n))
   }
+  // Treat a fast finger stroke as ink, including the last flick before Submit.
+  pad.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
   pad.onpointerdown=e=>{
-   if(locked||pointer!==null||e.button!==0||lines.length>=16)return;
-   e.preventDefault();pointer=e.pointerId;pad.setPointerCapture(pointer);lines.push([]);add(e);draw()
+   if(locked||pointer!==null||e.button!==0||lines.length>=16||trace&&lines.length===guide().length)return;
+   e.preventDefault();cancel();pointer=e.pointerId;pad.setPointerCapture(pointer);pen=[];add(e);refresh()
   };
   pad.onpointermove=e=>{if(pointer===e.pointerId){add(e);draw()}};
-  pad.onpointerup=e=>{if(pointer===e.pointerId){add(e);pointer=null;draw()}};
-  pad.onpointercancel=pad.onlostpointercapture=e=>{if(pointer===e.pointerId){pointer=null;lines.pop();draw()}};
-  $('undo78').onclick=()=>{lines.pop();draw()};
-  $('wipe78').onclick=()=>{lines=[];draw()};
-  $('send78').onclick=()=>{
-   if(locked||!lines.length||pointer!==null)return;
-   const result=pen78.grade(symbol(),lines,trace,t.expert);
+  pad.onpointerup=e=>{
+   if(pointer!==e.pointerId)return;
+   add(e);pointer=null;
+   if(trace&&!follow(guide()[lines.length],pen,t.expert)){
+    pen=[];refresh('從綠點開始');animate();return
+   }
+   lines.push(pen);pen=[];refresh();
+   if(trace){sound(true);animate()}
+  };
+  pad.onpointercancel=pad.onlostpointercapture=e=>{if(pointer===e.pointerId){pointer=null;pen=[];refresh()}};
+  demoBtn.onclick=()=>{if(demo){cancel();refresh()}else animate(true)};
+  undo.onclick=()=>{cancel();lines.pop();refresh();animate()};
+  wipe.onclick=()=>{cancel();lines=[];refresh();animate()};
+  send.onclick=()=>{
+   if(locked||send.disabled||pointer!==null)return;
+   cancel();
+   const result=trace?{ok:lines.length===guide().length,score:100}:pen78.grade(symbol(),lines,false,t.expert);
    if(!result.ok&&attempt++===0){
-    message.textContent=trace?'再沿紅線描一次':'再看一次「'+symbol()+'」';
-    mark64(message);lines=[];draw();play63(['再試一次']);return
+    lines=[];refresh('再看「'+symbol()+'」');play63(['再試一次']);return
    }
    if(result.ok&&pos+1<t.a.length){
     pos++;lines=[];attempt=0;sound(true);show();return
    }
-   t.last78={...result,c:symbol()};answer(result.ok?0:1);draw()
+   t.last78={...result,c:symbol()};answer(result.ok?0:1);refresh()
   };
   show();speak(t)
  }
+
  function result(ok,end,revived){
   const root=$('question'),info=q.last78;
   root.classList.add('answered');root.classList.toggle('retry78',!ok);
@@ -145,6 +259,6 @@ const writing78=(()=>{
   $('result78').innerHTML='<strong>'+(revived?'滿血復活！':ok?'✓ 寫對了！':'再練「'+info.c+'」')+'</strong><span>答案　'+q.prompt+'</span><small>'+(ok?'全部寫完了！':'紅線是範字')+'</small><button data-act="continue">'+(end?'看結果':'下一題')+' ›</button>';
   mark64($('result78'));play63([ok?'答對了！':'再試一次。',...q.voice])
  }
- return {rows,names,open,result,speak}
+ return {rows,names,open,result,speak,follow}
 })()
 
