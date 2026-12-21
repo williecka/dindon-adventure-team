@@ -126,9 +126,9 @@ const journal=(()=>{
   const top=Math.max(1,...bars.map(v=>v[1]));
   const mini=bars.map(([date,v])=>'<div><b>'+v+'</b><i style="height:'+Math.round(v/top*52)+'px"></i>'+date+'</div>').join('');
   const weak=rows.map(([t,r],i)=>({t,i,r})).filter(a=>a.t>=5&&a.r/a.t<.8).sort((a,b)=>a.r/a.t-b.r/b.t)[0];
-  const tip=weak?'先練'+subjects[weak.i]+'，這科有 '+(weak.t-weak.r)+' 次答錯。可以從複習本挑幾題一起解。':total?'每科作答滿 5 題後，會在這裡提醒你哪些科目需要多練習。':'還沒有答題紀錄。完成第一題就會開始統計。';
+  const tip=weak?'先練'+subjects[weak.i]+'，這科有 '+(weak.t-weak.r)+' 次答錯。可以從自由學習挑幾題一起解。':total?'每科作答滿 5 題後，會在這裡提醒你哪些科目需要多練習。':'還沒有答題紀錄。完成第一題就會開始統計。';
   const mins=ms<60000&&total?'不到 1 分':Math.round(ms/60000)+' 分';
-  index(2,'<p><b>'+escapeName(currentPlayer().name)+' · 全年級</b><br>'+shortDate(end-6)+' ～ '+shortDate(end)+'　'+action('prevWeek',older?'近七天':'前七天',Number(!older))+'</p><div class="stats56"><b>'+mins+'<small>答題時間</small></b><b>'+total+'<small>作答次數</small></b><b>'+percent(total,correct)+'<small>正確率</small></b></div><div class="activity">'+mini+'</div><div class="fieldNote">'+tip+'</div>'+rows.map(([t,r],i)=>'<div class="subjectRow">'+tile(i)+'<b>'+subjects[i]+'</b><span>答對 '+r+' / '+t+'</span><strong>'+percent(t,r)+'</strong></div>').join('')+study81.report()+'<p class="logHint">含冒險、複習、測驗與重試。每題最多計時 2 分鐘，保留 14 天。</p>',action('review','看複習本','','primary'))
+  index(2,'<p><b>'+escapeName(currentPlayer().name)+' · 全年級</b><br>'+shortDate(end-6)+' ～ '+shortDate(end)+'　'+action('prevWeek',older?'近七天':'前七天',Number(!older))+'</p><div class="stats56"><b>'+mins+'<small>答題時間</small></b><b>'+total+'<small>作答次數</small></b><b>'+percent(total,correct)+'<small>正確率</small></b></div><div class="activity">'+mini+'</div><div class="fieldNote">'+tip+'</div>'+rows.map(([t,r],i)=>'<div class="subjectRow">'+tile(i)+'<b>'+subjects[i]+'</b><span>答對 '+r+' / '+t+'</span><strong>'+percent(t,r)+'</strong></div>').join('')+study81.report()+study81.diary()+'<p class="logHint">含冒險、複習、測驗與重試。每題最多計時 2 分鐘，保留 14 天。</p>',action('review','看自由學習','','primary'))
  }
  function act(a,i){
   if(!['bookPage','prevWeek','specimen','adaptive','region57','trace57'].includes(a)||b)return false;

@@ -148,6 +148,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.reload();await ready(0);
  assert.deepEqual(await sound(),[false,false,false,false]);
  assert.equal(await ev('S.coins'),528);
+ // A new build in the same tab must resume the same family and selected child.
+ const nextBuild=new URL(p.url());nextBuild.searchParams.set('updateCheck','82');
+ await p.goto(nextBuild.href);await ready(0);
+ assert.deepEqual(await ev('[syncAgent.signedIn,syncAgent.current.slot,S.coins]'),[true,0,528]);
  assert.deepEqual(await ev('[S.fav81,S.trace81[2],track.spaced81[0]]'),[[2,60],[3,20700,1],['X130111',20701,1,2]]);
  for(const bad of ['{',JSON.stringify({...old,profileVersion:999})]){
   snapshots[2]=bad;

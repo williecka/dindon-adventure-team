@@ -131,7 +131,7 @@ function bar(){
  $('help').innerHTML=icon('gear');
  game.classList.toggle('still',!data.motion);game.style.setProperty('--element',S.form===4?'#ffe675':H[9]);
  const missed=subjects.reduce((total,_,i)=>total+pathFor(i).miss.length,0);
- const options=b?[['home','回小屋','<img src="'+cabinArt(houseId())+'" alt="">'],['map','冒險地圖',icon('map')],['shop','商店',icon('shop')],['review','複習本',icon('book')]]:[['team','冒險小隊',art(S.hero,S.form)],['shop','商店',icon('shop')],['rmEnter','恐龍小屋','<img src="'+cabinArt(houseId())+'" alt="">'],['review','複習本',icon('book')]];
+ const options=b?[['home','回小屋','<img src="'+cabinArt(houseId())+'" alt="">'],['map','冒險地圖',icon('map')],['shop','商店',icon('shop')],['review','自由學習',icon('book')]]:[['team','冒險小隊',art(S.hero,S.form)],['shop','商店',icon('shop')],['rmEnter','恐龍小屋','<img src="'+cabinArt(houseId())+'" alt="">'],['review','自由學習',icon('book')]];
  $('nav').innerHTML=options.map(([id,n,p])=>'<button data-act="'+id+'">'+p+n+(id==='review'&&missed?'<em>'+missed+'</em>':'')+'</button>').join('');
  if(!b)return;
  $('stage').innerHTML='<strong>'+(b.mode==='quest'?(b.hard?'進階 ':'')+subjects[subject]+' '+stageName(b.stage):b.mode==='exam'?'十題小測驗':b.mode==='theme'?'每週挑戰':'複習練習')+'</strong><span class="steps">'+(b.mode==='quest'?Array.from({length:6},(_,i)=>'<i class="'+(i===b.stage%6?'now':track.stars[b.world*6+i]?'done':'')+'"></i>').join(''):Math.min(b.ids.length,b.at+1)+' / '+b.ids.length)+'</span>';
@@ -159,7 +159,7 @@ function home(){
  const completed=journal.values(journal.daily()).filter((n,i)=>n>=journal.targets[i]).length;
  const sign=document.querySelector('#home .sign'),row=document.createElement('div');
  row.className='bookDock';sign.before(row);
- row.innerHTML=action('vTasks',icon('star')+'任務<small>'+completed+'/3</small>',0)+action('vBooks',icon('book')+'圖鑑',1);
+ row.innerHTML=action('vTasks',icon('star')+'任務<small>'+completed+'/3</small>',0)+action('vBooks',icon('book')+'收集冊',1);
  row.firstElementChild.after(sign);row.after(bubble);adventure73.coach(bubble)
 }
 function talk(){
@@ -190,9 +190,9 @@ function buy(a,i,confirmed=false){
 
 
 function notebook75(page,body,footer=''){
- const tab=[['review','練習'],['bookPage','學習報告'],['vPrivacy','統計與隱私']];
- const nav=tab.map(([a,t],i)=>'<button data-act="'+a+'" data-i="'+(i===1?2:0)+'" '+(page===i?'aria-current="page"':'')+'>'+t+'</button>').join('');
- panel('複習本','<div class="notebook75"><div class="switch65">'+nav+'</div>'+body+'</div><div class="bottomActions">'+(footer||action('close','完成','','primary'))+'</div>')
+ const tab=[['review','錯題練習',0],['free81','自由練字本',3],['bookPage','學習報告',1],['vPrivacy','統計與隱私',2]];
+ const nav=tab.map(([a,t,i])=>'<button data-act="'+a+'" data-i="'+(i===1?2:0)+'" '+(page===i?'aria-current="page"':'')+'>'+t+'</button>').join('');
+ panel('自由學習','<div class="notebook75"><div class="switch65">'+nav+'</div>'+body+'</div><div class="bottomActions">'+(footer||action('close','完成','','primary'))+'</div>')
 }
 function review(s=subject){
  const rows=[],seen=new Set(),path=pathFor(s);
@@ -247,12 +247,10 @@ function start(stage=track.stage,mode='quest',ids=[]){
  clearCombat();clearTimeout(toastTimer);$('toast').classList.remove('show');game.classList.remove('atHome');$('home').replaceChildren();
  const world=Math.floor(stage/6),artRound=subject===3;
  const stats=enemyStats(stage,g,S.hard,artRound);
- const gentle=mode==='quest'&&!!S.gentle81;
- if(gentle){stats.hp=Math.ceil(stats.hp*.72);for(const key of ['attack','hit','cast','skill'])stats[key]=Math.ceil(stats[key]/2)}
  const hp=physical();
  if(mode==='quest')track.visits=(track.visits||0)+1;
  track.lastSeen??=[];
- b={gentle,startedAt:Date.now(),stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,clock:2,strikes:0,hp,max:hp,stats,guard:0,charge:0,mp:stats.hp,total:stats.hp,money:0,enemy:stage,recent:[],correct:0};
+ b={priorBoss82:subjects.some((_,s)=>pathFor(s).stars[stage]>0),startedAt:Date.now(),stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,clock:2,strikes:0,hp,max:hp,stats,guard:0,charge:0,mp:stats.hp,total:stats.hp,money:0,enemy:stage,recent:[],correct:0};
  if(mode!=='quest'){b.mp=b.total=ids.length*10;b.enemy=world*6+(mode==='exam'?5:1)}
  game.dataset.world=world;
  let sky=document.createElement('div');sky.id='motes';sky.setAttribute('aria-hidden','true');game.prepend(sky);
@@ -350,7 +348,7 @@ function finish(){
  if(b.mode==='exam')track.record=Math.max(track.record,b.correct);
  S.coins+=earned;
  if(b.mode==='quest')insight73.record(won?1:2,0,earned);
- notes+=adventure73.finish(won)+study81.finish();
+ notes+=adventure73.finish(won)+study81.finish(won);
  b.money=0;b.finished=true;b.earned=earned;save();bar();queueMicrotask(parentTimer.check);
  const complete=b.stage===41&&won&&b.mode==='quest';
  const title=b.mode==='theme'?'本週挑戰完成':b.mode==='exam'?'小測驗 '+b.correct+' / 10':b.mode==='review'?'複習完成':!won?'挑戰未成功':complete?subjects[subject]+'全通關！':'關卡勝利！';

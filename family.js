@@ -110,7 +110,7 @@ function playerTools(){
 // Idempotent content grants, applied on load to opted-in profiles. Never add
 // currency or refill a consumable here. New gated systems register their own grant.
 const testContent=new Map([
- ['study81',state=>{state.stamps81=Array(6).fill(1);state.themes81=Array(6).fill(1);state.week81=[study81.week(),5]}],
+ ['study81',state=>{state.stamps81=subjects.map((_,k)=>state.stamps81?.[k]||1);state.themes81=subjects.map((_,k)=>state.themes81?.[k]||1);state.week81=[study81.week(),5]}],
  ['forms',state=>{state.forms=crew.map(()=>growthGoals.length-1)}],
  ['map',state=>{
   const last=worlds.length*6-1;
@@ -143,7 +143,8 @@ function grantTestContent(profile,redeem=false){
   state.gardens??=crew.map(()=>[]);
   state.ownedDecor??=crew.map(()=>[]);
   state.drawings??=[];
-  for(const grant of testContent.values())grant(state,j);
+  if(redeem&&state.house)delete state.house.sold82;
+   for(const grant of testContent.values())grant(state,j);
   if(redeem){state.coins=9999;state.revive=true}
  })
 }
@@ -180,7 +181,7 @@ function childToolsAction(a){
  next.fullUnlock=true;
  next.saves=structuredClone(data.saves);
  grantTestContent(next,true);
- message='所有年級的關卡、恐龍、裝備和怪物圖鑑（'+wilds.length+' / '+wilds.length+'）全開！<br>小屋擴到最大，家具、裝飾和影片全開。<br>每個年級設為 9,999 金幣，補滿復活果露。<br>之後新增的收藏也會自動解鎖。勝場和星星不變。'
+ message='所有年級的關卡、恐龍、裝備和怪物圖鑑（'+wilds.length+' / '+wilds.length+'）全開！<br>小屋擴到最大，家具、裝飾和成就全開。<br>每個年級設為 9,999 金幣，補滿復活果露。<br>之後新增的收藏也會自動解鎖。勝場和星星不變。'
  }else{
  next.saves[g]={...S,coins:S.coins+9999};
  message=grades[g]+'獲得 9,999 枚金幣！<br>現在有 '+next.saves[g].coins.toLocaleString('zh-TW')+' 枚。'

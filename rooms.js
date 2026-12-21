@@ -3,14 +3,14 @@ const house=(()=>{
  const goods=['水波小床','暖橘沙發','午茶小桌','故事書櫃','泡泡電視','薄荷冰箱','滾筒洗衣機','黃金唱機','金魚缸','星空望遠鏡','幸運小樹','琥珀壁爐','翼龍搖搖馬','閱讀書桌','暖光立燈','星星坐墊',...decor.flat()];
  const costs=[28,24,12,22,38,28,24,28,20,20,14,30,18,22,12,9];
  const fees=[0,60,120,180,240,300,360];
- const films=['沃特數泡泡','法亞追雲朵'],groups=['家具','家電','擺飾','影片','擴建'];
+ const films=['沃特數泡泡','法亞追雲朵'],groups=['家具','家電','擺飾'];
  const size=(room=S.house)=>8+room.level*2;
  const span=(i,flip=false)=>{
   const dims=({0:[2,3],1:[3,1],3:[2,1],4:[2,1],11:[2,1],12:[2,1],13:[2,2],18:[2,2],23:[2,1],28:[2,2],38:[2,2],43:[2,2]})[i]||[1,1];
   return flip?dims.reverse():dims
  };
  const picture=i=>{
-  if(i===99)return '<svg class="prop" viewBox="0 0 100 100" aria-label="星月夜燈"><ellipse cx="50" cy="87" rx="34" ry="9" fill="#293b6d"/><path d="M19 85L31 72H69L81 85Z" stroke="#7c492b" stroke-width="3" fill="#ffbe40"/><path d="M48 79C-6 70 10 8 59 6C25 41 55 69 87 43Q83 75 48 79" fill="#ffe477" stroke="#a25a1c" stroke-width="4"/><path d="M67 14L73 26L87 29L76 38L76 50L65 43L52 48L56 35L47 25L61 25Z" stroke="#125278" stroke-width="3" fill="#6ceaff"/></svg>';
+  if(i===99)return '<svg class="prop" viewBox="0 0 100 100" role="img" aria-label="星月夜燈"><image width="100" height="100" href="'+moon82+'"/></svg>';
   if(i>=16)return badge(Math.floor((i-16)/5),(i-16)%5);
   const row=i>>2,cut=[0,322,630,933,1254],y=cut[row],x=[0,317,632,939,1254][i%4];
   return sprite('props50.webp',x,y,[317,632,939,1254][i%4]-x,cut[row+1]-y,1254,1254,goods[i],'prop')
@@ -70,7 +70,7 @@ const house=(()=>{
  function scene(){
   const n=size(),list=placed(draft?.id);
   const filled=placed().reduce((s,o)=>s+o.w*o.h,0);
-  return `<div class="roomInfo"><b>${n} × ${n} 格</b><span>空位 ${n*n-filled} 格</span>${action('rmZoom',zoom?'看全屋':'放大') }${action('rmGallery','掛畫')}</div>${shop?'':'<div class="roomShelf81">'+action('cabinet81',icon('star')+' 展示櫃與成長日記')+'</div>'}`+
+  return `<div class="roomInfo"><b>${n} × ${n} 格</b><span>空位 ${n*n-filled} 格</span>${action('rmZoom',zoom?'看全屋':'放大') }${action('rmGallery','掛畫')}</div>`+
    loft.scene({n,list:list.map(describe),draft:draft&&{...describe(draft),ok:fits(draft)},frame:S.house.frame===-2?null:S.drawings[S.house.frame],hero:S.hero,zoom})
  }
  function roomTools(){
@@ -95,43 +95,77 @@ const house=(()=>{
     <div role="status" class="${ok?'valid50':'bad50'}">${ok?'拖曳到綠格後放開，或點地板選位置。':'這裡有東西，請選別的位置。'}</div>
     <div class="nudges">${['↖','↗','↙','↘'].map((a,k)=>action('rmNudge',a,k).replace('<button','<button aria-label="往'+['左上','右上','左下','右下'][k]+'一格"')).join('')}${action('rmTurn','轉向')}</div>
     ${S.house.placed[id]>=0&&loft.interactions[base(id)]?action('rmUse','讓'+crew[S.hero][1]+loft.interactions[base(id)][0],id,'use56'):''}
-    <div class="placeRow">${action('rmCancel','取消')}${S.house.placed[id]>=0?action('rmStore','收起',id):''}${base(id)===4&&S.house.placed[id]>=0?action('rmCinema','影片'):''}${action('rmPlace','放這裡','','primary').replace('<button',ok?'<button':'<button disabled')}</div></div>`
+    <div class="placeRow">${action('rmCancel','取消')}${S.house.placed[id]>=0?action('rmStore','收起',id):''}${base(id)===4&&S.house.placed[id]>=0&&S.house.films?.some(Boolean)?action('rmCinema','播放'):''}${action('rmPlace','放這裡','','primary').replace('<button',ok?'<button':'<button disabled')}</div></div>`
  }
  const base=id=>id<goods.length?id:S.house.copies[id-goods.length];
  const labelOf=id=>base(id)===99?'星月夜燈':goods[base(id)];
  const spanOf=(i,turn)=>span(base(i),turn);
  const priceOf=i=>i<16?costs[i]:prices[(i-16)%5];
- function card(kind,all=false){
-  const ids=all?[]:S.house.placed.map((p,i)=>base(i)===kind&&p!==-2?i:-1).filter(i=>i>=0);
-  const id=all?kind:(ids.find(i=>S.house.placed[i]===-1)??kind);
-  const p=S.house.placed[id],price=priceOf(kind);
-  const label=p===-2?'買 '+icon('coin')+price:p===-1?'擺放':'移動';
-  const quantity=!all&&ids.length>1?' ×'+ids.length:'';
-  const extra=!all&&p>=0&&S.house.placed.length<goods.length+400?action('rmAgain','再買 '+icon('coin')+price,kind):'';
-  return `<div class="furnCard">${picture(base(id))}<b>${labelOf(id)}${quantity}</b><small>${spanOf(id,S.house.turn[id]).join(' × ')} 格</small>${action('rmThing',label,id,p<0?'primary':'')}${p>=0?action('rmStore','收起',id):''}${extra}</div>`
+ function card(id){
+  const p=S.house.placed[id];
+  return '<div class="furnCard">'+picture(base(id))+'<b>'+labelOf(id)+'</b><small>'+spanOf(id,S.house.turn[id]).join(' × ')+' 格</small>'+action('rmThing',p<0?'擺放':'移動',id,p<0?'primary':'')+(p>=0?action('rmStore','收起',id):'')+'</div>'
  }
  function shelf(){
-  const {placed,level}=S.house;
-  if(!shop){
-   const ids=placed.map((p,i)=>p!==-2?i:-1).filter(i=>i>=0).sort((a,b)=>placed[a]-placed[b]);
-   return '<h3>我的家具</h3><div class="roomCards">'+ids.map(i=>card(i,true)).join('')+'</div>'
-  }
-  const tabs='<div class="roomKinds">'+groups.map((t,k)=>action('rmKind',t,k,k===category?'selected':'')).join('')+'</div>';
-  if(category===4){
-   const n=size(),price=fees[level+1];
-   return tabs+'<div class="addition"><b>擴建共用小屋</b><p>現在是 '+n+' × '+n+' 格。'+(price?'多出 '+(4*n+4)+' 格，原本的家具都留在原位。':'已經擴建到最大囉！')+'</p>'+(price?action('rmExtend','擴到 '+(n+2)+' × '+(n+2)+'　'+icon('coin')+price,level+1,'primary'):'')+'</div>'
-  }
-  if(category===3)return '<div class="movieShelf">'+tabs+films.map((name,i)=>'<div>'+art(i*4,1)+'<b>'+name+'</b>'+action('rmMovie',S.house.films[i]?'播放':'購買 '+icon('coin')+16,i,'primary')+'</div>').join('')+'</div>';
+  const ids=S.house.placed.map((p,i)=>p!==-2?i:-1).filter(i=>i>=0).sort((a,b)=>S.house.placed[a]-S.house.placed[b]);
+  return '<h3>我的家具</h3>'+(ids.length?'<div class="roomCards">'+ids.map(card).join('')+'</div>':'<p>還沒有家具，去商店看看吧！</p>')
+ }
+ function owned(kind){
+  return S.house.placed.flatMap((p,i)=>p!==-2&&base(i)===kind?[i]:[]).sort((a,b)=>S.house.placed[a]-S.house.placed[b])
+ }
+ function product(kind){
+  const ids=owned(kind),price=priceOf(kind),count=ids.length;
+  const buy=count?(S.house.copies.length<400?action('rmAgain','再買 '+icon('coin')+price,kind):''):action('rmThing','買 '+icon('coin')+price,kind,'primary');
+  return '<div class="furnCard">'+picture(kind)+'<b>'+goods[kind]+'</b><small>'+span(kind).join(' × ')+' 格'+(count?' · '+count+' 件':'')+'</small>'+buy+(count?action('rmSell','賣回 '+icon('coin')+price,kind):'')+'</div>'
+ }
+ function catalog(tabs,note,restore){
+  const kinds=groups.map((name,k)=>action('rmKind',name,k,k===category?'selected':'')).join('');
   const ids=category===0?[0,1,2,3,13,15,12]:category===1?[4,5,6,7,11,14]:[8,9,10,...prices.map((_,k)=>16+focus*5+k)];
   const filter=category===2?'<div class="decorTabs">'+decor.map((_,i)=>action('rmFilter',zoneName(i),i,i===focus?'selected':'')).join('')+'</div>':'';
-  return tabs+filter+'<div class="roomCards">'+ids.map(i=>card(i)).join('')+'</div>'
+  const sections=['未購買','已購買'].map((title,k)=>{
+   const list=ids.filter(i=>Number(owned(i).length>0)===k);
+   return '<h3>'+title+' · '+list.length+'</h3>'+(list.length?'<div class="roomCards">'+list.map(product).join('')+'</div>':'<p>'+(k?'還沒有買過這類物品。':'這一類都收集到了！')+'</p>')
+  }).join('');
+  panel('商店　'+icon('coin')+S.coins,'<div class="houseUI catalog82">'+tabs+'<div class="roomKinds">'+kinds+'</div>'+filter+sections+'<div class="bottomActions">'+action('close','完成')+action('rmToggle','回恐龍小屋','','primary')+'</div></div>');
+  pop.scrollTop=restore;
+  if(note)notice(note)
  }
+ function offerSale(kind){
+  const id=owned(kind)[0];
+  if(!shop||!goods[kind]||id==null)return;
+  const cost=priceOf(kind);
+  scroll=pop.scrollTop;confirming={kind:'sale',id,cost,item:kind};
+  panel('確認賣回','<div class="roomConfirm">'+picture(kind)+'<h3>'+goods[kind]+'</h3><p>'+(S.house.placed[id]>=0?'這一件正在屋內，賣回後會從原位移除。':'賣回庫存中的一件。')+'</p><p>拿回 '+cost+' 枚金幣，會有 '+(S.coins+cost)+' 枚。</p><div class="row">'+action('rmNo','取消')+action('rmYes','確定賣回','','primary')+'</div></div>')
+ }
+ function sell({item:kind,id,cost}){
+  if(!shop||!goods[kind]||priceOf(kind)!==cost||owned(kind)[0]!==id)return render();
+  if(S.coins+cost>99999999)return notice('金幣已達上限，請先使用一些金幣。');
+  return commit(()=>{
+   const r=S.house;
+   // Preserve the permanent base slot and keep the matching position, rotation and copy arrays aligned.
+   let remove=id;
+   if(id===kind){
+    const copy=r.copies.indexOf(kind);
+    if(copy<0){
+     r.placed[id]=-2;r.turn[id]=false;
+     if(data.fullUnlock)(r.sold82??=[])[id]=true
+    }else{
+     remove=goods.length+copy;r.placed[id]=r.placed[remove];r.turn[id]=r.turn[remove]
+    }
+   }
+   if(remove>=goods.length){
+    r.copies.splice(remove-goods.length,1);r.placed.splice(remove,1);r.turn.splice(remove,1)
+   }
+   S.coins+=cost
+  },'已賣回'+goods[kind]+'，拿回 '+cost+' 枚金幣。',scroll)
+ }
+
  function render(note='',restore=0,keep=false,requested){
   const view=pop.querySelector('.isoViewport'),sx=view?.scrollLeft,sy=view?.scrollTop;
   const tabs=shop&&!draft?'<div class="tabs store">'+['裝備','升級進化','小屋裝飾'].map((t,k)=>action('shopTab',t,k,k===2?'selected':'')).join('')+'</div>':'';
-  const menu=shop?action('rmToggle','進屋布置','','primary'):action('rmStock',stock?'關閉家具':'我的家具')+action('rmToggle','買家具','','primary');
-  panel((shop&&!draft?'商店':'恐龍小屋')+'　'+icon('coin')+S.coins,'<div class="houseUI">'+tabs+scene()+controls(note)+roomTools()+
-    ((shop||stock)&&!draft?shelf():'')+(draft?'':'<div class="bottomActions">'+action('close','回屋外')+menu+'</div>')+'</div>');
+  if(shop)return catalog(tabs,note,restore);
+  const menu=action('rmStock',stock?'關閉家具':'我的家具')+action('rmToggle','買家具','','primary');
+  panel('恐龍小屋'+'　'+icon('coin')+S.coins,'<div class="houseUI">'+tabs+scene()+controls(note)+roomTools()+
+    (stock&&!draft?shelf():'')+(draft?'':'<div class="bottomActions">'+action('close','回屋外')+menu+'</div>')+'</div>');
   if(zoom){
    const el=pop.querySelector('.isoViewport');
    el.scrollLeft=keep?sx:(el.scrollWidth-el.clientWidth)/2;
@@ -151,18 +185,18 @@ const house=(()=>{
  function confirmBuy(kind,id,cost,label,pic){
   if(cost>S.coins)return notice('還差 '+(cost-S.coins)+' 枚金幣。');
   scroll=pop.scrollTop;confirming={kind,id,cost};
-  const room=kind==='thing'||kind==='copy'?'大小 '+span(id).join(' × ')+' 格。買好後按「擺放」選位置。':'';
+  const room=kind==='thing'||kind==='copy'?'大小 '+span(id).join(' × ')+' 格。買好後到「恐龍小屋」的「我的家具」擺放。':'';
   panel('確認購買','<div class="roomConfirm">'+pic+'<h3>'+label+'</h3><p>'+room+'</p><p>花 '+cost+' 枚金幣，還剩 '+(S.coins-cost)+' 枚。</p><div class="row">'+action('rmNo','取消')+action('rmYes','確定購買','','primary')+'</div></div>')
  }
  function purchase(){
   if(!confirming)return;
-  const {kind,id,cost}=confirming;
+  const pending=confirming,{kind,id,cost}=confirming;
   confirming=null;
+  if(kind==='sale')return sell(pending);
   if(S.coins<cost)return render('金幣不夠。');
   if(kind==='extend'&&id===S.house.level+1)return commit(()=>{S.coins-=cost;S.house.level=id},'擴建完成！現在有 '+(8+id*2)**2+' 格。',scroll);
-  if(kind==='film'&&!S.house.films[id])return commit(()=>{S.coins-=cost;S.house.films[id]=true},'已收藏，點播放看影片。',scroll);
-  if(kind==='copy'&&S.house.placed[id]>=0&&S.house.placed.length<goods.length+400)return commit(()=>{S.coins-=cost;S.house.copies.push(id);S.house.placed.push(-1);S.house.turn.push(false)},goods[id]+'已加入我的家具。',scroll);
-  if(kind==='thing'&&S.house.placed[id]===-2)return commit(()=>{S.coins-=cost;S.house.placed[id]=-1},goods[id]+'已收好，按「擺放」選位置。',scroll);
+  if(kind==='copy'&&owned(id).length&&S.house.placed.length<goods.length+400)return commit(()=>{S.coins-=cost;S.house.copies.push(id);S.house.placed.push(-1);S.house.turn.push(false)},goods[id]+'已加入我的家具。',scroll);
+  if(kind==='thing'&&S.house.placed[id]===-2)return commit(()=>{S.coins-=cost;S.house.placed[id]=-1;if(S.house.sold82)S.house.sold82[id]=false},goods[id]+'已加入我的家具。',scroll);
   render()
  }
  function pick(id){
@@ -225,7 +259,8 @@ const house=(()=>{
   }
   if(a==='rmCancel'){draft=null;return render('',scroll)}
   if(a==='rmStore')return commit(()=>{S.house.placed[i]=-1},labelOf(i)+'已收好。',draft?scroll:pop.scrollTop);
-  if(a==='rmAgain'&&i>=0&&i<goods.length&&S.house.placed[i]>=0)return confirmBuy('copy',i,priceOf(i),'再買一件'+goods[i],picture(i));
+  if(a==='rmSell')return offerSale(i);
+  if(a==='rmAgain'&&i>=0&&i<goods.length&&owned(i).length)return confirmBuy('copy',i,priceOf(i),'再買一件'+goods[i],picture(i));
   if(a==='rmThing'||a==='rmPick')return pick(i);
   if(a==='rmTurn'&&draft){
    draft.turn=!draft.turn;[draft.w,draft.h]=[draft.h,draft.w];return move(draft.x,draft.y)
@@ -237,11 +272,11 @@ const house=(()=>{
   if(a==='rmExtend'&&i===S.house.level+1&&fees[i])return confirmBuy('extend',i,fees[i],'擴建到 '+(8+i*2)+' × '+(8+i*2)+' 格',art(2,1));
   if(a==='rmNo'){confirming=null;return render('',scroll)}
   if(a==='rmYes')return purchase();
-  if(a==='rmCinema'){draft=null;shop=true;category=3;render();pop.querySelector('.movieShelf').scrollIntoView({block:'nearest'});return}
-  if(a==='rmMovie'){
-   if(!S.house.films[i])return confirmBuy('film',i,16,films[i],art(i*4,1));
-   scroll=pop.scrollTop;panel(films[i],'<video class="roomVideo" muted playsinline controls loop autoplay src="show49-'+i+'.webm"></video>'+action('rmNo','回到影片','','primary'))
+  if(a==='rmCinema'&&!shop){
+   draft=null;
+   return panel('我的影片',films.map((name,i)=>S.house.films?.[i]?action('rmMovie',name,i):'').join('')+action('rmBack','回小屋'))
   }
+  if(a==='rmMovie'&&!shop&&S.house.films?.[i])panel(films[i],'<video class="roomVideo" muted playsinline controls loop autoplay src="show49-'+i+'.webm"></video>'+action('rmBack','回小屋','','primary'))
  }
  const dialog=document.querySelector('#pop');
  dialog.addEventListener('close',()=>document.querySelector('.roomVideo')?.pause());
@@ -332,9 +367,9 @@ const house=(()=>{
    room.placed.splice(start,0,...Array(goods.length-start).fill(-1));
    room.turn.splice(start,0,...Array(goods.length-start).fill(false))
   }
-  room.placed=room.placed.map(p=>p===-2?-1:p);
+  room.placed=room.placed.map((p,i)=>p===-2&&!room.sold82?.[i]?-1:p);
   state.house.level=fees.length-1;
-  state.house.films=films.map(()=>true)
+  
  }
  return {init,open,act,unlockItems}
 })();

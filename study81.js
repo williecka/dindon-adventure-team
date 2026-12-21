@@ -6,9 +6,7 @@ const study81=(()=>{
  const topics=['單字尋寶','數字探險','線索偵探','彩色拼圖','自然觀察','書寫挑戰'];
  const topic=()=>week()%topics.length;
  const weekly=()=>S.week81?.[0]===week()?S.week81[1]:0;
- const badgeNames=['單字星','數學星','推理星','創作星','觀察星','書寫星'];
  const favorites=()=>S.fav81??=[];
- const stamps=()=>S.stamps81||[];
  const traced=()=>Object.entries(S.trace81||{}).filter(([i,v])=>abc[i]&&v[0]>0).sort((a,b)=>b[1][0]-a[1][0]);
  function trace(c,failed=false){
   const i=abc.indexOf(c);if(i<0)return;
@@ -21,9 +19,9 @@ const study81=(()=>{
   stopAudio();
   const options=['注音','大寫','小寫','聲調'],start=[0,37,63,89,93],focus=traced().filter(([,v])=>v[1]===day()).slice(0,5);
   const key=i=>action('choose81',abc[i],i);
-  panel('自由練字本','<div class="free81">'+(favorites().length?'<div class="again81">想再練 '+favorites().map(key).join('')+'</div>':'')+(focus.length?'<div class="again81">今天重描 '+focus.map(([i])=>key(+i)).join('')+'</div>':'')+
+  notebook75(3,'<div class="free81">'+(favorites().length?'<div class="again81">想再練 '+favorites().map(key).join('')+'</div>':'')+(focus.length?'<div class="again81">今天重描 '+focus.map(([i])=>key(+i)).join('')+'</div>':'')+
     '<div class="tabs">'+options.map((t,i)=>action('letters81',t,i,page===i?'selected':'')).join('')+'</div>'+
-    '<p>選一個字，跟著箭頭寫。不限次數，不扣血。</p><div class="abc81">'+abc.slice(start[page],start[page+1]).map((_,i)=>key(start[page]+i)).join('')+'</div></div><div class="bottomActions">'+action('review','複習本')+action('mapWrite81','寫字關卡','','primary')+'</div>')
+    '<p>跟著箭頭寫，練習不扣血。</p><div class="abc81">'+abc.slice(start[page],start[page+1]).map((_,i)=>key(start[page]+i)).join('')+'</div></div>',action('close','完成')+action('mapWrite81','寫字關卡','','primary'))
  }
  function write(i){
   if(!abc[i])return;
@@ -52,13 +50,13 @@ const study81=(()=>{
   if(ok){
    const counts=S.count81??=Array(6).fill(0);
    counts[subject]=Math.min(99999,counts[subject]+1);
-   if(counts[subject]===5)(S.stamps81??=[])[subject]=day()
+   if(counts[subject]>=5&&!S.stamps81?.[subject]){(S.stamps81??=[])[subject]=day();b.skill82=true}
   }
  }
  function book(s){
   const n=due(s).length,next=schedule(s).filter(v=>v[1]>day()).map(v=>v[1]-day());
   const hint=next.length?'下次練習在 '+Math.min(...next)+' 天後':'答錯的題目會安排在這裡。';
-  return '<div class="plan81">'+action('free81','自由練字本')+(n?action('smart81','智慧複習 '+n+' 題',s,'primary'):'')+'</div><small class="hint81">'+(n?'優先練到期和常錯的題目。':hint)+'</small>'
+  return (n?'<div class="plan81">'+action('smart81','智慧複習 '+n+' 題',s,'primary')+'</div>':'')+'<small class="hint81">'+(n?'優先練到期和常錯的題目。':hint)+'</small>'
  }
  function report(){
   const weak=[];
@@ -76,7 +74,7 @@ const study81=(()=>{
  }
  function weeklyPage(){
   const s=topic();
-  panel('每週主題冒險','<div class="coach81">'+tile(s)+'<h3>'+topics[s]+'</h3><p>'+grades[g]+' · '+subjects[s]+'　五種練習各一題</p><p>挑戰時不扣血。答完五題就能收藏本週紀念章。每週一換主題。</p><b>本週 '+(weekly()===5?'已完成':'尚未完成')+'</b></div><div class="bottomActions">'+action('vTasks','回任務')+action('weekGo81','開始挑戰','','primary')+'</div>')
+  panel('每週主題冒險','<div class="coach81">'+tile(s)+'<h3>'+topics[s]+'</h3><p>'+grades[g]+' · '+subjects[s]+'　五種練習各一題</p><p>挑戰時不扣血。答完五題就能獲得本週成就章，收集冊會記下首次完成日期。每週一換主題。</p><b>本週 '+(weekly()===5?'已完成':'尚未完成')+'</b></div><div class="bottomActions">'+action('vTasks','回任務')+action('weekGo81','開始挑戰','','primary')+'</div>')
  }
  function weekIds(s,j,h,w){
   const rows=library(s,j,h);
@@ -90,22 +88,20 @@ const study81=(()=>{
   const s=topic();selectSubject(s);
   start(track.stage,'theme',weekIds(s,g,S.hard,Math.floor(track.stage/6)));b.themeWeek81=week()
  }
- function finish(){
-  let text='';
-  if(b.mode==='theme'){
-   S.week81=[b.themeWeek81,5];(S.themes81??=[])[subject]=day();text='<p>本週紀念章 · '+topics[subject]+'</p>'
-  }
+ function finish(won){
+  const text=trophy82.earn(won);
   const log=S.diary81??=[];
   log.unshift([day(),subject,b.correct,b.wrong,b.stage,Number(b.mode==='quest')]);log.length=Math.min(10,log.length);
   return text
  }
- function cabinet(){
+ function diary(){
   const rows=(S.diary81||[]).map(([d,s,c,w,k,quest])=>'<p>'+new Date(d*864e5).toISOString().slice(5,10).replace('-','/')+'　'+subjects[s]+(quest?' '+stageName(k).split('　')[0]:' 練習')+'　答對 '+c+' / '+(c+w)+'</p>');
-  const gallery=S.drawings.filter(Boolean).map(url=>'<img class="mini81" alt="我的畫作" src="'+url+'">').join('');
-  panel('小屋展示櫃','<div class="coach81"><b>'+partner()+'的成就收藏冊</b><p>'+grades[g]+' · 每科累積答對五題，收集一顆星。</p><div class="badges81">'+badgeNames.map((t,i)=>'<div>'+tile(i)+t+'<br>'+(stamps()[i]?icon('star'):Math.min(5,S.count81?.[i]||0)+' / 5')+'</div>').join('')+'</div><p>本週紀念章 · '+(weekly()===5?topics[topic()]:'還沒拿到')+'</p><small>已收藏 '+(topics.filter((_,i)=>S.themes81?.[i]).join('、')||'0 枚')+'</small>'+(gallery?'<h3>我的畫作</h3>'+gallery:'')+'<h3>成長日記</h3>'+(rows.join('')||'完成冒險後就會留下紀錄。')+'</div><div class="bottomActions">'+action('rmEnter','回小屋')+action('weekly81','本週挑戰','','primary')+'</div>')
+  return '<section class="coach81"><b>'+grades[g]+' · 成長日記</b>'+(rows.join('')||'<p>完成冒險後就會留下紀錄。</p>')+'</section>'
  }
  function act(a,i){
-  if(b||!a.endsWith('81'))return false;
+  if(b)return false;
+  if(a==='awards82'||a==='weeklyList82'){trophy82.show(i||0);return true}
+  if(!a.endsWith('81'))return false;
   if($('pad81')&&a!=='fav81'&&a!=='buddy81')stopAudio();
   if(a==='fav81'&&abc[i]){
    const stars=favorites(),idx=stars.indexOf(i);
@@ -115,13 +111,12 @@ const study81=(()=>{
    const id=houseId(),j=$('send78').disabled?4:3;
    stopAudio();notice(partnerVoice76.lines[id][j]);partnerVoice76.say(id,j)
   }else if(a==='free81')free();else if(a==='letters81')free(i);else if(a==='choose81')write(i);
-  else if(a==='weekGo81')startWeek();else if(a==='weekly81')weeklyPage();else if(a==='cabinet81')cabinet();
+  else if(a==='weekGo81')startWeek();else if(a==='weekly81')weeklyPage();else if(a==='cabinet81')trophy82.show();
   else if(a==='smart81'){const ids=due(i);if(ids.length){selectSubject(i);start(track.stage,'review',ids)}}
   else if(a==='mapWrite81'){selectSubject(5);mapPanel()}
-  else if(a==='gentle81'){S.gentle81=!S.gentle81;save();mapPanel(worldChoice,stepChoice)}
   else if(a==='readMap81')play63([subjects[subject],chapter68.titles(subject,g,S.hard,worldChoice)[stepChoice%6],'按出發冒險，開始挑戰。'],true);
   else return false;
   return true
  }
- return {weekIds,week,book,write,act,trace,day,record,finish,report,topics,weekly,topic}
+ return {diary,weekIds,week,book,write,act,trace,day,record,finish,report,topics,weekly,topic}
 })();

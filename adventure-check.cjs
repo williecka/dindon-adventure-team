@@ -18,8 +18,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await ev("home();S.coins=500;shop(0)");await tap('kit');await tap('acceptKit');
  assert(await ev("S.kit.some(x=>x===2)"));
  await ev('home();house.open(true)');await p.click('[data-act=rmThing][data-i="0"]');await tap('rmYes');
- await p.click('[data-act=rmThing][data-i="0"]');await tap('rmPlace');
+ assert(await ev('!pop.querySelector(".isoViewport")&&!pop.innerText.includes("影片")'));
+ const coins=await ev("S.coins");await tap('rmToggle');await tap('rmStock');await p.click('[data-act=rmThing][data-i="0"]');await tap('rmPlace');
  assert(await ev("S.house.placed[0]>=0&&S.house.copies.includes(99)&&adventure73.done(3)"));
+ await tap('rmToggle');await p.click('[data-act=rmSell][data-i="0"]');await tap('rmNo');assert.equal(await ev('S.coins'),coins);
+ await p.click('[data-act=rmSell][data-i="0"]');await tap('rmYes');assert(await ev('S.house.placed[0]===-2&&S.house.copies.includes(99)'));assert.equal(await ev('S.coins'),coins+28);
  await ev("home();selectSubject(1);S.form=4;S.forms.fill(4);S.levels.fill(13)");
  for(let stage=0;stage<42;stage++){
   await ev("start("+stage+")");
