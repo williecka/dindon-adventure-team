@@ -102,6 +102,22 @@ M32 37L68 76M68 37L32 76
 M29 37L50 75M71 37L40 92
 M33 37H67L33 76H67`)
  Object.assign(glyphs,{'ˊ':'M30 68L70 30','ˇ':'M24 36L50 64L76 36','ˋ':'M30 30L70 68','˙':'M50 49V51'})
+ // Free notebook only. Numeric object keys sort first in JS. Never insert
+ // digits into glyphs: its order is part of saved favorites and practice logs.
+ const extra={
+  '0':'M50 14C20 14 20 86 50 86C80 86 80 14 50 14',
+  '1':'M50 14V86',
+  '2':'M28 32C30 7 72 7 72 32Q72 45 57 58L27 85H74',
+  '3':'M29 26C36 6 72 11 70 31Q69 45 48 48C81 47 80 86 49 86Q33 86 26 72',
+  '4':'M54 14L21 62H79M64 34V86',
+  '5':'M35 15L30 46C43 37 72 39 72 62C72 88 40 94 27 74M35 15H71',
+  '6':'M66 14Q29 31 29 62C29 95 73 92 73 63C73 36 33 36 29 61',
+  '7':'M25 15H76L40 86',
+  '8':'M50 14C26 14 20 36 50 49C81 62 78 86 50 86C22 86 19 62 50 49C80 36 74 14 50 14',
+  '9':'M71 36C71 6 27 6 27 36C27 64 71 64 71 36Q71 68 36 86',
+  'ˉ':'M26 50H74'
+ };
+ const path=c=>glyphs[c]||extra[c];
  // Local k-NN. Learn a small labelled set of slanted, wide and narrow
  // variants. Score both ink precision and model coverage, then consult rivals.
  const samples=new Map(),prototypes=[];
@@ -115,7 +131,7 @@ M33 37H67L33 76H67`)
  function model(c){
   if(!samples.has(c)){
    const node=document.createElementNS('http://www.w3.org/2000/svg','path');
-   const lines=glyphs[c].slice(1).split('M').map(s=>{
+   const lines=path(c).slice(1).split('M').map(s=>{
     node.setAttribute('d','M'+s);
     const d=node.getTotalLength(),n=Math.max(1,Math.ceil(d/2));
     return Array.from({length:n+1},(_,k)=>{const p=node.getPointAtLength(k*d/n);return [p.x,p.y]})
@@ -195,6 +211,6 @@ M33 37H67L33 76H67`)
   const caseSize=/^[CcKkOoPpSsUuVvWwXxYyZz]$/.test(c)&&(height>18||Math.abs(b.y-box.y)>15);
   return result(Math.min(dot||splitStem||caseSize||best-target>4||best>97&&best-target>.45?59:100,target-penalty-placement))
  }
- return {model,grade,glyphs}
+ return {model,grade,glyphs,path}
 })()
 

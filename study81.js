@@ -1,7 +1,7 @@
 'use strict';
 // Only numeric counters, dates and existing question IDs are saved. No paths or transcripts.
 const study81=(()=>{
- const abc=Object.keys(pen78.glyphs),day=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
+ const abc=[...Object.keys(pen78.glyphs),...'0123456789ˉ'],day=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
  const week=()=>Math.floor((day()+3)/7);
  const topics=['單字尋寶','數字探險','線索偵探','彩色拼圖','自然觀察','書寫挑戰'];
  const topic=()=>0;
@@ -15,33 +15,41 @@ const study81=(()=>{
   else v[2]=Math.min(999,v[2]+1);
   save()
  }
- const bounds=[0,37,63,89,93];
+ const tones={'ˉ':'一聲','ˊ':'二聲','ˇ':'三聲','ˋ':'四聲','˙':'輕聲'};
+ const range=(a,n)=>Array.from({length:n},(_,i)=>a+i);
+ const pages=[[...range(0,37),103,89,90,91,92],range(37,26),range(63,26),range(93,10)];
+ const options=['注音','大寫','小寫','數字'];
+ const digits='零一二三四五六七八九';
  let deck=[],shuffle=false;
  function begin(page,random){
-  const a=bounds[page],z=bounds[page+1];
-  shuffle=random;deck=Array.from({length:z-a},(_,i)=>a+i);if(shuffle)deck=mix(deck);
+  if(!pages[page])return;
+  shuffle=random;deck=pages[page].slice();if(shuffle)deck=mix(deck);
   write(deck.shift(),true)
  }
  function free(page=0){
   stopAudio();
-  const options=['注音','大寫','小寫','聲調'],start=bounds,focus=traced().filter(([,v])=>v[1]===day()).slice(0,5);
-  const key=i=>action('choose81',abc[i],i);
+  if(!pages[page])page=0;
+  const focus=traced().filter(([,v])=>v[1]===day()).slice(0,5);
+  const key=i=>action('choose81',tones[abc[i]]?'<b>'+abc[i]+'</b><small>'+tones[abc[i]]+'</small>':abc[i],i,tones[abc[i]]?'tone85':'');
+  const grid=ids=>'<div class="abc81">'+ids.map(key).join('')+'</div>';
+  const content=page?grid(pages[page]):grid(pages[0].slice(0,37))+
+   '<section class="tones85"><h3>聲調</h3><div>'+pages[0].slice(37).map(key).join('')+'</div><small>一聲通常不標，這裡可以練習短橫。</small></section>';
   notebook75(3,'<div class="free81">'+(favorites().length?'<div class="again81">想再練 '+favorites().map(key).join('')+'</div>':'')+(focus.length?'<div class="again81">今天重描 '+focus.map(([i])=>key(+i)).join('')+'</div>':'')+
     '<div class="tabs">'+options.map((t,i)=>action('letters81',t,i,page===i?'selected':'')).join('')+'</div>'+
-    '<p>跟著箭頭寫，練習不扣血。</p><div class="abc81">'+abc.slice(start[page],start[page+1]).map((_,i)=>key(start[page]+i)).join('')+'</div></div>',action('order83','依序練習',page,'primary')+action('random83','隨機練習',page))
+    '<p>跟著箭頭寫，練習不扣血。</p>'+content+'</div>',action('order83','依序練習',page,'primary')+action('random83','隨機練習',page))
  }
  function write(i,running=false){
   if(!running){deck=[];shuffle=false}
   if(!abc[i])return;
   stopAudio();
-  const c=abc[i],hint=i<37?'注音':i<63?'大寫':i<89?'小寫':['二聲','三聲','四聲','輕聲'][i-89];
-  panel('自由練字本　'+c,'<div id="pad81"></div><div class="row">'+action('free81','選字')+action('fav81',favorites().includes(i)?'取消收藏':'想再練',i)+action('buddy81',partner()+'陪我')+'</div>');
-  const before=S.trace81?.[i]?.[0]||0,cue=i<37?writing78.cue[c]:null;
+  const c=abc[i],page=pages.findIndex(ids=>ids.includes(i)),hint=tones[c]||options[page];
+  panel('自由練字本　'+c,'<div id="pad81"></div><div class="row">'+action('free81','選字',page)+action('fav81',favorites().includes(i)?'取消收藏':'想再練',i)+action('buddy81',partner()+'陪我')+'</div>');
+  const before=S.trace81?.[i]?.[0]||0,cue=page===3?digits[Number(c)]:i<37?writing78.cue[c]:null;
   writing78.open({a:c,prompt:c,meaning:hint,label:'跟著紅線寫',voice:[cue||(/[a-z]/i.test(c)?c.toUpperCase():hint)]},$('pad81'),()=>{
    const v=S.trace81[i];if(v&&v[0]===before)v[0]=0;
-   save();if(!running)return write(i==36?0:i==62?37:i==88?63:i==92?89:i+1);
+   save();if(!running){const ids=pages[page];return write(ids[(ids.indexOf(i)+1)%ids.length])}
    if(deck.length)return write(deck.shift(),true);
-   free(bounds.findIndex(n=>n>i)-1);notice('這一組練完了！')
+   free(page);notice('這一組練完了！')
   });
  }
  const schedule=s=>pathFor(s).spaced81||[];
@@ -114,7 +122,7 @@ const study81=(()=>{
   }else if(a==='buddy81'){
    const id=houseId(),j=$('send78').disabled?4:3;
    stopAudio();notice(partnerVoice76.lines[id][j]);partnerVoice76.say(id,j)
-  }else if(a==='free81')free();else if(a==='letters81')free(i);else if(a==='choose81')write(i);
+  }else if(a==='free81')free(i);else if(a==='letters81')free(i);else if(a==='choose81')write(i);
   else if(a==='weekGo81')post83.startTask(i??0);else if(a==='weekly81')post83.themes();else if(a==='cabinet81')trophy82.show();
   else if(a==='smart81'){const ids=due(i);if(ids.length){selectSubject(i);start(track.stage,'review',ids)}}
   else if(a==='mapWrite81'){selectSubject(5);mapPanel()}

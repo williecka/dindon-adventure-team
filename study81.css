@@ -65,3 +65,16 @@
  #pad81+.row{grid-area:3/2;gap:3px;margin:0}
  #pad81+.row button{padding:4px;font-size:14px}
 }
+.tones85{margin-top:13px;background:#fff0c9;border-radius:14px;padding:7px 4px 12px}
+.tones85 h3{font-size:18px;margin:0 0 6px}
+.tones85>div{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:10px}
+#pop .free81 .tone85{display:flex;flex-direction:column;justify-content:center;align-items:center;height:66px;min-width:0;padding:3px 0;line-height:1.15}
+#pop .free81 .tone85 b{font-size:29px}
+#pop .free81 .tone85 small{font-size:14px}
+#pop .again81 .tone85{width:48px}
+.tones85>small{display:block;font-size:15px}
+#pop .free81:has([data-i="3"].selected) .abc81{grid-template-columns:repeat(5,1fr)}
+#pop .free81:has([data-i="3"].selected) .abc81 .action{height:clamp(54px,10svh,80px);font-size:32px}
+#pop .free81 .tone85 b{transform:translateY(7px);line-height:1.25}
+#pop .free81 .again81{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;white-space:nowrap;padding:3px 2px 8px}
+#pop .free81 .again81 button{flex-shrink:0}

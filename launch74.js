@@ -17,6 +17,7 @@ const launch74=(()=>{
   panel(tasks?'任務':'收集冊','<div class="menu74">'+content+'</div>'+action('close','回小屋'))
  }
  const updates=[
+ ['8.5','數字練習和小屋放大鏡','到自由練字本選數字，就能跟著筆順寫 0 到 9。聲調搬到注音下面囉！','在恐龍小屋內，用兩指或滑鼠滾輪縮放。放大後拖曳空地，就能看看不同角落。按「全屋」回到原來的大小。'],
  ['8.4','集滿任務，贏得主題章！','小島尋寶隊有六項任務，每完成一項就能拿到家具，集滿六項再獲得一個主題章。節慶活動要完成三項任務才有主題章和家具。','學習和特別成就一次只顯示眼前的目標。達成後，點「已達成」就能回顧過去的紀錄。','舊版紀念章的點數和日期會保留。'], 
  ['8.3','主題任務和小隊信箱','打開任務，選擇喜歡的主題，收集專屬家具。節慶任務會在活動期間開放。','收集冊新增分階段學習成就和連續挑戰。自由練字本可選依序練習或隨機練習。','使用雲端小孩檔案就能收信。金幣旁的信封出現驚嘆號時，記得看看信箱！'],
  ['8.2','一起收集成就章！','自由學習有獨立的自由練字本。錯題練習、學習報告、統計與隱私也都在這裡。','在收集冊看成就點數和獲得日期。','商店的小屋裝飾會先列未購買的家具，買過的可以按原價賣回。布置與擴建請到恐龍小屋。','戰鬥統一使用標準強度。一般和進階仍可切換題目難度。'],
@@ -96,7 +97,7 @@ const launch74=(()=>{
  async function send(i,go){
   const d=draft;if(!d||d.busy)return;
   if(!go&&i===0)return editor(d);
-  const text='v8.4 · '+grades[d.g]+' · '+subjects[d.s]+' '+stageName(d.stage)+' '+(d.hard?'進階':'一般')+' '+d.qid+' · '+d.topics[d.category]+'\n'+d.note;
+  const text='v8.5 · '+grades[d.g]+' · '+subjects[d.s]+' '+stageName(d.stage)+' '+(d.hard?'進階':'一般')+' '+d.qid+' · '+d.topics[d.category]+'\n'+d.note;
   const signed=syncAgent?.signedIn;
   if(!go)return panel('確認回報','<div class="report74"><p class="message74">'+escapeName(text)+'</p>'+(d.photo?'<img src="'+d.photo+'" alt="附圖">':'')+'<p>'+(signed?'只有管理員能查看內容。保留最多 90 天。':'需要登入家長 Google 帳號才能上傳。可先複製文字，附圖不會傳送。')+'</p></div><div class="bottomActions">'+action('vReason','繼續編輯',0)+action('vSend',signed?'確認送出':'複製文字',0,'primary')+'</div>');
   if(!signed){await navigator.clipboard.writeText(text);return notice('已複製文字。')}

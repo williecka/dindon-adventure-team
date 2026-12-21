@@ -44,8 +44,8 @@
 .tile50{fill:transparent}
 .editing .tile50{stroke:#fff4bd;stroke-width:2;stroke-dasharray:6 3}
 .editing .tile50:hover{fill:#ffffff69}
-.isoViewport.zoomed{overflow:auto;overscroll-behavior:contain;aspect-ratio:1.22;scrollbar-width:thin}
-.zoomed .loft50{width:195%;max-width:none}
+.isoViewport{touch-action:none;aspect-ratio:1000/819;min-height:0;user-select:none;-webkit-user-select:none}.isoViewport.zoomed{overscroll-behavior:contain;cursor:grab}.isoViewport.zoomed:active{cursor:grabbing}
+.isoViewport .loft50{width:var(--room-width,100%);max-width:none}.zoom85{display:flex;align-items:center;justify-content:center;gap:8px}.zoom85 output{min-width:4em;text-align:center;color:#18466f;font-variant-numeric:tabular-nums;font-weight:bold}#pop .zoom85 .action{min-width:44px;font-size:18px;min-height:44px}#pop .zoom85 .action:disabled{opacity:.55}@media(max-width:590px){.zoom85{width:100%;margin:6px auto 1px}.roomInfo .zoom85 output{font-size:16px}}
 .roomInfo,.placeRow,.nudges,.decorTabs,.roomKinds{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px auto 9px;flex-wrap:wrap}
 .roomInfo{justify-content:space-between;gap:2px;color:#644323;font-size:15px}
 .roomInfo b{font-size:18px}
@@ -94,3 +94,8 @@
 .isoViewport .petChat:after{content:"";position:absolute;left:48%;bottom:-7px;width:10px;height:10px;border:solid #235c80;border-width:0 2px 2px 0;background:#fffef3;transform:rotate(45deg)}
 .loft50.moving .roomPet,.loft50.moving+.petChat{display:none}
 .loft50 [data-drag]>*{touch-action:none}
+@media(max-height:650px){
+ #pop .houseUI .bottomActions{position:static}
+ #pop .houseUI .roomNote{margin:7px 0 4px;font-size:14px}
+}
+.isoViewport{overflow-anchor:none}

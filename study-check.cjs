@@ -6,7 +6,7 @@ await p.goto(process.argv[2]||require('url').pathToFileURL(require('path').join(
 const tap=async(a,i)=>(await ev("pop.open")?p.locator("#pop"):p).locator('[data-act="'+a+'"]'+(i==null?'':'[data-i="'+i+'"]')+':visible').first().click();
 await tap('vNo74');await ev('data.voice=data.motion=data.actorVoice=data.effects=false');
 await tap('review');assert.equal(await ev('heading.textContent'),'自由學習');assert.equal(await p.locator('.switch65 button').count(),4);assert(await p.locator('[data-act=free81]').isVisible(),'free writing from notebook');
-await tap('free81');await tap('order83');assert(await ev("heading.textContent.includes('ㄅ')"));await tap('free81');await tap('letters81',2);await tap('random83');assert(await ev("/[a-z]/.test(heading.textContent)"));await tap('free81');await tap('choose81',2);
+await tap('free81');await tap('order83');assert(await ev("heading.textContent.includes('ㄅ')"));await tap('free81');await tap('letters81',2);await tap('random83');assert(await ev("/[a-z]/.test(heading.textContent)"));await tap('free81');assert(await p.locator('[data-act=letters81][data-i="2"].selected').count());await tap('letters81',0);await tap('choose81',2);
 await tap('fav81');assert(await ev('S.fav81.includes(2)'));await tap('buddy81');
 const ink=()=>p.locator('#ink78');
 async function draw(...pts){

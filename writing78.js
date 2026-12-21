@@ -230,7 +230,7 @@ const writing78=(()=>{
    pad.setAttribute('aria-label',(trace?'描寫':'書寫')+c);
    const spell=root.querySelector('.spell78');
    let k=0;
-   spell.innerHTML=[...t.prompt].map(v=>v===' '?'　':'<span class="'+(k++===pos?'here78':k<=pos?'done78':'')+'"><svg viewBox="0 0 100 100" aria-label="'+v+'"><path d="'+pen78.glyphs[v]+'" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>').join('');
+   spell.innerHTML=[...t.prompt].map(v=>v===' '?'　':'<span class="'+(k++===pos?'here78':k<=pos?'done78':'')+'"><svg viewBox="0 0 100 100" aria-label="'+v+'"><path d="'+pen78.path(v)+'" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>').join('');
    spell.classList.toggle('long78',t.a.length>5);
    spell.style.setProperty('--cells',t.a.length+(t.prompt.length-t.a.length)*.55);
    refresh();animate()

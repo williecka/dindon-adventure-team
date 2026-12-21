@@ -63,7 +63,7 @@ const house=(()=>{
   }
  }
  function open(store=false){
-  shop=store;stock=false;category=-1;confirming=draft=null;scroll=0;zoom=false;focus=-1;
+  shop=store;stock=false;category=-1;confirming=draft=null;scroll=0;zoom=1;focus=-1;
   
   render()
  }
@@ -71,8 +71,8 @@ const house=(()=>{
  function scene(){
   const n=size(),list=placed(draft?.id);
   const filled=placed().reduce((s,o)=>s+o.w*o.h,0);
-  return `<div class="roomInfo"><b>${n} × ${n} 格</b><span>空位 ${n*n-filled} 格</span>${action('rmZoom',zoom?'看全屋':'放大') }${action('rmGallery','掛畫')}</div>`+
-   loft.scene({n,list:list.map(describe),draft:draft&&{...describe(draft),ok:fits(draft)},frame:S.house.frame===-2?null:S.drawings[S.house.frame],hero:S.hero,zoom})
+  return `<div class="roomInfo"><b>${n} × ${n} 格</b><span>空位 ${n*n-filled} 格</span>${action('rmGallery','掛畫')}<div class="zoom85"><button class="action" data-act="rmZoom" data-i="-1" aria-label="縮小">−</button><output aria-label="縮放比例"></output><button class="action" data-act="rmZoom" data-i="1" aria-label="放大">＋</button>${action('rmZoom','全屋',0)}</div></div>`+
+   loft.scene({n,list:list.map(describe),draft:draft&&{...describe(draft),ok:fits(draft)},frame:S.house.frame===-2?null:S.drawings[S.house.frame],hero:S.hero,zoom:zoom>1})
  }
  function roomTools(){
   if(shop||draft)return '';
@@ -89,7 +89,7 @@ const house=(()=>{
   panel('要全部收起來嗎？','<div class="roomConfirm">'+art(S.hero,1)+'<p>要把'+list+'都收起來嗎？</p><p>物品和畫作都會保留，之後可以重新布置。</p><div class="row">'+action('rmNo','取消')+action('rmClearYes','確定收起','','primary')+'</div></div>')
  }
  function controls(note){
-  if(!draft)return '<div class="roomNote" role="status">'+(note||'按住拖曳家具。點一下讓夥伴使用、轉向或收起。')+'</div>';
+  if(!draft)return '<div class="roomNote" role="status">'+(note||'雙指或滾輪縮放，拖曳空地看四周。點家具可使用，按住可移動。')+'</div>';
   const {id,w,h}=draft,ok=fits(draft);
   return `<div class="roomMove">
     <b>${labelOf(id)}　${w} × ${h}</b>
@@ -168,10 +168,11 @@ const house=(()=>{
   const menu=action('rmStock',stock?'關閉家具':'我的家具')+action('rmToggle','買家具','','primary');
   panel('恐龍小屋'+'　'+icon('coin')+S.coins,'<div class="houseUI">'+tabs+scene()+controls(note)+roomTools()+
     (stock&&!draft?shelf():'')+(draft?'':'<div class="bottomActions">'+action('close','回屋外')+menu+'</div>')+'</div>');
-  if(zoom){
+  camera(pop.querySelector('.isoViewport'));
+  if(zoom>1){
    const el=pop.querySelector('.isoViewport');
-   el.scrollLeft=keep?sx:(el.scrollWidth-el.clientWidth)/2;
-   el.scrollTop=keep?sy:(el.scrollHeight-el.clientHeight)*.67
+   el.scrollLeft=view&&sx!=null?sx:(el.scrollWidth-el.clientWidth)/2;
+   el.scrollTop=view&&sy!=null?sy:(el.scrollHeight-el.clientHeight)*.67
   }
   if(!draft)loft.roam(pop.querySelector(".isoViewport"),size(),placed().map(o=>({...o,kind:base(o.id)})),S.hero,data.motion,requested);
   pop.scrollTop=restore
@@ -211,6 +212,85 @@ const house=(()=>{
   render('',0,true);
   centerView()
  }
+ // Use the same SVG coordinate system as furniture hits, without re-rendering
+ // the walking dinosaur or losing furniture edits when the camera changes.
+ const maxZoom=4;
+ function setZoom(view,value){
+  zoom=Math.min(maxZoom,Math.max(1,value));
+  view.classList.toggle('zoomed',zoom>1);
+  view.style.setProperty('--room-width',zoom*100+'%');
+  const bar=view.previousElementSibling;
+  bar.querySelector('output').textContent=Math.round(zoom*100)+'%';
+  bar.querySelector('[data-i="-1"]').disabled=zoom===1;
+  bar.querySelector('[data-i="1"]').disabled=zoom===maxZoom
+ }
+ function zoomAt(view,value,x=view.clientWidth/2,y=view.clientHeight/2,dx=0,dy=0){
+  const px=(view.scrollLeft+x-dx)/zoom,py=(view.scrollTop+y-dy)/zoom;
+  setZoom(view,value);
+  view.scrollLeft=px*zoom-x;view.scrollTop=py*zoom-y
+ }
+ function camera(view){
+  setZoom(view,zoom);
+  const points=new Map();
+  let origin=null,pair=null,moved=false,block=false;
+  const local=e=>{
+   const box=view.getBoundingClientRect();
+   return {x:e.clientX-box.left-view.clientLeft,y:e.clientY-box.top-view.clientTop}
+  };
+  const two=()=>{
+   const [a,b]=points.values();
+   return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,length:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+  };
+  view.addEventListener('wheel',e=>{
+   if(!e.deltaY)return;
+   e.preventDefault();
+   if(drag||points.size)return;
+   const {x,y}=local(e),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?view.clientHeight:1);
+   zoomAt(view,zoom*Math.exp(-Math.max(-400,Math.min(400,delta))*.0018),x,y)
+  },{passive:false});
+  view.addEventListener('pointerdown',e=>{
+   if(e.button!==0)return;
+   const p=local(e);
+   points.set(e.pointerId,p);
+   if(points.size===1){
+    block=moved=false;pair=null;
+    origin={...p,sx:view.scrollLeft,sy:view.scrollTop};
+    if(!e.target.closest('[data-drag]'))e.target.setPointerCapture(e.pointerId)
+   }else{
+    // A second finger always cancels a pending lift, even on a green cell.
+    finish(null,true);block=true;origin=null;
+    pair=two();view.setPointerCapture(e.pointerId);
+    e.stopPropagation()
+   }
+  });
+  view.addEventListener('pointermove',e=>{
+   if(!points.has(e.pointerId))return;
+   const p=local(e);points.set(e.pointerId,p);
+   if(points.size>=2){
+    const now=two();
+    zoomAt(view,zoom*now.length/pair.length,now.x,now.y,now.x-pair.x,now.y-pair.y);
+    pair=now;return
+   }
+   if(!origin||drag)return;
+   const dx=p.x-origin.x,dy=p.y-origin.y;
+   if(!moved&&Math.hypot(dx,dy)<6)return;
+   moved=block=true;
+   if(zoom>1){view.scrollLeft=origin.sx-dx;view.scrollTop=origin.sy-dy}
+   else if(e.pointerType==='touch')pop.scrollTop-=e.clientY-(origin.lastY??(e.clientY-dy));
+   origin.lastY=e.clientY
+  });
+  const release=e=>{
+   if(!points.delete(e.pointerId))return;
+   if(points.size>=2)pair=two();
+   if(!points.size){origin=pair=null}
+  };
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(name,release);
+  view.addEventListener('click',e=>{
+   if(block&&e.detail){e.stopPropagation();e.preventDefault()}
+  },true);
+  view.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
+ }
+
  function centerView(){
   const view=pop.querySelector('.zoomed');
   if(view){
@@ -237,7 +317,7 @@ const house=(()=>{
   if(a==='rmFilter'){focus=i;return render()}
   if(a==='rmKind'){category=i;focus=-1;return render()}
   if(a==='rmStock'){stock=!stock;render();if(stock)pop.querySelector('.roomCards')?.scrollIntoView({block:'nearest'});return}
-  if(a==='rmZoom'){zoom=!zoom;render('',pop.scrollTop);if(draft)centerView();return}
+  if(a==='rmZoom'){const view=pop.querySelector('.isoViewport');if(view&&!drag)zoomAt(view,i?zoom+i*.25:1);return}
   if(a==='rmGallery')return draft?notice('請先放好家具或取消。'):gallery();
   if(a==='rmFrame'&&S.drawings[i]){
    const remove=S.house.frame===i;
