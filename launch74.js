@@ -8,13 +8,15 @@ const launch74=(()=>{
  }
  const tile=(a,img,name,caption,k)=>action(a,'<span>'+img+'</span><span><b>'+name+'</b><small>'+caption+'</small></span><em>›</em>',k,'tile74');
  function menu(tasks){
+  const tile81=()=>icon('map');
   const count=journal.values(journal.daily()).filter((n,i)=>n>=journal.targets[i]).length;
   const left=6-[0,1,2,3,4,5].filter(adventure73.done).length;
-  const content=tasks?((left?tile('vGuide',art(0,1),'新手任務','跟沃特出發 · 已完成 '+(6-left)+' / 6',0):'')+tile('bookPage',icon('star'),'每日任務','今天已完成 '+count+' / 3',0)):
+  const content=tasks?((left?tile('vGuide',art(0,1),'新手任務','跟沃特出發 · 已完成 '+(6-left)+' / 6',0):'')+tile('weekly81',tile81(),'每週主題',study81.topics[study81.topic()]+' · '+study81.weekly()+'/5',0)+tile('bookPage',icon('star'),'每日任務','今天已完成 '+count+' / 3',0)):
    tile('bookPage',icon('book'),'怪物圖鑑','已發現 '+S.album.filter(Boolean).length+' / '+S.album.length,1)+tile('vDex',art(S.hero,1),'恐龍圖鑑','全型態試穿與招式預覽',0);
   panel(tasks?'任務':'圖鑑','<div class="menu74">'+content+'</div>'+action('close','回小屋'))
  }
  const updates=[
+ ['8.1','一起練字，收集學習星！','到複習本選自由練字本，不用打怪也能一筆筆寫。手指不小心離開，可以從橘點接著寫。','冒險地圖可以分開選戰鬥強度與題目難度。任務新增每週主題，完成後到恐龍小屋看展示櫃。','複習本會安排錯題再練，家長能看到需要多練的題型和字。筆跡不會存檔。'],
  ['7.9','跟著筆順，一筆一筆寫！','寫字格變大了！按「筆順」看示範，按「停止」就能接著寫。','中班、大班從綠點開始，沿紅線跟著箭頭描。紅線沒換時，只要再試這一筆。小一以上看完示範，在空格裡自己寫。'],
  ['7.8','寫字冒險開課了！','打開冒險地圖，選「寫字」。中班、大班沿著紅線描注音和英文字母。小一開始，請看範字，在旁邊的空格自己寫。','每次寫一格，按「寫好了」就能檢查。第一次沒寫好可以重試，已經寫好的部分會保留。寫字在這台裝置上比對，筆跡不會上傳。'],
  ['7.7','聽聲音，猜猜是誰出招！','點小屋前的夥伴，聽聽六位夥伴的新聲音。到「聲音」可以單獨開關角色語音。','在「圖鑑」打開恐龍圖鑑，挑一種型態，試試穿戴裝備前後的招式。仔細看看，水炮掀起的浪和法亞的火焰有什麼不同？','家長可以在「選項設定」的「家庭檔案」切換 Google 帳號或登出。登入後會在原分頁回到冒險隊。'],
@@ -90,7 +92,7 @@ const launch74=(()=>{
  async function send(i,go){
   const d=draft;if(!d||d.busy)return;
   if(!go&&i===0)return editor(d);
-  const text='v7.9 · '+grades[d.g]+' · '+subjects[d.s]+' '+stageName(d.stage)+' '+(d.hard?'進階':'一般')+' '+d.qid+' · '+d.topics[d.category]+'\n'+d.note;
+  const text='v8.1 · '+grades[d.g]+' · '+subjects[d.s]+' '+stageName(d.stage)+' '+(d.hard?'進階':'一般')+' '+d.qid+' · '+d.topics[d.category]+'\n'+d.note;
   const signed=syncAgent?.signedIn;
   if(!go)return panel('確認回報','<div class="report74"><p class="message74">'+escapeName(text)+'</p>'+(d.photo?'<img src="'+d.photo+'" alt="附圖">':'')+'<p>'+(signed?'只有管理員能查看內容。保留最多 90 天。':'需要登入家長 Google 帳號才能上傳。可先複製文字，附圖不會傳送。')+'</p></div><div class="bottomActions">'+action('vReason','繼續編輯',0)+action('vSend',signed?'確認送出':'複製文字',0,'primary')+'</div>');
   if(!signed){await navigator.clipboard.writeText(text);return notice('已複製文字。')}

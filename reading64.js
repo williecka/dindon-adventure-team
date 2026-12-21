@@ -86,6 +86,12 @@ function highlight64(i=-1){
  if(i>=0&&!locked)document.querySelector('.answers button[data-i="'+i+'"]')?.classList.add('reading64')
 }
 // Play one queue at a time. A selection interrupts the rest of the options immediately.
+// Prefer an installed Taiwan voice for complete sentences. Preserve curated clips for
+// single characters, arithmetic, overrides and English. Never request an online voice here.
+function localVoice81(voices=window.speechSynthesis?.getVoices?.()||[]){
+ const tw=voices.filter(v=>v.localService&&/^zh[-_](?:Hant[-_])?TW\b/i.test(v.lang)&&!/Yating|Hanhan|Zhiwei|Desktop|雅婷|涵涵|智威/i.test(v.name));
+ return tw.find(v=>/Premium|Neural|Enhanced|Natural|增強|優質/i.test(v.name))||tw[0]
+}
 function play63(parts,manual=false){
  if(!parts?.length||!manual&&(!voiceReady||!data.voice))return;
  stopAudio();
@@ -113,14 +119,15 @@ function play63(parts,manual=false){
    active();player.play().catch(error)
   }
   const unavailable=()=>{if(current()){notice('請點喇叭再聽一次。');done()}};
-  const native=(fail)=>{
+  const native=(fail,voice)=>{
    if(!current())return;
    if(!synth)return fail();
    const msg=new SpeechSynthesisUtterance(english?text:spoken64(text));
    msg.lang=english?'en-US':'zh-TW';msg.rate=data.slow?.76:.9;
-   if(!english&&preferred())msg.voice=preferred();
+   if(voice){msg.voice=voice;msg.rate=data.slow?.78:.95}
+   else if(!english&&preferred())msg.voice=preferred();
    msg.onend=done;msg.onerror=()=>{if(current())fail()};
-   active();synth.speak(msg);themes66.duck(300)
+   active();try{synth.speak(msg);themes66.duck(300)}catch{if(current())fail()}
   };
   function recorded(fail){
    const bits=pieces64(text);
@@ -132,6 +139,8 @@ function play63(parts,manual=false){
    }).catch(()=>{if(current())fail()})
   }
   const code=english?pronunciation[text]:Object.hasOwn(clipIndex64,'tw:'+text)?null:taiwanClips[text];
+  const voice=!english&&data.natural81&&!Object.hasOwn(clipIndex64,'tw:'+text)&&/^[\u3400-\u9fff，！。、？「」]{5,}$/.test(text)&&localVoice81();
+  if(voice)return native(()=>code?audio(code,done,unavailable):recorded(unavailable),voice);
   if(code)return audio(code,done,()=>native(unavailable));
   return recorded(()=>native(unavailable))
  }

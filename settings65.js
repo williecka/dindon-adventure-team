@@ -6,10 +6,10 @@ function optionsFrame65(page,body){
   '<div class="bottomActions">'+action('close','完成','','primary')+'</div></div>')
 }
 function audioSettings66(){
- const options=[['music','首頁音樂'],['effects','遊戲音效'],['actorVoice','角色語音'],['voice','自動朗讀'],['slow','慢速朗讀']];
+ const options=[['music','首頁音樂'],['effects','遊戲音效'],['actorVoice','角色語音'],['voice','自動朗讀'],['slow','慢速朗讀'],['natural81','優先用裝置台灣語音']];
  const rows=options.map(([key,title])=>'<button class="toggle65" role="switch" aria-checked="'+!!data[key]+'" data-act="channel66" data-channel="'+key+'"><span>'+title+'</span><b>'+(data[key]?'開':'關')+'</b></button>').join('');
  const id=houseId();
- optionsFrame65('audio66','<div class="tune66">'+'<img src="'+asset(id===5?0:id,id===5?4:1)+'" alt="">'+'<div><small>'+cabinNames[id]+'</small>《'+themeNames66[id]+'》</div></div><div class="toggles65">'+rows+'</div><p class="hint65">點首頁的夥伴，聽牠說話。朗讀題目和解答時，夥伴會先安靜。</p>')
+ optionsFrame65('audio66','<div class="tune66">'+'<img src="'+asset(id===5?0:id,id===5?4:1)+'" alt="">'+'<div><small>'+cabinNames[id]+'</small>《'+themeNames66[id]+'》</div></div><div class="toggles65">'+rows+'</div><div class="tools81">'+action('hear81','試聽朗讀')+'<small>'+(data.natural81&&localVoice81()?'使用裝置的台灣華語':'使用遊戲內建示範')+'</small></div><p class="hint65">裝置有合適的台灣語音時，會用來讀中文整句。角色聲音不受影響。</p>')
 }
 function settings(){
  const kid=currentPlayer();

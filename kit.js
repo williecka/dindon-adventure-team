@@ -90,13 +90,14 @@ function kitView(key){
  const control=key?'<strong>'+title+' · '+(eq?'已生效':'能力裝備')+'</strong>':'<div class="trySwitch" role="group" aria-label="'+title+'試穿">'+['穿戴前','穿戴後'].map((name,k)=>'<button data-act="tryOn" data-i="'+k+'" aria-pressed="'+(k===Number(flags[key]))+'">'+name+'</button>').join('')+'</div>';
  const preview='<div class="kitCard" data-slot="'+key+'" style="background-image:url('+scene+')">'+medallion(n===4?5:i)+control+trialNote(flags,i,n)+dressed(i,n,flags[0],false,flags[1],flags[2])+'</div>';
  return '<div class="fitHeads">'+heads+'</div><div class="fitForms">'+forms+'</div><div class="fitPreview">'+preview+'</div><div class="slots">'+slots+'</div>'+
- '<div class="gearInfo"><div><strong>'+title+'</strong><small>'+desc+'</small></div>'+action('kit',eq?'卸下':owned?'穿戴':'購買<br>'+icon('coin')+price,key,eq?'':'primary')+'</div>'+
+ '<div class="gearInfo"><div><strong>裝備效果</strong><small>'+desc+'</small></div></div>'+
  '<p class="kitHint">試穿不扣金幣。'+(n===4?'擎天劍讓帶隊恐龍的特性加倍。':'專屬裝備只給'+crew[i][1]+'的'+formName(i,n)+'型態使用。')+'護甲和飾品跨型態生效，不會遮住角色。</p>'+
  '<div class="item"><span>'+relicIcon(13,'復活果露')+'</span><div><b>復活果露</b><small>體力用完時自動回滿一次。</small></div>'+(S.revive?'<b>已帶 1 瓶</b>':action('potion','購買<br>'+icon('coin')+'45',1))+'</div>'
 }
-function kitFooter(){
- const {i,n}=fitting;
- return i===S.hero&&n===S.form?action('close','完成，回小屋','','primary'):action('close','回小屋')+action('fitDeploy','確認出動','','primary')
+function kitFooter(key){
+ const {i,n}=fitting,{id,title,price}=slotTypes[key].item(i,n);
+ const offer=action('kit',worn(id)?'卸下':S.kit[id]?'穿戴':'購買 '+icon('coin')+price,key,'primary');
+ return '<div class="pay81"><b>'+title+'<small>持有 '+icon('coin')+' '+S.coins+'</small></b>'+offer+'</div><div class="row">'+action('close','回小屋')+(i===S.hero&&n===S.form?'':action('fitDeploy','確認出動','','primary'))+'</div>'
 }
 function changeKit(key,confirmed=false){
  const {i,n}=fitting;

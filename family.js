@@ -110,6 +110,7 @@ function playerTools(){
 // Idempotent content grants, applied on load to opted-in profiles. Never add
 // currency or refill a consumable here. New gated systems register their own grant.
 const testContent=new Map([
+ ['study81',state=>{state.stamps81=Array(6).fill(1);state.themes81=Array(6).fill(1);state.week81=[study81.week(),5]}],
  ['forms',state=>{state.forms=crew.map(()=>growthGoals.length-1)}],
  ['map',state=>{
   const last=worlds.length*6-1;

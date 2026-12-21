@@ -134,7 +134,7 @@ function bar(){
  const options=b?[['home','回小屋','<img src="'+cabinArt(houseId())+'" alt="">'],['map','冒險地圖',icon('map')],['shop','商店',icon('shop')],['review','複習本',icon('book')]]:[['team','冒險小隊',art(S.hero,S.form)],['shop','商店',icon('shop')],['rmEnter','恐龍小屋','<img src="'+cabinArt(houseId())+'" alt="">'],['review','複習本',icon('book')]];
  $('nav').innerHTML=options.map(([id,n,p])=>'<button data-act="'+id+'">'+p+n+(id==='review'&&missed?'<em>'+missed+'</em>':'')+'</button>').join('');
  if(!b)return;
- $('stage').innerHTML='<strong>'+(b.mode==='quest'?(b.hard?'進階 ':'')+subjects[subject]+' '+stageName(b.stage):b.mode==='exam'?'十題小測驗':'錯題複習')+'</strong><span class="steps">'+(b.mode==='quest'?Array.from({length:6},(_,i)=>'<i class="'+(i===b.stage%6?'now':track.stars[b.world*6+i]?'done':'')+'"></i>').join(''):Math.min(b.ids.length,b.at+1)+' / '+b.ids.length)+'</span>';
+ $('stage').innerHTML='<strong>'+(b.mode==='quest'?(b.hard?'進階 ':'')+subjects[subject]+' '+stageName(b.stage):b.mode==='exam'?'十題小測驗':b.mode==='theme'?'每週挑戰':'複習練習')+'</strong><span class="steps">'+(b.mode==='quest'?Array.from({length:6},(_,i)=>'<i class="'+(i===b.stage%6?'now':track.stars[b.world*6+i]?'done':'')+'"></i>').join(''):Math.min(b.ids.length,b.at+1)+' / '+b.ids.length)+'</span>';
 }
 function clearCombat(){
  stopRush77();
@@ -154,7 +154,7 @@ function home(){
  const name=document.createElement('bdi');
  name.textContent=captainName()+'，';
  const prompt=document.createElement('span');
- prompt.textContent='今天想去哪裡冒險呢？';
+ prompt.textContent=track.visits?'繼續'+subjects[subject]+' '+stageName(track.stage).split('　')[0]+' 嗎？':'今天想去哪裡冒險呢？';
  bubble.append(name,prompt);
  const completed=journal.values(journal.daily()).filter((n,i)=>n>=journal.targets[i]).length;
  const sign=document.querySelector('#home .sign'),row=document.createElement('div');
@@ -178,7 +178,7 @@ function shop(tab=0,slot=0,stay=false,growIndex=S.hero){
  const pay=n=>icon('coin')+n;
  if(tab===0)body+=kitView(slot);
  if(tab===1)body+=growthShop(growIndex);
- panel('商店　'+pay(S.coins),body+'<div class="bottomActions">'+(tab===0?kitFooter():action('pet','冒險小隊',growIndex)+action('close','完成，回小屋','','primary'))+'</div>')
+ panel('商店　'+pay(S.coins),body+'<div class="bottomActions">'+(tab===0?kitFooter(slot):action('pet','冒險小隊',growIndex)+action('close','完成，回小屋','','primary'))+'</div>')
 }
 function buy(a,i,confirmed=false){
  if(a!=='potion'||S.revive)return;
@@ -207,7 +207,7 @@ function review(s=subject){
  const head='<div class="focus75" data-focus="'+s+'"><b>'+grades[g]+' · '+subjects[s]+'</b><span>測驗最佳 '+path.record+' / 10</span></div>';
  const blank='<div class="noMiss75">'+art(0,1)+'<div><b>目前沒有錯題！</b><p>來試試十題小測驗吧。</p></div></div>';
  const footer=(path.miss.length?action('practice','複習 '+Math.min(path.miss.length,10)+' 題','','primary'):'')+action('exam','十題小測驗','',path.miss.length?'':'primary');
- notebook75(0,'<div class="subjects">'+choices+'</div>'+head+(rows.length?'<p>有 '+path.miss.length+' 題待複習，答對就能移除。</p>'+rows.join(''):blank),footer);
+ notebook75(0,'<div class="subjects">'+choices+'</div>'+head+study81.book(s)+(rows.length?'<p>有 '+path.miss.length+' 題待複習，答對就能移除。</p>'+rows.join(''):blank),footer);
  if(junior64())pop.querySelectorAll('.item>div').forEach(mark64)
 }
 const taiwanClips=Object.create(null);
@@ -247,10 +247,12 @@ function start(stage=track.stage,mode='quest',ids=[]){
  clearCombat();clearTimeout(toastTimer);$('toast').classList.remove('show');game.classList.remove('atHome');$('home').replaceChildren();
  const world=Math.floor(stage/6),artRound=subject===3;
  const stats=enemyStats(stage,g,S.hard,artRound);
+ const gentle=mode==='quest'&&!!S.gentle81;
+ if(gentle){stats.hp=Math.ceil(stats.hp*.72);for(const key of ['attack','hit','cast','skill'])stats[key]=Math.ceil(stats[key]/2)}
  const hp=physical();
  if(mode==='quest')track.visits=(track.visits||0)+1;
  track.lastSeen??=[];
- b={startedAt:Date.now(),stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,clock:2,strikes:0,hp,max:hp,stats,guard:0,charge:0,mp:stats.hp,total:stats.hp,money:0,enemy:stage,recent:[],correct:0};
+ b={gentle,startedAt:Date.now(),stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,clock:2,strikes:0,hp,max:hp,stats,guard:0,charge:0,mp:stats.hp,total:stats.hp,money:0,enemy:stage,recent:[],correct:0};
  if(mode!=='quest'){b.mp=b.total=ids.length*10;b.enemy=world*6+(mode==='exam'?5:1)}
  game.dataset.world=world;
  let sky=document.createElement('div');sky.id='motes';sky.setAttribute('aria-hidden','true');game.prepend(sky);
@@ -288,7 +290,7 @@ function answer(i){
  const btns=[...document.querySelectorAll('.answers button')];if(!q.draw&&btns[i]?.disabled)return;
  locked=true;let ok=q.choices[i]===q.a;
  btns.forEach((e,j)=>{e.disabled=true;e.classList.toggle('right',q.choices[j]===q.a);e.classList.toggle('wrong',!ok&&j===i)});
- stopAudio();sound(ok);journal.record(ok);
+ stopAudio();sound(ok);journal.record(ok);study81.record(ok);
  const src=subject===3?null:chapterBook68(subject,g,b.hard).rows.find(t=>t.id===q.id);
  const choice=src?.choices.indexOf(q.choices[i])??-1;
  insight73.record(b.mode==='review'?5:0,ok,0,choice<0?9:choice);
@@ -348,10 +350,10 @@ function finish(){
  if(b.mode==='exam')track.record=Math.max(track.record,b.correct);
  S.coins+=earned;
  if(b.mode==='quest')insight73.record(won?1:2,0,earned);
- notes+=adventure73.finish(won);
+ notes+=adventure73.finish(won)+study81.finish();
  b.money=0;b.finished=true;b.earned=earned;save();bar();queueMicrotask(parentTimer.check);
  const complete=b.stage===41&&won&&b.mode==='quest';
- const title=b.mode==='exam'?'小測驗 '+b.correct+' / 10':b.mode==='review'?'複習完成':!won?'挑戰未成功':complete?subjects[subject]+'全通關！':'關卡勝利！';
+ const title=b.mode==='theme'?'本週挑戰完成':b.mode==='exam'?'小測驗 '+b.correct+' / 10':b.mode==='review'?'複習完成':!won?'挑戰未成功':complete?subjects[subject]+'全通關！':'關卡勝利！';
  const reaction=won?3:4;
  panel(title,'<div class="result">'+(won&&b.mode==='quest'?'<div class="stars">'+starRow(stars)+'</div>':dressed(S.hero,S.form))+'<p>答對 '+b.correct+' 題　'+icon('coin')+' +'+earned+(b.hard&&b.mode==='quest'?'（已加倍）':'')+'</p>'+notes+'<p>'+(track.miss.length?'這科還有 '+track.miss.length+' 道錯題，隨時可以再練習。<br>':'')+partner()+'說「'+partnerVoice76.lines[houseId()][reaction]+'」'+'</p><div class="row">'+action('home','回小屋')+(!won?action('prepare58','去強化','','primary'):'')+(b.mode==='quest'?action('restart','再玩一次',b.stage):action('openMap','選擇關卡'))+(won&&b.mode==='quest'&&!complete?action('restart','下一關 ›',b.stage+1,'primary'):track.miss.length?action('practice','練習錯題','','primary'):'')+'</div></div>',true);
  if(b.mode==='quest')partnerVoice76.say(houseId(),reaction)
@@ -360,6 +362,8 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
  voiceReady=true;
  const a=el.dataset.act,i=+el.dataset.i;
+ if(pop.open&&(a==='close'||a==='review')&&($('pad81')||pop.querySelector('[data-act=hear81]')))stopAudio();
+ if(study81.act(a,i))return;
  if(launch74.act(a,i,el))return;
  if(a.startsWith('v'))return adventure73.click(a,i,el);
  if(b&&['say','sayAgain','option63'].includes(a))b.repeat73=(b.repeat73||0)+1;
@@ -372,11 +376,12 @@ document.addEventListener('click',e=>{
  if(a==='sayAgain')return play63(q.feedback63,true);
  if(a==='say')return readAloud(q,true);
  if(a==='sound'||a==='audio66')return audioSettings66();
+ if(a==='hear81')return play63(['從綠點開始，跟著箭頭走。'],true);
  if(a==='channel66'){
   const key=el.dataset.channel;
-  if(!['music','voice','effects','actorVoice','slow'].includes(key))return;
+  if(!['music','voice','effects','actorVoice','slow','natural81'].includes(key))return;
   data[key]=!data[key];
-  if(key==='voice'&&!data.voice)stopAudio();
+  if(key==='natural81'||key==='voice'&&!data.voice)stopAudio();
   if(key==='effects'){if(data.effects)sound();else stopRush77()}
   save();bar();audioSettings66();themes66.sync();
   if(key==='actorVoice'&&data.actorVoice)partnerVoice76.say(houseId(),0);
@@ -385,7 +390,7 @@ document.addEventListener('click',e=>{
  if(a==='home')return home();
  if(a==='prepare58'){home();return shop(1)}
  if(a==='petTalk')return talk();
- if(a==='close'){if($('paper')&&strokes.length&&!confirm('還沒儲存畫作，確定要離開嗎？'))return;stopRush77();partnerVoice76.cancel();pop.close();if(b)selectSubject(b.subject);bar();return}
+ if(a==='close'){if($('pad81')||pop.querySelector('.mapTop58'))stopAudio();if($('paper')&&strokes.length&&!confirm('還沒儲存畫作，確定要離開嗎？'))return;stopRush77();partnerVoice76.cancel();pop.close();if(b)selectSubject(b.subject);bar();return}
  if(a.startsWith('rm'))return house.act(a,i);
  if(a==='studio')return studio();
  if(['color','thick','blank','undo','hang'].includes(a))return studioAction(a,i,el);

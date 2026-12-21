@@ -3,7 +3,7 @@
 // A new storage format needs an explicit migration and a fixture in profile-check.cjs.
 const profiles67=(()=>{
  const version=1;
- const channels={music:false,effects:true,actorVoice:true,voice:true,slow:false};
+ const channels={music:false,effects:true,actorVoice:true,voice:true,slow:false,natural81:true};
  function freshProfile(motion){
   return {grade:0,saves:[],profileVersion:version,...channels,motion}
  }

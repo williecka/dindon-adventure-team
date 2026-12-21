@@ -1,0 +1,37 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{const br=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge'});try{
+const p=await br.newPage({viewport:{width:390,height:748},hasTouch:true}),ev=x=>p.evaluate(x),errors=[];
+p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(8000);
+await p.goto(process.argv[2]||require('url').pathToFileURL(require('path').join(__dirname,'index.html')).href);
+const tap=async(a,i)=>(await ev("pop.open")?p.locator("#pop"):p).locator('[data-act="'+a+'"]'+(i==null?'':'[data-i="'+i+'"]')+':visible').first().click();
+await tap('vNo74');await ev('data.voice=data.motion=data.actorVoice=data.effects=false');
+await tap('review');assert(await p.locator('[data-act=free81]').isVisible(),'free writing from notebook');
+await tap('free81');await tap('choose81',2);
+await tap('fav81');assert(await ev('S.fav81.includes(2)'));await tap('buddy81');
+const ink=()=>p.locator('#ink78');
+async function draw(...pts){
+ const r=await ink().boundingBox();assert(r.width>=286);const xy=([x,y])=>[r.x+r.width*x/100,r.y+r.height*y/100];
+ await p.mouse.move(...xy(pts[0]));await p.mouse.down();
+ for(let q of pts.slice(1))await p.mouse.move(...xy(q),{steps:8});await p.mouse.up()
+}
+const step=()=>ev('+$("pad81").dataset.step');
+await draw([21,80],[21,22]);await draw([77,41],[79,82]);assert.equal(await step(),0);
+await draw([29,22],[29,80]);assert.equal(await step(),1);
+await draw([21,22],[78,22]);assert.equal(await step(),1);
+await draw([78,22],[79,80]);assert.equal(await step(),2);
+await p.click('#send78');assert(await ev('!b&&S.coins===0&&S.trace81[2][0]>=2'));
+await tap('free81');await tap('review');await tap('reviewSubject',5);await tap('free81');await tap('letters81',1);await tap('choose81',60);
+await draw([23,15],[77,76]);await draw([77,15],[23,76]);assert.equal(await step(),2);
+await tap('free81');await tap('close');
+await ev('home();selectSubject(1);start(0);answer(q.choices.findIndex(v=>v!==q.a));flight=false;home();review(1)');
+await tap('smart81');assert(await ev('b.mode==="review"&&b.ids.length>0'));await ev('answer(q.choices.indexOf(q.a));flight=false;advance()');
+assert(await ev('track.spaced81.length&&track.spaced81[0][1]>study81.day()'));
+await ev('home();mapPanel()');await tap('gentle81');await tap('launch');assert(await ev('b.gentle&&b.stats.hp<enemyStats(0,g,S.hard,false).hp'));
+await ev('home();loadGrade(1);selectSubject(5)');assert(await ev('!S.trace81'));await ev('loadGrade(0);profiles67.read(profiles67.encode(data))');
+await ev('for(let j=0;j<8;j++)for(let s=0;s<6;s++)for(const h of [false,true])for(let w=0;w<7;w++){const ids=study81.weekIds(s,j,h,w);if(ids.length!==5||new Set(ids).size!==5||ids.some(id=>!id||!lesson(id,j)))throw Error([s,j,h,w])}');
+await tap('vTasks');await tap('weekly81');await tap('weekGo81');assert(await ev('b.mode==="theme"'));await ev('for(let n=0;n<6&&!b.finished;n++){if(q.writing)q.last78={ok:true,c:q.a};answer(q.choices.indexOf(q.a));flight=false;advance()}');
+assert(await ev('S.week81[1]===5'));await ev('home()');await tap('rmEnter');await tap('cabinet81');assert(await ev('pop.textContent.includes("本週")'));await ev('pop.close();home()');await tap('sound');
+assert(await ev("data.natural81&&localVoice81([{lang:'zh-TW',name:'remote',localService:false},{lang:'zh-CN',name:'Natural',localService:true},{lang:'zh-Hant-TW',name:'Enhanced',localService:true}]).name==='Enhanced'"));
+await p.click('[data-channel=natural81]');assert(await ev('!data.natural81'));await tap('hear81');await ev('stopAudio()');
+assert.deepEqual(errors,[]);console.log('Practice, strokes, resume, grade isolation, spaced review, battle mode, theme and cabinet passed')
+}finally{await br.close()}})()

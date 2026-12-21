@@ -70,7 +70,7 @@ const house=(()=>{
  function scene(){
   const n=size(),list=placed(draft?.id);
   const filled=placed().reduce((s,o)=>s+o.w*o.h,0);
-  return `<div class="roomInfo"><b>${n} × ${n} 格</b><span>空位 ${n*n-filled} 格</span>${action('rmZoom',zoom?'看全屋':'放大') }${action('rmGallery','掛畫')}</div>`+
+  return `<div class="roomInfo"><b>${n} × ${n} 格</b><span>空位 ${n*n-filled} 格</span>${action('rmZoom',zoom?'看全屋':'放大') }${action('rmGallery','掛畫')}</div>${shop?'':'<div class="roomShelf81">'+action('cabinet81',icon('star')+' 展示櫃與成長日記')+'</div>'}`+
    loft.scene({n,list:list.map(describe),draft:draft&&{...describe(draft),ok:fits(draft)},frame:S.house.frame===-2?null:S.drawings[S.house.frame],hero:S.hero,zoom})
  }
  function roomTools(){
