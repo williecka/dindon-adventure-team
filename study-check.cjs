@@ -29,19 +29,32 @@ assert(await ev('track.spaced81.length&&track.spaced81[0][1]>study81.day()'));
 await ev('home();S.gentle81=true;mapPanel()');assert.equal(await p.locator('[data-act=gentle81]').count(),0);await tap('launch');assert(await ev('b.stats.hp===enemyStats(0,g,S.hard,false).hp'));
 await ev('home();loadGrade(1);selectSubject(5)');assert(await ev('!S.trace81'));await ev('loadGrade(0);profiles67.read(profiles67.encode(data))');
 await ev('for(let j=0;j<8;j++)for(let s=0;s<6;s++)for(const h of [false,true])for(let w=0;w<7;w++){const ids=study81.weekIds(s,j,h,w);if(ids.length!==5||new Set(ids).size!==5||ids.some(id=>!id||!lesson(id,j)))throw Error([s,j,h,w])}');
+await tap('vBooks');await tap('cabinet81');
+assert.equal(await p.locator('.awards82 article').count(),1,'one theme, not one achievement per task');
+await tap('awards82',1);assert.equal(await p.locator('.awards82 article').count(),6);
+assert(!(await p.locator('.awards82').innerText()).includes('100 題'));
+await tap('awards82',3);assert.equal(await p.locator('.awards82 article').count(),2);await tap('close');
 await tap('vTasks');await tap('weekly81');await tap('weekGo81');assert(await ev('b.mode==="theme"'));await ev('for(let n=0;n<6&&!b.finished;n++){if(q.writing)q.last78={ok:true,c:q.a};answer(q.choices.indexOf(q.a));flight=false;advance()}');
 assert(await ev('S.theme83[0]&&S.house.copies.includes(100)'));
  assert(await ev('S.theme83[0][2]===study81.day()'));
+ assert(await ev('b.at===5&&!pop.querySelector(".won82")&&trophy82.summary().points===0'));
  const original=await ev('JSON.stringify([S.theme83,S.house.copies])');
  await ev('home();study81.act("weekGo81",0);for(let n=0;n<6&&!b.finished;n++){if(q.writing)q.last78={ok:true,c:q.a};answer(q.choices.indexOf(q.a));flight=false;advance()}');
- assert.equal(await ev('JSON.stringify([S.theme83,S.house.copies])'),original);await ev('home()');await tap('vBooks');await tap('cabinet81');assert(await ev('!pop.textContent.includes("本週")&&pop.textContent.includes(new Date().getFullYear())&&Object.keys(S.theme83).length===1'));await tap('weeklyList82');assert(await ev("pop.textContent.includes('獲得')"));await ev('pop.close();home()');await tap('sound');
+ assert.equal(await ev('JSON.stringify([S.theme83,S.house.copies])'),original);await ev('home()');await tap('vBooks');await tap('cabinet81');assert(await ev('!pop.textContent.includes("本週")&&pop.textContent.includes(new Date().getFullYear())&&Object.keys(S.theme83).length===1'));await tap('weeklyList82');assert(await ev("pop.textContent.includes('獲得')&&!pop.querySelector('.earned82')"));assert(await ev('pop.textContent.includes("1 / 6")'));
+ await ev('pop.close();home()');
+ const run84=async i=>ev("post83.startTask("+i+");for(let n=0;n<5&&!b.finished;n++){if(q.writing)q.last78={ok:true,c:q.a};answer(q.choices.indexOf(q.a));flight=false;advance()}");
+ assert.equal(await ev('trophy82.summary().points'),10,'two English practice runs earn a learning milestone');
+ for(let i=1;i<6;i++){await ev("S.streak83[2]=0; S.count81["+i+"]=0");await run84(i);assert(await ev('b.at===5&&b.finished'));assert.equal(await ev('trophy82.summary().points'),i===5?30:10);await ev('home()')}
+ await run84(5);assert.equal(await ev('trophy82.summary().points'),40);await tap('back84');await tap('cabinet81');assert(await ev('pop.textContent.includes("小島尋寶隊")&&pop.textContent.includes("獲得於")'));await tap('close');await tap('sound');
 assert(await ev("data.natural81&&localVoice81([{lang:'zh-TW',name:'remote',localService:false},{lang:'zh-CN',name:'Natural',localService:true},{lang:'zh-Hant-TW',name:'Enhanced',localService:true}]).name==='Enhanced'"));
 await p.click('[data-channel=natural81]');assert(await ev('!data.natural81'));await tap('hear81');await ev('stopAudio()');
-await ev("pop.close();home();selectSubject(1);S.count81=[0,9,0,0,0,0];S.streak83=[study81.day()-1,2,19,2,19];start(0);answer(q.choices.indexOf(q.a));flight=false");
+await ev("pop.close();home();selectSubject(1);S.count81=[0,9,0,0,0,0];S.dates83={};S.streak83=[study81.day()-1,2,19,2,19];start(0);answer(q.choices.indexOf(q.a));flight=false");
 assert(await ev('S.dates83.L1N10===study81.day()&&S.dates83.C0===study81.day()&&S.dates83.C3===study81.day()'));
 await ev("advance();answer(q.choices.findIndex(v=>v!==q.a));flight=false");assert(await ev('S.streak83[2]===0&&S.streak83[1]===3'));
 await tap('mail83');await tap('close');assert(await ev('!!b'));await tap('mail83');await tap('leave');assert(await ev("!b&&heading.textContent==='信箱'"));await tap('close');
 await ev("home();S.streak83[0]-=2;for(const target of [100,1000,10000]){S.count81[1]=target-1;start(0);answer(q.choices.indexOf(q.a));flight=false;home()}");
 assert(await ev("S.streak83[1]===1&&[100,1000,10000].every(n=>S.dates83['L1N'+n]===study81.day())"));
+await tap('vBooks');await tap('cabinet81');await tap('awards82',1);
+const math=p.locator('.awards82 article').nth(1);assert((await math.innerText()).includes('全部達成'));await math.locator('summary').click();assert((await math.innerText()).includes('1000 題'));
 assert.deepEqual(errors,[]);console.log('Practice, strokes, resume, grade isolation, spaced review, battle mode, theme and cabinet passed')
 }finally{await br.close()}})()

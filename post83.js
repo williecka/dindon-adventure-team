@@ -11,6 +11,8 @@ const post83=(()=>{
   h.copies.push(100+k);h.placed.push(-1);h.turn.push(false);return true
  };
  function migrate(state,all){
+  // Only pre-8.4 individual task awards are grandfathered. New tasks never give separate points.
+  state.legacy84??=Object.keys(state.theme83||{}).map(Number).filter(id=>id>=0&&id<6&&state.theme83[id]?.[2]);
   while(state.pending83?.length&&gift(state,state.pending83[0]))state.pending83.shift();
   const old=new Set((state.weekLog82||[]).map(r=>r[1]));
   (state.themes81||[]).forEach((d,i)=>{if(d)old.add(i)});
@@ -50,8 +52,8 @@ const post83=(()=>{
   const m=live().find(x=>x.id===id);if(!m)return box();
   const who=child;
   if(!m.seen)syncAgent.api('mailRead',{slot:who.slot,id}).then(r=>{if(who===child){m.seen=r.seen;badge()}}).catch(()=>{});
-  const go=m.course>=0?action('weekGo81','開始任務',id+1000,'primary'):rewards(m)&&!m.claimed?action('claim83','領取獎勵',id,'primary'):'';
-  panel('小隊來信','<div class="post83">'+pic83(m.prop>=0?m.prop+9:4)+'<h3>'+esc(m.title)+'</h3><p class="letter83">'+esc(m.note)+'</p><b>'+(m.course>=0?'完成五題可得 ':m.claimed?'已領取 ':'')+rewards(m)+'</b><p>台灣時間 '+expires(m)+' 截止</p>'+(go&&m.course<0?'<small>每份小孩檔案限領一次，放入目前的'+grades[g]+'進度。</small>':'')+'</div><div class="bottomActions">'+action('mail83','回信箱')+go+'</div>')
+  const go=m.course>=0?action('event84','查看任務',id+1000,'primary'):rewards(m)&&!m.claimed?action('claim83','領取獎勵',id,'primary'):'';
+  panel('小隊來信','<div class="post83">'+pic83(m.prop>=0?m.prop+9:4)+'<h3>'+esc(m.title)+'</h3><p class="letter83">'+esc(m.note)+'</p><b>'+(m.course>=0?'完成三項任務可得 ':m.claimed?'已領取 ':'')+rewards(m)+'</b><p>台灣時間 '+expires(m)+' 截止</p>'+(go&&m.course<0?'<small>每份小孩檔案限領一次，放入目前的'+grades[g]+'進度。</small>':'')+'</div><div class="bottomActions">'+action('mail83','回信箱')+go+'</div>')
  }
  async function claim(id){
   const who=child,m=live().find(x=>x.id===id);if(!m||m.claimed||who!==syncAgent.current)return;
@@ -59,21 +61,76 @@ const post83=(()=>{
    await syncAgent.claim83(id);m.claimed=Date.now();badge();letter(id);notice('已收到 '+rewards(m))
   }catch(e){notice(e.code===409?'進度或領取狀態已更新，請重新整理。':e.code===422?'請檢查家具及金幣容量。':'未確認領取結果，請重新收信。')}
  }
- const tasks=()=>[...live().filter(m=>m.course>=0).map(m=>({id:m.id+1000,title:m.title,s:m.course,k:m.prop,expires:expires(m)})),...study81.topics.map((title,s)=>({id:s,title,s,k:s}))];
- const done=id=>S.theme83?.[id]||data.fullUnlock;
- function themes(){
-  const rows=tasks().map(t=>action('weekGo81',pic83(9+t.k)+'<span>'+esc(t.title)+'<small>'+subjects[t.s]+' · '+gifts[t.k]+(t.expires?'<br>'+t.expires+' 截止':'')+'</small></span><em>'+(done(t.id)?'再練':'出發')+'</em>',t.id,'row83')).join('');
-  panel('主題任務','<div class="post83"><p>完成五題，不扣血。第一次完成可獲得成就章和小屋家具。</p>'+rows+'</div><div class="bottomActions">'+action('vTasks','回任務')+action('cabinet81','看成就','','primary')+'</div>')
+ function group(id,title,s,k,expires=''){
+  const event=id!==0,old=event&&S.theme83?.[id]?.[2],record=S.events84?.[id];
+  const courses=event?season84(s):[0,1,2,3,4,5];
+  const tasks=courses.map((subject,i)=>({
+   key:event?id*10+i:subject,s:subject,title:study81.topics[subject],
+   d:(event?(old||record?.days[i]):S.theme83?.[subject]?.[2])||(data.fullUnlock?1:0)
+  }));
+  const n=tasks.filter(t=>t.d).length;
+  return {id,title,s,k,expires,tasks,n,d:n===tasks.length?Math.max(...tasks.map(t=>t.d)):0}
  }
- function startTask(id){
-  const task=tasks().find(t=>t.id===id);if(!task){themes();return notice('這個任務已結束。')}
-  selectSubject(task.s);start(track.stage,'theme',study81.weekIds(task.s,g,S.hard,Math.floor(track.stage/6)));b.task83=task
+ function groups(history=false){
+  const list=live().filter(m=>m.course>=0).map(m=>group(m.id+1000,m.title,m.course,m.prop,expires(m)));
+  list.push(group(0,'小島尋寶隊',0,-1));
+  if(history){
+   const ids=new Set([...Object.keys(S.events84||{}),...Object.keys(S.theme83||{})].map(Number));
+   for(const id of ids){
+    if(id<1000||list.some(t=>t.id===id))continue;
+    const old=S.theme83?.[id],r=S.events84?.[id],s=r?.s??old?.[0],k=r?.k??old?.[1];
+    if(!season84(s)||!gifts[k])continue;
+    const saved=group(id,gifts[k]+'活動',s,k);
+    if(saved.d)list.push({...saved,archived:true})
+   }
+  }
+  return list
+ }
+ function themes(focus){
+  const list=groups();
+  if(focus!=null)list.sort((a,b)=>Number(b.id===focus)-Number(a.id===focus));
+  const rows=list.map(t=>{
+   const title=esc(t.title),reward='每項送一件家具';
+   const info=t.d?'已獲得主題章':t.id?'全部完成可得主題章和'+gifts[t.k]:reward+'，全部完成得主題章';
+   const buttons=t.tasks.map(v=>action('weekGo81',(t.id?tile(v.s):pic83(v.s+9))+'<span>'+v.title+'<small>'+subjects[v.s]+(t.id?' · 5 題':' · '+gifts[v.s])+'</small></span><em>'+(v.d?'✓ 再練':'出發')+'</em>',v.key,'row83'+(v.d?' done84':''))).join('');
+   return '<section class="set84"><div class="head84"><b>'+title+'</b><span>'+t.n+' / '+t.tasks.length+'</span></div><small>'+info+(t.expires?'<br>'+t.expires+' 截止':'')+'</small>'+buttons+'</section>'
+  }).join('');
+  panel('主題任務','<div class="post83"><p>每項練習 5 題，不扣血。可以一天玩一項！</p>'+rows+'</div><div class="bottomActions">'+action('vTasks','回任務')+action('cabinet81','看成就','','primary')+'</div>')
+ }
+ function startTask(key){
+  for(const team of groups()){
+   const task=team.tasks.find(t=>t.key===key);if(!task)continue;
+   selectSubject(task.s);start(track.stage,'theme',study81.weekIds(task.s,g,S.hard,Math.floor(track.stage/6)));
+   b.task83={...task,id:team.id,k:team.k,course:team.s,theme:team.title};return
+  }
+  themes();notice('這個任務已結束。')
+ }
+ function complete(task,d){
+  const {id,key,s,k,course,theme}=task;
+  const current=group(id,theme,course,k);
+  const replay=current.tasks.find(t=>t.key===key).d;
+  if(!replay){
+   if(!id)(S.theme83??={})[key]=[s,s,d];
+   else{
+    const event=(S.events84??={})[id]??={s:course,k,days:[0,0,0]};
+    event.days[key%10]=d
+   }
+  }
+  const next=group(id,theme,course,k),unlocked=!replay&&!!next.d;
+  let note='<p>'+esc(theme)+'　'+next.n+' / '+next.tasks.length+' 項完成</p>';
+  if(!replay&&(!id||unlocked)){
+   const item=id?k:s,got=gift(S,item);
+   if(!got)(S.pending83??=[]).push(item);
+   note+='<p>'+pic83(item+9)+gifts[item]+(got?'已放進我的家具！':'待領取，請先騰出家具空間。')+'</p>'
+  }
+  if(replay)note+='<p>這一項已經完成囉！</p>';
+  return {unlocked,note,team:next}
  }
  function act(a,i){
-  if(a==='mail83')box();else if(a==='letter83')letter(i);else if(a==='claim83')claim(i);else return false;
+  if(a==='event84')themes(i);else if(a==='mail83')box();else if(a==='letter83')letter(i);else if(a==='claim83')claim(i);else return false;
   return true
  }
  setInterval(()=>{if(!document.hidden&&!b)refresh()},90000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!b)refresh()});
- return {gifts,gift,migrate,refresh,act,tasks,themes,startTask,esc}
+ return {gifts,gift,migrate,refresh,act,groups,complete,themes,startTask,esc}
 })();

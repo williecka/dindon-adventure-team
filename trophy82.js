@@ -38,13 +38,9 @@ const trophy82=(()=>{
   const d=study81.day(),s=b.subject;
   let notes=b.note83||'';
   if(b.mode==='theme'){
-   const {id,k,title}=b.task83;
-   if(!S.theme83?.[id]){
-    (S.theme83??={})[id]=[s,k,d];
-    const got=post83.gift(S,k);
-    if(!got)(S.pending83??=[]).push(k);
-    notes+=banner(pic83(9+k),post83.esc(title)+'章',20,d)+'<p>'+post83.gifts[k]+(got?'已放進我的家具！':'待領取，請先騰出家具空間。')+'</p>'
-   }else notes+='<p>這個主題已獲得成就章與家具。</p>'
+   const {unlocked,note,team}=post83.complete(b.task83,d);
+   if(unlocked)notes+=banner(team.id?pic83(team.k+9):pic83(1),post83.esc(team.title)+'章',20,d);
+   notes+=note
   }
   if(b.mode==='quest'&&won&&boss(b.stage)&&!S.boss82?.[b.world]&&!b.priorBoss82){
    (S.boss82??=[])[b.world]=d;
@@ -52,33 +48,66 @@ const trophy82=(()=>{
   }
   return notes
  }
- function rows(){
-  const all=!!data.fullUnlock;
-  const stars=levels.flatMap((n,j)=>skill.map((name,i)=>{
-   const score=S.count81?.[i]||0;
-   return {name:subjects[i]+' · '+['小新手','小達人','大師','傳奇'][j],img:tile(i),desc:'累積答對 '+n+' 題',d:S.dates83?.['L'+i+'N'+n]||(all||score>=n?1:0),progress:Math.min(n,score)+' / '+n,points:10}
-  }));
-  skill.forEach((name,i)=>{if(S.stamps81?.[i]>1)stars.push({name,desc:'紀念章 · 累積答對 5 題',img:tile(i),d:S.stamps81[i],points:10})});
-  const special=challenges.map(([name,kind,target],i)=>({name,img:pic83(8),desc:kind?'連續答對 '+target+' 題':'連續 '+target+' 天每天作答',d:S.dates83?.['C'+i]||(all?1:0),progress:Math.min(target,S.streak83?.[kind+1]||0)+' / '+target,points:30}));
+ function book(){
+  const all=!!data.fullUnlock,legacy=[];
+  // Milestones keep independent dates and points. Each series occupies a single card.
+  function series(name,img,targets,amount,readDate,word,points,best=amount){
+   const log=targets.map((target,i)=>({target,name:word(target),d:readDate(i,target)||(all||best>=target?1:0),points}));
+   const past=log.filter(v=>v.d);
+   const next=log.find(v=>!v.d),goal=next||log.at(-1);
+   return {name,img,log:past,desc:goal.name,points,n:next?Math.min(amount,goal.target):goal.target,
+    max:goal.target,d:next?0:goal.d,step:next?past.length+1:targets.length,steps:targets.length}
+  }
+  const stars=subjects.map((label,i)=>{
+   if(S.stamps81?.[i]>1)legacy.push({name:skill[i],d:S.stamps81[i],points:10});
+   return series(label,tile(i),levels,S.count81?.[i]||0,(_,n)=>S.dates83?.['L'+i+'N'+n],n=>'累積答對 '+n+' 題',10)
+  });
+  const streak=S.streak83||[0,0,0,0,0],days=study81.day()-streak[0]>1?0:streak[1];
+  const special=[0,1].map(kind=>{
+   const off=kind*3;
+   const v=series(kind?'連擊高手':'天天探險家',kind?pic83(8):pic83(6),challenges.slice(off,off+3).map(c=>c[2]),
+    kind?streak[2]:days,i=>S.dates83?.['C'+(off+i)],n=>kind?'連續答對 '+n+' 題':'連續學習 '+n+' 天',30,streak[3+kind]);
+   v.best=streak[3+kind];v.unit=kind?'題':'天';return v
+  });
   const bosses=worlds.map(([name],i)=>{
    const stage=i*6+5,done=subjects.some((_,s)=>pathFor(s).stars[stage]>0);
    return {name:name+'勇士',img:wildArt(stage),desc:'任一科通過 '+(i+1)+'-6 首領戰',d:S.boss82?.[i]||(done||all?1:0),points:15}
   });
-  const tasks=post83.tasks();
-  for(const [id,[s,k]] of Object.entries(S.theme83||{}))if(!tasks.some(x=>x.id===+id))tasks.push({id:+id,title:post83.gifts[k],k,s});
-  const themes=tasks.map(({id,title,k,s})=>({name:post83.esc(title)+'章',img:pic83(k+9),desc:subjects[s]+' · 完成五題',d:S.theme83?.[id]?.[2]||(all?1:0),points:20}));
-  for(const [,s,d] of history())themes.push({name:study81.topics[s]+'紀念章',img:pic83(s+9),desc:'歷年活動',d,points:20});
-  return [themes,stars,bosses,special]
+  const themes=post83.groups(true).map(t=>({name:t.title+'章',id:t.id,img:t.id?pic83(t.k+9):pic83(1),
+   last:Math.max(...t.tasks.map(x=>x.d)),desc:'完成全部 '+t.tasks.length+' 項任務',n:t.n,max:t.tasks.length,d:t.d,points:20,archived:t.archived}));
+  for(const [,s,d] of history())legacy.push({name:study81.topics[s]+'紀念章',d,points:20});
+  for(const i of S.legacy84||[]){
+   const d=S.theme83?.[i]?.[2];if(d)legacy.push({name:study81.topics[i]+'紀念章',d,points:20})
+  }
+  const sets=[themes,stars,bosses,special];
+  const earned=sets.flat().flatMap(v=>v.log?v.log.map(r=>({...r,name:v.name+' · '+r.name})):(v.d?[v]:[]));
+  const points=[...earned,...legacy].reduce((n,v)=>n+v.points,0);
+  return {sets,legacy,earned,points,count:earned.length,total:sets.flat().reduce((n,v)=>n+(v.steps||1),0)}
  }
  function summary(){
-  const list=rows().flat(),got=list.filter(v=>v.d);
-  return {count:got.length,total:list.length,points:got.reduce((sum,v)=>sum+v.points,0)}
+  const {points,count,total}=book();return {points,count,total}
+ }
+ function records(rows){
+  return rows.map(v=>'<div class="record84"><b>'+post83.esc(v.name)+'</b><span>+'+v.points+' 點</span><small>'+time(v.d)+'</small></div>').join('')
+ }
+ function card(v,multiple){
+  const done=!!v.d,log=v.log||[],theme=v.id!==undefined;
+  const tag=v.steps?'<span class="rank84">第 '+v.step+' 階</span>':'';
+  const progress=v.max&&!done?'<div class="meter84"><progress value="'+v.n+'" max="'+v.max+'"></progress><strong>'+v.n+' / '+v.max+'</strong></div>':'';
+  const details=done?'<strong>✓ '+(v.steps?'全部達成':'已達成')+(v.d>1?' · '+time(v.d):'')+'</strong>':
+   v.last>1?'<small>最近完成任務　'+date(v.last)+'</small>':v.unit?'<small>最佳紀錄 '+v.best+' '+v.unit+'</small>':!v.max?'<small>還沒達成</small>':'';
+  const more=log.length?'<details><summary>已達成 '+log.length+' 階　共 '+log.length*v.points+' 點</summary>'+records(log)+'</details>':'';
+  const go=multiple&&theme&&!done&&!v.archived?action('event84','查看任務 ›',v.id,'go84'):'';
+  return '<article class="'+(done?'earned82':'locked82')+'"><div class="award84">'+medal(v.img,done||log.length)+'<div><b>'+post83.esc(v.name)+'</b>'+tag+'<small>'+v.desc+'</small></div><em>'+v.points+' 點</em></div>'+progress+details+more+go+'</article>'
  }
  function show(page=0){
-  const {count,total,points}=summary(),sets=rows(),names=['主題','學習','冒險','特別'];
-  const tabs=names.map((name,i)=>action(i?'awards82':'weeklyList82',name+'<small>'+sets[i].filter(v=>v.d).length+' / '+sets[i].length+'</small>',i,i===page?'selected':'')).join('');
-  const cards=sets[page].map(({name,img,d,points,desc,progress})=>'<article class="'+(d?'earned82':'locked82')+'">'+medal(img,d)+'<div><b>'+name+'</b><small>'+desc+'</small><strong>'+(d?time(d):'未達成'+(progress?' · '+progress:''))+'</strong></div><em>'+points+' 點</em></article>').join('');
-  panel('成就','<section class="awards82"><div class="score82"><b>'+grades[g]+'　'+points+' 成就點</b><span>已收集 '+count+' / '+total+'</span><progress max="'+total+'" value="'+count+'"></progress></div><div class="tabs">'+tabs+'</div>'+cards+'</section><div class="bottomActions">'+action('vBooks','回收集冊')+(page===0?action('weekly81','主題任務','','primary'):action('map','選擇關卡','','primary'))+'</div>')
+  const {sets,legacy,earned,points,count,total}=book(),names=['主題','學習','冒險','特別'];
+  const tabs=names.map((name,i)=>action(i?'awards82':'weeklyList82',name,i,i===page?'selected':'')).join('');
+  const recent=[...earned,...legacy].sort((a,b)=>b.d-a.d);
+  const archive=recent.length?'<details class="archive84"><summary>獲得紀錄'+(legacy.length?' · 含舊版紀念章':'')+'</summary>'+records(recent)+'</details>':'';
+  const score='<div class="score82"><b>'+grades[g]+'　'+points+' 成就點</b><span>達成 '+count+' / '+total+'</span><progress max="'+total+'" value="'+count+'"></progress></div>';
+  const foot=page===0?action('weekly81','主題任務','','primary'):action('map','選擇關卡','','primary');
+  panel('成就','<section class="awards82 shelf84">'+score+archive+'<div class="tabs">'+tabs+'</div>'+sets[page].map(v=>card(v,sets[page].length>1)).join('')+'</section><div class="bottomActions">'+action('vBooks','回收集冊')+foot+'</div>')
  }
  return {show,summary,earn,track}
 })();

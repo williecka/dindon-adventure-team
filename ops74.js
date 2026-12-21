@@ -55,7 +55,7 @@
   const list=(a,first)=>'<option value="-1">'+first+'</option>'+a.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
   return '<section id="postForm"><h2>新增信件或節慶活動</h2><p>對象為所有雲端小孩檔案。起訖時間使用台灣時間，留空開始時間即可立即發送。</p>'+
    '<label>主旨<input id="title83" maxlength="36" placeholder="例如　新年尋寶趣"></label><label>內文<textarea id="note83" rows="4" maxlength="600"></textarea></label>'+
-   '<div class="grid"><label>發送方式<select id="course83">'+list(subjects.map(s=>'主題任務 · '+s),'一般信件')+'</select></label><label>家具<select id="prop83">'+list(prizes,'不附家具')+'</select></label><label>金幣<input id="coins83" type="number" value="0" min="0" max="999"></label></div>'+
+   '<div class="grid"><label>發送方式<select id="course83">'+list(subjects.map((s,i)=>'主題 · '+season84(i).map(n=>subjects[n]).join('、')),'一般信件')+'</select></label><label>家具<select id="prop83">'+list(prizes,'不附家具')+'</select></label><label>金幣<input id="coins83" type="number" value="0" min="0" max="999"></label></div>'+
    '<p id="rule83">每份小孩檔案可領一次，獎勵放入領取時的年級進度。</p><div class="grid"><label>開始時間<input type="datetime-local" id="starts83"></label><label>截止時間<input type="datetime-local" id="ends83" value="'+local83(Date.now()+14*86400000)+'"></label></div>'+
    '<button data-a="preview83">預覽與確認</button><p id="error83" role="status"></p></section><h2>最近發送與排程</h2><div id="outbox83">讀取中…</div>'
  }
@@ -63,7 +63,7 @@
   const el=$('#outbox83');if(!el)return;
   const field=$('#course83');
   field.onchange=()=>{const task=+field.value>=0;$('#coins83').disabled=task;
-   $('#rule83').textContent=task?'活動在信箱和主題任務中顯示。每個年級第一次完成五題，獲得家具與成就章。':'每份小孩檔案可領一次，獎勵放入領取時的年級進度。'};
+   $('#rule83').textContent=task?'活動在信箱和主題任務中顯示。每項 5 題。每個年級完成全部三項後，獲得一件家具和一個主題章。':'每份小孩檔案可領一次，獎勵放入領取時的年級進度。'};
   try{
    const {items}=await api('dispatches');if(!el.isConnected)return;
    const now=Date.now();
@@ -71,7 +71,7 @@
   }catch{el.textContent='目前無法讀取發送紀錄。'}
  }
  function details83(m){
-  return (m.course>=0?subjects[m.course]+'主題任務':'一般信件')+(m.coins?' · '+m.coins+' 金幣':'')+(m.prop>=0?' · '+prizes[m.prop]:'')
+  return (m.course>=0?'主題任務 · '+season84(m.course).map(i=>subjects[i]).join('、'):'一般信件')+(m.coins?' · '+m.coins+' 金幣':'')+(m.prop>=0?' · '+prizes[m.prop]:'')
  }
  function preview83(){
   const field=id=>$('#'+id+'83').value.trim(),now=Date.now(),time=t=>Date.parse(t+':00+08:00');

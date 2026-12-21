@@ -352,9 +352,9 @@ function finish(){
  notes+=adventure73.finish(won)+study81.finish(won);
  b.money=0;b.finished=true;b.earned=earned;save();bar();queueMicrotask(parentTimer.check);
  const complete=b.stage===41&&won&&b.mode==='quest';
- const title=b.mode==='theme'?'主題任務完成':b.mode==='exam'?'小測驗 '+b.correct+' / 10':b.mode==='review'?'複習完成':!won?'挑戰未成功':complete?subjects[subject]+'全通關！':'關卡勝利！';
+ const title=b.mode==='theme'?'完成一項任務！':b.mode==='exam'?'小測驗 '+b.correct+' / 10':b.mode==='review'?'複習完成':!won?'挑戰未成功':complete?subjects[subject]+'全通關！':'關卡勝利！';
  const reaction=won?3:4;
- panel(title,'<div class="result">'+(won&&b.mode==='quest'?'<div class="stars">'+starRow(stars)+'</div>':dressed(S.hero,S.form))+'<p>答對 '+b.correct+' 題　'+icon('coin')+' +'+earned+(b.hard&&b.mode==='quest'?'（已加倍）':'')+'</p>'+notes+'<p>'+(track.miss.length?'這科還有 '+track.miss.length+' 道錯題，隨時可以再練習。<br>':'')+partner()+'說「'+partnerVoice76.lines[houseId()][reaction]+'」'+'</p><div class="row">'+action('home','回小屋')+(!won?action('prepare58','去強化','','primary'):'')+(b.mode==='quest'?action('restart','再玩一次',b.stage):action('openMap','選擇關卡'))+(won&&b.mode==='quest'&&!complete?action('restart','下一關 ›',b.stage+1,'primary'):track.miss.length?action('practice','練習錯題','','primary'):'')+'</div></div>',true);
+ panel(title,'<div class="result">'+(won&&b.mode==='quest'?'<div class="stars">'+starRow(stars)+'</div>':dressed(S.hero,S.form))+'<p>答對 '+b.correct+' 題　'+icon('coin')+' +'+earned+(b.hard&&b.mode==='quest'?'（已加倍）':'')+'</p>'+notes+'<p>'+(track.miss.length?'這科還有 '+track.miss.length+' 道錯題，隨時可以再練習。<br>':'')+partner()+'說「'+partnerVoice76.lines[houseId()][reaction]+'」'+'</p><div class="row">'+action('home','回小屋')+(!won?action('prepare58','去強化','','primary'):'')+(b.mode==='quest'?action('restart','再玩一次',b.stage):b.mode==='theme'?action('back84','回主題任務','','primary'):action('openMap','選擇關卡'))+(won&&b.mode==='quest'&&!complete?action('restart','下一關 ›',b.stage+1,'primary'):track.miss.length?action('practice','練習錯題','','primary'):'')+'</div></div>',true);
  if(b.mode==='quest')partnerVoice76.say(houseId(),reaction)
 }
 document.addEventListener('click',e=>{
@@ -405,6 +405,7 @@ document.addEventListener('click',e=>{
  if(a==='grades')return gradesPanel();
  if(a==='pickGrade')return gradesPanel(i);
  if(a==='switch'){const chosen=subject;loadGrade(i);selectSubject(chosen);return mapPanel()}
+ if(a==='back84'&&b?.finished){const id=b.task83.id;home();return post83.themes(id)}
  if(a==='openMap'){home();return mapPanel()}
  if(a==='reviewSubject')return review(i);
  if(a==='subject'){selectSubject(i);return mapPanel()}
