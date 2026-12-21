@@ -61,26 +61,26 @@ const post83=(()=>{
    await syncAgent.claim83(id);m.claimed=Date.now();badge();letter(id);notice('已收到 '+rewards(m))
   }catch(e){notice(e.code===409?'進度或領取狀態已更新，請重新整理。':e.code===422?'請檢查家具及金幣容量。':'未確認領取結果，請重新收信。')}
  }
- function group(id,title,s,k,expires=''){
-  const event=id!==0,old=event&&S.theme83?.[id]?.[2],record=S.events84?.[id];
+ function group(id,title,s,k,expires='',state=S){
+  const event=id!==0,old=event&&state.theme83?.[id]?.[2],record=state.events84?.[id];
   const courses=event?season84(s):[0,1,2,3,4,5];
   const tasks=courses.map((subject,i)=>({
    key:event?id*10+i:subject,s:subject,title:study81.topics[subject],
-   d:(event?(old||record?.days[i]):S.theme83?.[subject]?.[2])||(data.fullUnlock?1:0)
+   d:(event?(old||record?.days[i]):state.theme83?.[subject]?.[2])||(data.fullUnlock?1:0)
   }));
   const n=tasks.filter(t=>t.d).length;
   return {id,title,s,k,expires,tasks,n,d:n===tasks.length?Math.max(...tasks.map(t=>t.d)):0}
  }
- function groups(history=false){
-  const list=live().filter(m=>m.course>=0).map(m=>group(m.id+1000,m.title,m.course,m.prop,expires(m)));
-  list.push(group(0,'小島尋寶隊',0,-1));
+ function groups(history=false,state=S){
+  const list=live().filter(m=>m.course>=0).map(m=>group(m.id+1000,m.title,m.course,m.prop,expires(m),state));
+  list.push(group(0,'小島尋寶隊',0,-1,'',state));
   if(history){
-   const ids=new Set([...Object.keys(S.events84||{}),...Object.keys(S.theme83||{})].map(Number));
+   const ids=new Set([...Object.keys(state.events84||{}),...Object.keys(state.theme83||{})].map(Number));
    for(const id of ids){
     if(id<1000||list.some(t=>t.id===id))continue;
-    const old=S.theme83?.[id],r=S.events84?.[id],s=r?.s??old?.[0],k=r?.k??old?.[1];
+    const old=state.theme83?.[id],r=state.events84?.[id],s=r?.s??old?.[0],k=r?.k??old?.[1];
     if(!season84(s)||!gifts[k])continue;
-    const saved=group(id,gifts[k]+'活動',s,k);
+    const saved=group(id,gifts[k]+'活動',s,k,'',state);
     if(saved.d)list.push({...saved,archived:true})
    }
   }

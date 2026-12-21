@@ -82,7 +82,7 @@ const loft=(()=>{
   if(draft){
    items+=tiles(draft,n,draft.ok)+`<g class="ghost50" opacity=".9" pointer-events="none">${draw(draft)}</g>`
   }
-  if(!inEdit)items+=`<g class="roomPet" pointer-events="none" aria-label="${crew[hero][1]}"><ellipse rx="54" ry="19" fill="url(#shadow)"/><image href="${asset(hero,1)}" x="-57" y="-122" width="114" height="129" preserveAspectRatio="xMidYMax meet"/></g>`;
+  if(!inEdit)items+=`<g class="roomPet" pointer-events="none" aria-label="${crew[hero][1]}"><ellipse rx="54" ry="19" fill="url(#shadow)"/>${reward86.walker(hero)}</g>`;
   return `<div class="isoViewport ${zoom?'zoomed':''}"><svg class="loft50 ${inEdit?'editing':''}" viewBox="0 0 1000 819" aria-label="共用小屋，${n} 乘 ${n} 格">${shell(n,frame)}${cells}${items}</svg><span hidden class="petChat"></span></div>`
  }
  // Walk only between adjacent floor tiles. Pick the largest connected area so
@@ -116,6 +116,7 @@ const loft=(()=>{
   ['餵魚','小魚，吃飯囉！'],['看星星','找到一顆亮星星！'],['澆水','小樹，快快長大！'],['取暖','烤得暖呼呼的！'],
   ['騎木馬','搖啊搖，出發！'],['寫作業','今天學到好多！'],['開燈','屋子亮起來了！'],['坐一坐','一起坐著聊聊天！']
  ];
+ for(const k of [110,120])Object.assign(interactions,{[k]:['欣賞獎盃','我的第一枚成就！'],[k+1]:['賞魚','小魚游過來囉！'],[k+2]:['看地圖','七座島我都去過！'],[k+3]:['讀書','今天來讀哪一本呢？']});
  // Normalized contact points relative to each item's base. Reflect the whole
  // assembly on rotation, including the rider, the foreground and the pivot.
  const seats={
@@ -144,7 +145,7 @@ const loft=(()=>{
   let effects='';
   if(k===0)effects=pulse('<text x="22" y="-73" font-size="11" fill="#21477c" stroke="white" stroke-width="2" paint-order="stroke">Z z</text>','0 0','3 -5',2);
   if(k===2)effects=group(steam,11,-45,.85);
-  if(k===3)effects=group(pulse(book,'0 0','0 -3',1.3),-27,-29,1.12);
+  if(k===3||k===113||k===123)effects=group(pulse(book,'0 0','0 -3',1.3),-27,-29,1.12);
   if(k===4)effects=halo(-5,-42,30)+group(bubbles,0,-11,.67)+pulse('<path d="M-7-43l-7-5v10Z" fill="#e55713"/><ellipse rx="8" ry="5" cy="-43" fill="#ff9827"/>'+dot(4,-44,1.5,'#212a3e'),'-12 0','9 5',2.4);
   if(k===5)effects='<path d="M-30-74L8-65V-41L-30-49Z" fill="#bff5ff" stroke="#21877b" stroke-width="3"/><path d="M-31-75L-49-62V-34L-31-49Z" fill="#7edcc6" stroke="#307968" stroke-width="3"/>'+group(dot(-6,0,6,'#f35532')+dot(7,2,6,'#ffb325')+dot(-4,-6,3,'#209748'),-10,-55);
   if(k===6)effects=group(bubbles,-6,-3,.92);
@@ -183,7 +184,7 @@ const loft=(()=>{
   const near=i=>Math.abs(i%n-n/2)+Math.abs(Math.floor(i/n)-n/2);
   let at=area.reduce((a,b)=>near(a)<near(b)?a:b),prev=-1,next=at,face=1;
   let elapsed=0,steps=0,last=0,pause=550,say=1800,talk=0,sentence=-1;
-  const period=[540,750,885,1020,610][hero],body=pet.querySelector('image'),bubble=view.querySelector('.petChat');
+  const period=[540,750,885,1020,610][hero],body=pet.querySelector('.walker86')||pet.querySelector('image'),bubble=view.querySelector('.petChat');
   // Approach only reachable edges. Occupied tiles never become walking nodes.
   let scene60,route=[],goal=null,using=null,rest=0,auto=4800,previous=-1;
   const usable=list.filter(o=>interactions[o.kind]);
@@ -216,7 +217,7 @@ const loft=(()=>{
    const [x,y]=tile(using.x+using.w/2,using.y+using.h/2,n);
    face=x>=center(at)[0]?1:-1;
    pet.dataset.doing=k;
-   const label=interactions[k][1];
+   const label=k===110||k===120?reward86.first():interactions[k][1];
    bubble.textContent=label;bubble.hidden=false;rest=talk=5000;say=8500;
    scene60=playScene(prop,k,hero,pet,animate);
   }

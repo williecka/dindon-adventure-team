@@ -107,7 +107,7 @@ const adventure73=(()=>{
   const forms=[1,2,3,4].map(k=>action('vForm',formName(i,k),10*i+k,n===k?'selected':'')).join('');
   const label=n===4?'五龍擎天王 · '+c[1]+'帶隊':c[1]+' · '+c[3]+'系'+formName(i,n);
   const title=moveName(i,n,on);
-  panel('恐龍圖鑑','<div class="tabs pets">'+cards+'</div><div class="tabs forms73">'+forms+'</div><div class="demo73" style="background-image:url('+homeScene(id)+')"><div>'+dressed(i,n,on,false,false,false)+'</div><canvas width="760" height="360" aria-hidden="true"></canvas><b>'+title+'</b></div><div class="details75"><b>'+label+'</b><p>'+bonusText(i,innate[i][n]*(on?2:1))+'</p><div>'+kitIcon(0,i,n)+'<span>'+item.title+' · '+(on?'已試穿':'未穿戴')+'</span></div></div><div class="bottomActions">'+action('vEquip75',on?'卸下裝備':'穿戴裝備',Number(!on))+action('vDemo','播放招式',0,'primary')+'</div>');
+  panel('恐龍圖鑑','<div class="tabs pets">'+cards+'</div><div class="tabs forms73">'+forms+'</div><div class="demo73" style="background-image:url('+homeScene(id)+')"><div>'+dressed(i,n,on,false,false,false,[])+'</div><canvas width="760" height="360" aria-hidden="true"></canvas><b>'+title+'</b></div><div class="details75"><b>'+label+'</b><p>'+bonusText(i,innate[i][n]*(on?2:1))+'</p><div>'+kitIcon(0,i,n)+'<span>'+item.title+' · '+(on?'已試穿':'未穿戴')+'</span></div></div><div class="bottomActions">'+action('vEquip75',on?'卸下裝備':'穿戴裝備',Number(!on))+action('vDemo','播放招式',0,'primary')+'</div>');
   if(data.motion)demo()
  }
  function demo(){

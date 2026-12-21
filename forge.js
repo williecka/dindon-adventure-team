@@ -46,7 +46,7 @@ function armament(king){
  const cannon='<image x="0" y="0" width="444" height="296" href="aqua49.webp"/>';
  return '<g class="aqua49" transform="translate(42 113) rotate(-2 30 180)">'+cannon+polish(cannon,[6,10,436,275],'#70edff')+'</g>'
 }
-function dressed(i,n,on=n>=1&&worn(specialty(i,n)),homeView=false,armor=worn(16),charm=worn(17)){
+function dressed(i,n,on=n>=1&&worn(specialty(i,n)),homeView=false,armor=worn(16),charm=worn(17),look=data.prizes86?.wear){
  if(!n)return art(i,0);
  const king=n===4,custom=king||n===3&&i===0,id=king?5:i;
  const k=king?0:n===1?1:(n-1)*2,poses=poseSize[id];
@@ -63,7 +63,10 @@ function dressed(i,n,on=n>=1&&worn(specialty(i,n)),homeView=false,armor=worn(16)
   layer+=polish(source,[x*W,y*H,a*W,b*H],elementLight[i]);
   if(i===4&&n>1)layer+=polish(source,[(1-a)*W,y*H,a*W,b*H],elementLight[i])
  }
- return '<svg class="dressed'+(on?' mounted':'')+'" data-form="'+n+'" data-equipped="'+on+'" data-armor="'+armor+'" data-charm="'+charm+'" data-soul="'+id+'" style="--shine:'+elementLight[id]+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMax meet" role="img" aria-label="'+label+'">'+layer+'</svg>'
+ const side=Math.max(W,H);
+ const costume=reward86.costume(i,n,on,look,n>1?side:W,n>1?side:H);
+ if(costume)layer=costume;
+ return '<svg class="dressed'+(on?' mounted':'')+'" data-form="'+n+'" data-equipped="'+on+'" data-armor="'+armor+'" data-charm="'+charm+'" data-soul="'+id+'" style="--shine:'+elementLight[id]+'" viewBox="0 0 '+(costume&&n>1?side+' '+side:W+' '+H)+'" preserveAspectRatio="xMidYMax meet" role="img" aria-label="'+label+'">'+layer+'</svg>'
 }
 function reveal(key){
  if(!data.motion)return;
@@ -86,7 +89,7 @@ function tryOn(on){
  const flags=['equipped','armor','charm'].map(f=>view.dataset[f]==='true');
  if(flags[key]===on)return;
  flags[key]=on;fitting.trial=flags;
- const next=dressed(i,n,flags[0],false,flags[1],flags[2]);
+ const next=dressed(i,n,flags[0],false,flags[1],flags[2],n===1?[]:undefined);
  const temp=document.createElement('template');temp.innerHTML=next;
  const other=temp.content.firstChild;
  for(const attr of other.attributes)view.setAttribute(attr.name,attr.value);

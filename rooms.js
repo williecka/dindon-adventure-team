@@ -6,10 +6,11 @@ const house=(()=>{
  const films=['沃特數泡泡','法亞追雲朵'],groups=['家具','家電','擺飾'];
  const size=(room=S.house)=>8+room.level*2;
  const span=(i,flip=false)=>{
-  const dims=({0:[2,3],1:[3,1],3:[2,1],4:[2,1],11:[2,1],12:[2,1],13:[2,2],18:[2,2],23:[2,1],28:[2,2],38:[2,2],43:[2,2]})[i]||[1,1];
+  const dims=reward86.dim(i)||({0:[2,3],1:[3,1],3:[2,1],4:[2,1],11:[2,1],12:[2,1],13:[2,2],18:[2,2],23:[2,1],28:[2,2],38:[2,2],43:[2,2]})[i]||[1,1];
   return flip?dims.reverse():dims
  };
  const picture=i=>{
+  if(reward86.dim(i))return reward86.prop(i);
   if(i>=100&&i<109)return '<svg class="prop" viewBox="0 0 100 100" role="img" aria-label="'+post83.gifts[i-100]+'"><image width="100" height="100" href="'+art83[i-91]+'"/></svg>';
   if(i===99)return '<svg class="prop" viewBox="0 0 100 100" role="img" aria-label="星月夜燈"><image width="100" height="100" href="'+moon82+'"/></svg>';
   if(i>=16)return badge(Math.floor((i-16)/5),(i-16)%5);
@@ -99,7 +100,7 @@ const house=(()=>{
     <div class="placeRow">${action('rmCancel','取消')}${S.house.placed[id]>=0?action('rmStore','收起',id):''}${base(id)===4&&S.house.placed[id]>=0&&S.house.films?.some(Boolean)?action('rmCinema','播放'):''}${action('rmPlace','放這裡','','primary').replace('<button',ok?'<button':'<button disabled')}</div></div>`
  }
  const base=id=>id<goods.length?id:S.house.copies[id-goods.length];
- const labelOf=id=>base(id)===99?'星月夜燈':base(id)>=100?post83.gifts[base(id)-100]:goods[base(id)];
+ const labelOf=id=>reward86.label(base(id))|| (base(id)===99?'星月夜燈':base(id)>=100?post83.gifts[base(id)-100]:goods[base(id)]);
  const spanOf=(i,turn)=>span(base(i),turn);
  const priceOf=i=>i<16?costs[i]:prices[(i-16)%5];
  function card(id){
@@ -163,7 +164,7 @@ const house=(()=>{
 
  function render(note='',restore=0,keep=false,requested){
   const view=pop.querySelector('.isoViewport'),sx=view?.scrollLeft,sy=view?.scrollTop;
-  const tabs=shop&&!draft?'<div class="tabs store">'+['裝備','升級進化','小屋裝飾'].map((t,k)=>action('shopTab',t,k,k===2?'selected':'')).join('')+'</div>':'';
+  const tabs=shop&&!draft?reward86.tabs(2):'';
   if(shop)return catalog(tabs,note,restore);
   const menu=action('rmStock',stock?'關閉家具':'我的家具')+action('rmToggle','買家具','','primary');
   panel('恐龍小屋'+'　'+icon('coin')+S.coins,'<div class="houseUI">'+tabs+scene()+controls(note)+roomTools()+

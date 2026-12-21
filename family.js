@@ -130,6 +130,7 @@ const testContent=new Map([
   })
  }],
  ['house',state=>{house.unlockItems(state);post83.migrate(state,true)}],
+ ['rewards86',state=>reward86.sync(state,{fullUnlock:true})],
  ['newcomer',state=>{
   state.tasks73=63;
   const room=state.house;
@@ -176,12 +177,12 @@ function childToolsAction(a){
  let message;
  if(reset){
  try{recovery73.beforeReset()}catch{notice('無法建立復原點，已取消重置。');return true}
- delete next.test73;delete next.fullUnlock;delete next.today;delete next.study;next.grade=0;message='已重置「'+name+'」的遊戲進度。'
+ delete next.prizes86;delete next.test73;delete next.fullUnlock;delete next.today;delete next.study;next.grade=0;message='已重置「'+name+'」的遊戲進度。'
  }else if(code==='test123'){
  next.fullUnlock=true;
  next.saves=structuredClone(data.saves);
  grantTestContent(next,true);
- message='所有年級的關卡、恐龍、裝備和怪物圖鑑（'+wilds.length+' / '+wilds.length+'）全開！<br>小屋擴到最大，家具、裝飾和成就全開。<br>每個年級設為 9,999 金幣，補滿復活果露。<br>之後新增的收藏也會自動解鎖。勝場和星星不變。'
+ message='所有年級的關卡、恐龍、裝備和怪物圖鑑（'+wilds.length+' / '+wilds.length+'）全開！<br>小屋擴到最大，家具、裝飾、成就和成就商店全開。<br>每個年級設為 9,999 金幣，補滿復活果露。<br>之後新增的收藏也會自動解鎖。勝場和星星不變。'
  }else{
  next.saves[g]={...S,coins:S.coins+9999};
  message=grades[g]+'獲得 9,999 枚金幣！<br>現在有 '+next.saves[g].coins.toLocaleString('zh-TW')+' 枚。'

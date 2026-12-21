@@ -4,10 +4,10 @@ const trophy82=(()=>{
  const date=d=>d>1?new Date(d*86400000).toISOString().slice(0,10).replaceAll('-','/'):'';
  const time=d=>d===1?'已解鎖 · 無日期紀錄':'獲得於 '+date(d);
  const weekOf=d=>Math.floor((d+3)/7);
- function history(){
-  const rows=new Map((S.weekLog82||[]).map(row=>[row[0],row]));
+ function history(state=S){
+  const rows=new Map((state.weekLog82||[]).map(row=>[row[0],row]));
   // Older saves hold only the most recent award per subject. Do not invent missing dates.
-  (S.themes81||[]).forEach((d,s)=>{
+  (state.themes81||[]).forEach((d,s)=>{
    if(d>1&&!rows.has(weekOf(d)))rows.set(weekOf(d),[weekOf(d),s,d])
   });
   return [...rows.values()].sort((a,b)=>b[0]-a[0])
@@ -48,7 +48,7 @@ const trophy82=(()=>{
   }
   return notes
  }
- function book(){
+ function book(state=S){
   const all=!!data.fullUnlock,legacy=[];
   // Milestones keep independent dates and points. Each series occupies a single card.
   function series(name,img,targets,amount,readDate,word,points,best=amount){
@@ -59,25 +59,25 @@ const trophy82=(()=>{
     max:goal.target,d:next?0:goal.d,step:next?past.length+1:targets.length,steps:targets.length}
   }
   const stars=subjects.map((label,i)=>{
-   if(S.stamps81?.[i]>1)legacy.push({name:skill[i],d:S.stamps81[i],points:10});
-   return series(label,tile(i),levels,S.count81?.[i]||0,(_,n)=>S.dates83?.['L'+i+'N'+n],n=>'累積答對 '+n+' 題',10)
+   if(state.stamps81?.[i]>1)legacy.push({name:skill[i],d:state.stamps81[i],points:10});
+   return series(label,tile(i),levels,state.count81?.[i]||0,(_,n)=>state.dates83?.['L'+i+'N'+n],n=>'累積答對 '+n+' 題',10)
   });
-  const streak=S.streak83||[0,0,0,0,0],days=study81.day()-streak[0]>1?0:streak[1];
+  const streak=state.streak83||[0,0,0,0,0],days=study81.day()-streak[0]>1?0:streak[1];
   const special=[0,1].map(kind=>{
    const off=kind*3;
    const v=series(kind?'連擊高手':'天天探險家',kind?pic83(8):pic83(6),challenges.slice(off,off+3).map(c=>c[2]),
-    kind?streak[2]:days,i=>S.dates83?.['C'+(off+i)],n=>kind?'連續答對 '+n+' 題':'連續學習 '+n+' 天',30,streak[3+kind]);
+    kind?streak[2]:days,i=>state.dates83?.['C'+(off+i)],n=>kind?'連續答對 '+n+' 題':'連續學習 '+n+' 天',30,streak[3+kind]);
    v.best=streak[3+kind];v.unit=kind?'題':'天';return v
   });
   const bosses=worlds.map(([name],i)=>{
-   const stage=i*6+5,done=subjects.some((_,s)=>pathFor(s).stars[stage]>0);
-   return {name:name+'勇士',img:wildArt(stage),desc:'任一科通過 '+(i+1)+'-6 首領戰',d:S.boss82?.[i]||(done||all?1:0),points:15}
+   const stage=i*6+5,done=subjects.some((_,s)=>(s===0?state:state.tracks?.[s])?.stars?.[stage]>0);
+   return {name:name+'勇士',img:wildArt(stage),desc:'任一科通過 '+(i+1)+'-6 首領戰',d:state.boss82?.[i]||(done||all?1:0),points:15}
   });
-  const themes=post83.groups(true).map(t=>({name:t.title+'章',id:t.id,img:t.id?pic83(t.k+9):pic83(1),
+  const themes=post83.groups(true,state).map(t=>({name:t.title+'章',id:t.id,img:t.id?pic83(t.k+9):pic83(1),
    last:Math.max(...t.tasks.map(x=>x.d)),desc:'完成全部 '+t.tasks.length+' 項任務',n:t.n,max:t.tasks.length,d:t.d,points:20,archived:t.archived}));
-  for(const [,s,d] of history())legacy.push({name:study81.topics[s]+'紀念章',d,points:20});
-  for(const i of S.legacy84||[]){
-   const d=S.theme83?.[i]?.[2];if(d)legacy.push({name:study81.topics[i]+'紀念章',d,points:20})
+  for(const [,s,d] of history(state))legacy.push({name:study81.topics[s]+'紀念章',d,points:20});
+  for(const i of state.legacy84||[]){
+   const d=state.theme83?.[i]?.[2];if(d)legacy.push({name:study81.topics[i]+'紀念章',d,points:20})
   }
   const sets=[themes,stars,bosses,special];
   const earned=sets.flat().flatMap(v=>v.log?v.log.map(r=>({...r,name:v.name+' · '+r.name})):(v.d?[v]:[]));
@@ -107,7 +107,7 @@ const trophy82=(()=>{
   const archive=recent.length?'<details class="archive84"><summary>獲得紀錄'+(legacy.length?' · 含舊版紀念章':'')+'</summary>'+records(recent)+'</details>':'';
   const score='<div class="score82"><b>'+grades[g]+'　'+points+' 成就點</b><span>達成 '+count+' / '+total+'</span><progress max="'+total+'" value="'+count+'"></progress></div>';
   const foot=page===0?action('weekly81','主題任務','','primary'):action('map','選擇關卡','','primary');
-  panel('成就','<section class="awards82 shelf84">'+score+archive+'<div class="tabs">'+tabs+'</div>'+sets[page].map(v=>card(v,sets[page].length>1)).join('')+'</section><div class="bottomActions">'+action('vBooks','回收集冊')+foot+'</div>')
+  panel('成就','<section class="awards82 shelf84">'+score+action('awShop86','成就商店　'+reward86.tally().points+' 點 ›',page,'link86')+archive+'<div class="tabs">'+tabs+'</div>'+sets[page].map(v=>card(v,sets[page].length>1)).join('')+'</section><div class="bottomActions">'+action('vBooks','回收集冊')+foot+'</div>')
  }
- return {show,summary,earn,track}
+ return {book,show,summary,earn,track}
 })();
