@@ -143,11 +143,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  assert.deepEqual(await sound(),defaults);
  assert.deepEqual(await ev('[S.coins,track.miss,track.basicDeck.kind]'),[527,old.saves[0].tracks[1].miss,'點數']);
  assert.deepEqual(writes,[]);
- await ev('S.coins++;data.effects=data.voice=false;save()');await synced();
+ await ev('S.fav81=[2,60];S.trace81={2:[3,20700,1]};track.spaced81=[["X130111",20701,1,2]];S.coins++;data.effects=data.voice=false;save()');await synced();
  assert.deepEqual(writes,[0]);
  await p.reload();await ready(0);
  assert.deepEqual(await sound(),[false,false,false,false]);
  assert.equal(await ev('S.coins'),528);
+ assert.deepEqual(await ev('[S.fav81,S.trace81[2],track.spaced81[0]]'),[[2,60],[3,20700,1],['X130111',20701,1,2]]);
  for(const bad of ['{',JSON.stringify({...old,profileVersion:999})]){
   snapshots[2]=bad;
   await pick(2);
@@ -156,6 +157,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  }
  await ev("localStorage.setItem('quest-draft-fixture-1','{')");
  await pick(1);await ready(1);
+ assert(await ev('!S.trace81&&!S.fav81&&!track.spaced81'));
  assert(await ev("Object.keys(localStorage).some(k=>k.startsWith('quest-draft-fixture-1-recovery-')&&localStorage.getItem(k)==='{')"));
  assert.deepEqual(writes,[0]);
  const draft=async revision=>p.evaluate(({revision,old})=>localStorage.setItem('quest-draft-fixture-0',JSON.stringify({revision,snapshot:JSON.stringify(old)})),{revision,old});

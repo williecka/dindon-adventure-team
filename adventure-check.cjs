@@ -44,4 +44,5 @@ assert.deepEqual(errors,[])
 }finally{await br.close()}
 // Run in its own browser context so neither family fixture affects the other.
 require("node:child_process").execFileSync(process.execPath,[require("node:path").join(__dirname,"writing-check.cjs"),...process.argv.slice(2)],{stdio:"inherit"})
+require("node:child_process").execFileSync(process.execPath,[require("node:path").join(__dirname,"study-check.cjs"),...process.argv.slice(2)],{stdio:"inherit"})
 })().catch(e=>{console.error(e);process.exitCode=1})
