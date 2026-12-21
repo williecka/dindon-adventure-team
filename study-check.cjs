@@ -6,7 +6,7 @@ await p.goto(process.argv[2]||require('url').pathToFileURL(require('path').join(
 const tap=async(a,i)=>(await ev("pop.open")?p.locator("#pop"):p).locator('[data-act="'+a+'"]'+(i==null?'':'[data-i="'+i+'"]')+':visible').first().click();
 await tap('vNo74');await ev('data.voice=data.motion=data.actorVoice=data.effects=false');
 await tap('review');assert.equal(await ev('heading.textContent'),'自由學習');assert.equal(await p.locator('.switch65 button').count(),4);assert(await p.locator('[data-act=free81]').isVisible(),'free writing from notebook');
-await tap('free81');await tap('choose81',2);
+await tap('free81');await tap('order83');assert(await ev("heading.textContent.includes('ㄅ')"));await tap('free81');await tap('letters81',2);await tap('random83');assert(await ev("/[a-z]/.test(heading.textContent)"));await tap('free81');await tap('choose81',2);
 await tap('fav81');assert(await ev('S.fav81.includes(2)'));await tap('buddy81');
 const ink=()=>p.locator('#ink78');
 async function draw(...pts){
@@ -30,12 +30,18 @@ await ev('home();S.gentle81=true;mapPanel()');assert.equal(await p.locator('[dat
 await ev('home();loadGrade(1);selectSubject(5)');assert(await ev('!S.trace81'));await ev('loadGrade(0);profiles67.read(profiles67.encode(data))');
 await ev('for(let j=0;j<8;j++)for(let s=0;s<6;s++)for(const h of [false,true])for(let w=0;w<7;w++){const ids=study81.weekIds(s,j,h,w);if(ids.length!==5||new Set(ids).size!==5||ids.some(id=>!id||!lesson(id,j)))throw Error([s,j,h,w])}');
 await tap('vTasks');await tap('weekly81');await tap('weekGo81');assert(await ev('b.mode==="theme"'));await ev('for(let n=0;n<6&&!b.finished;n++){if(q.writing)q.last78={ok:true,c:q.a};answer(q.choices.indexOf(q.a));flight=false;advance()}');
-assert(await ev('S.week81[1]===5'));
- assert(await ev('S.weekLog82[0][2]===study81.day()'));
- const original=await ev('JSON.stringify(S.weekLog82)');
+assert(await ev('S.theme83[0]&&S.house.copies.includes(100)'));
+ assert(await ev('S.theme83[0][2]===study81.day()'));
+ const original=await ev('JSON.stringify([S.theme83,S.house.copies])');
  await ev('home();study81.act("weekGo81",0);for(let n=0;n<6&&!b.finished;n++){if(q.writing)q.last78={ok:true,c:q.a};answer(q.choices.indexOf(q.a));flight=false;advance()}');
- assert.equal(await ev('JSON.stringify(S.weekLog82)'),original);await ev('home()');await tap('vBooks');await tap('cabinet81');assert(await ev('pop.textContent.includes("本週")&&pop.textContent.includes(new Date().getFullYear())&&S.weekLog82.length===1'));await tap('weeklyList82');assert(await ev("pop.textContent.includes('獲得')"));await ev('pop.close();home()');await tap('sound');
+ assert.equal(await ev('JSON.stringify([S.theme83,S.house.copies])'),original);await ev('home()');await tap('vBooks');await tap('cabinet81');assert(await ev('!pop.textContent.includes("本週")&&pop.textContent.includes(new Date().getFullYear())&&Object.keys(S.theme83).length===1'));await tap('weeklyList82');assert(await ev("pop.textContent.includes('獲得')"));await ev('pop.close();home()');await tap('sound');
 assert(await ev("data.natural81&&localVoice81([{lang:'zh-TW',name:'remote',localService:false},{lang:'zh-CN',name:'Natural',localService:true},{lang:'zh-Hant-TW',name:'Enhanced',localService:true}]).name==='Enhanced'"));
 await p.click('[data-channel=natural81]');assert(await ev('!data.natural81'));await tap('hear81');await ev('stopAudio()');
+await ev("pop.close();home();selectSubject(1);S.count81=[0,9,0,0,0,0];S.streak83=[study81.day()-1,2,19,2,19];start(0);answer(q.choices.indexOf(q.a));flight=false");
+assert(await ev('S.dates83.L1N10===study81.day()&&S.dates83.C0===study81.day()&&S.dates83.C3===study81.day()'));
+await ev("advance();answer(q.choices.findIndex(v=>v!==q.a));flight=false");assert(await ev('S.streak83[2]===0&&S.streak83[1]===3'));
+await tap('mail83');await tap('close');assert(await ev('!!b'));await tap('mail83');await tap('leave');assert(await ev("!b&&heading.textContent==='信箱'"));await tap('close');
+await ev("home();S.streak83[0]-=2;for(const target of [100,1000,10000]){S.count81[1]=target-1;start(0);answer(q.choices.indexOf(q.a));flight=false;home()}");
+assert(await ev("S.streak83[1]===1&&[100,1000,10000].every(n=>S.dates83['L1N'+n]===study81.day())"));
 assert.deepEqual(errors,[]);console.log('Practice, strokes, resume, grade isolation, spaced review, battle mode, theme and cabinet passed')
 }finally{await br.close()}})()

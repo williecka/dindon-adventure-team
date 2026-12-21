@@ -59,8 +59,8 @@ function team(i=S.hero,n=i===S.hero?S.form:Math.min(1,maxForm(i))){
  const introBox=`<div class="bio">${formPreview(i,n)}<div><b>${n===4?'五龍王 · '+c[1]+'帶隊':c[1]+' '+c[2]+' · '+c[3]+'系'+formName(i,n)}</b><strong>「${line}」</strong><span>${intro}</span></div></div>`;
  const equipped=n>=1&&worn(specialty(i,n))?'<br>已穿戴 '+special(i,n).title+' · '+special(i,n).desc:'';
  const skill=n?'招式 · '+moveName(i,n,worn(specialty(i,n)))+' · '+bonusText(i,innate[i][n])+'<br>':'';
- const info=action('vDino','預覽招式',i,'mini73')+'<p class="perk">'+skill+(f?'Lv.'+level(i)+' · 累積 '+S.xp[i]+' 勝<br>':'')+unlockText(i,n)+equipped+'</p>';
- const buttons=(f?action('growHero','去升級進化',i,available?'':'primary'):'')+(available?action('deploy','確認出動',i,'primary'):action('petBack',f?'選回夥伴':'選回目前夥伴'));
+ const info='<p class="perk">'+skill+(f?'Lv.'+level(i)+' · 累積 '+S.xp[i]+' 勝<br>':'')+unlockText(i,n)+equipped+'</p>';
+ const buttons=action('vDino','恐龍圖鑑',i,'fromTeam83')+(f?action('growHero','升級進化',i,available?'':'primary'):'')+(available?action('deploy','確認出動',i,'primary'):action('petBack',f?'選回夥伴':'選回目前夥伴'));
  panel('冒險小隊',`<div class="tabs pets">${heads}</div>${introBox}<div class="forms">${forms}</div>${info}<div class="bottomActions">${buttons}</div>`)
 }
 function approveDeploy(){
@@ -87,7 +87,7 @@ function gradesPanel(choice=g){
  const rows=grades.map((n,i)=>action('pickGrade',n+'<small>'+chapter68.titles(subject,i,S.hard,0).slice(0,3).join('、')+'等'+'</small>',i,i===choice?'selected':'')).join('');
  panel('選擇學習年級','<p>每個年級各自存檔。選好後按「確定年級」。<br><a href="curriculum.html?v=81&amp;g='+choice+'&amp;s='+subject+'" target="_blank" rel="noopener">家長看這裡・各年級學什麼？</a></p><div class="grid">'+rows+'</div><div class="bottomActions">'+action('map','取消')+action('switch','確定年級',choice,'primary')+'</div>')
 }
-const exitNames={home:'回到小屋',map:'打開冒險地圖',shop:'前往商店',review:'打開自由學習',family:'切換小孩檔案'};
+const exitNames={mail83:'打開信箱',home:'回到小屋',map:'打開冒險地圖',shop:'前往商店',review:'打開自由學習',family:'切換小孩檔案'};
 function requestExit(a){
  panel('要離開這一關嗎？','<div class="result exitBox">'+art(S.hero,1)+'<p>離開後，這一場要重新開始。<br>還沒結算的 '+b.money+' 枚金幣也不會留下。</p></div><div class="bottomActions">'+action('close','繼續挑戰','','primary')+action('leave',exitNames[a],a)+'</div>');
  pop.querySelector('.bottomActions [data-act=close]')?.focus()
@@ -98,5 +98,5 @@ function leaveTo(a){
  if(a==='map')mapPanel();
  if(a==='shop')shop();
  if(a==='review')review();
- if(a==='family')familyPanel()
+ if(a==='family')familyPanel();if(a==='mail83')post83.act(a,0)
 }

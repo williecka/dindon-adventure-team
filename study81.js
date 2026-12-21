@@ -4,7 +4,7 @@ const study81=(()=>{
  const abc=Object.keys(pen78.glyphs),day=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
  const week=()=>Math.floor((day()+3)/7);
  const topics=['單字尋寶','數字探險','線索偵探','彩色拼圖','自然觀察','書寫挑戰'];
- const topic=()=>week()%topics.length;
+ const topic=()=>0;
  const weekly=()=>S.week81?.[0]===week()?S.week81[1]:0;
  const favorites=()=>S.fav81??=[];
  const traced=()=>Object.entries(S.trace81||{}).filter(([i,v])=>abc[i]&&v[0]>0).sort((a,b)=>b[1][0]-a[1][0]);
@@ -15,15 +15,23 @@ const study81=(()=>{
   else v[2]=Math.min(999,v[2]+1);
   save()
  }
+ const bounds=[0,37,63,89,93];
+ let deck=[],shuffle=false;
+ function begin(page,random){
+  const a=bounds[page],z=bounds[page+1];
+  shuffle=random;deck=Array.from({length:z-a},(_,i)=>a+i);if(shuffle)deck=mix(deck);
+  write(deck.shift(),true)
+ }
  function free(page=0){
   stopAudio();
-  const options=['注音','大寫','小寫','聲調'],start=[0,37,63,89,93],focus=traced().filter(([,v])=>v[1]===day()).slice(0,5);
+  const options=['注音','大寫','小寫','聲調'],start=bounds,focus=traced().filter(([,v])=>v[1]===day()).slice(0,5);
   const key=i=>action('choose81',abc[i],i);
   notebook75(3,'<div class="free81">'+(favorites().length?'<div class="again81">想再練 '+favorites().map(key).join('')+'</div>':'')+(focus.length?'<div class="again81">今天重描 '+focus.map(([i])=>key(+i)).join('')+'</div>':'')+
     '<div class="tabs">'+options.map((t,i)=>action('letters81',t,i,page===i?'selected':'')).join('')+'</div>'+
-    '<p>跟著箭頭寫，練習不扣血。</p><div class="abc81">'+abc.slice(start[page],start[page+1]).map((_,i)=>key(start[page]+i)).join('')+'</div></div>',action('close','完成')+action('mapWrite81','寫字關卡','','primary'))
+    '<p>跟著箭頭寫，練習不扣血。</p><div class="abc81">'+abc.slice(start[page],start[page+1]).map((_,i)=>key(start[page]+i)).join('')+'</div></div>',action('order83','依序練習',page,'primary')+action('random83','隨機練習',page))
  }
- function write(i){
+ function write(i,running=false){
+  if(!running){deck=[];shuffle=false}
   if(!abc[i])return;
   stopAudio();
   const c=abc[i],hint=i<37?'注音':i<63?'大寫':i<89?'小寫':['二聲','三聲','四聲','輕聲'][i-89];
@@ -31,7 +39,9 @@ const study81=(()=>{
   const before=S.trace81?.[i]?.[0]||0,cue=i<37?writing78.cue[c]:null;
   writing78.open({a:c,prompt:c,meaning:hint,label:'跟著紅線寫',voice:[cue||(/[a-z]/i.test(c)?c.toUpperCase():hint)]},$('pad81'),()=>{
    const v=S.trace81[i];if(v&&v[0]===before)v[0]=0;
-   save();write(i==36?0:i==62?37:i==88?63:i==92?89:i+1)
+   save();if(!running)return write(i==36?0:i==62?37:i==88?63:i==92?89:i+1);
+   if(deck.length)return write(deck.shift(),true);
+   free(bounds.findIndex(n=>n>i)-1);notice('這一組練完了！')
   });
  }
  const schedule=s=>pathFor(s).spaced81||[];
@@ -40,6 +50,7 @@ const study81=(()=>{
   return [...new Set([...ids,...pathFor(s).miss])].slice(0,10)
  }
  function record(ok){
+  trophy82.track(ok);
   const rows=track.spaced81??=[],k=rows.findIndex(x=>x[0]===q.id),old=k<0?null:rows.splice(k,1)[0];
   if(!ok)rows.unshift([q.id,day(),0,Math.min(99,(old?.[3]||0)+1)]);
   else if(old||track.miss.includes(q.id)){
@@ -50,7 +61,7 @@ const study81=(()=>{
   if(ok){
    const counts=S.count81??=Array(6).fill(0);
    counts[subject]=Math.min(99999,counts[subject]+1);
-   if(counts[subject]>=5&&!S.stamps81?.[subject]){(S.stamps81??=[])[subject]=day();b.skill82=true}
+   
   }
  }
  function book(s){
@@ -72,21 +83,13 @@ const study81=(()=>{
   const chars=traced().slice(0,6);
   return '<section class="coach81"><b>'+grades[g]+' · 目前需要多練習</b>'+(weak.join('')||'<p>目前沒有待追蹤的錯題。</p>')+(chars.length?'<p>曾經重描，點字再練</p>'+chars.map(([i,v])=>action('choose81',abc[i]+' × '+v[0],i)).join(' '):'')+'<small>依目前年級各科最近 60 筆追蹤題目統計，與上方週報分開。答對後隔 1、3、7 天再練。只保存題號、字形編號、次數與日期。</small></section>'
  }
- function weeklyPage(){
-  const s=topic();
-  panel('每週主題冒險','<div class="coach81">'+tile(s)+'<h3>'+topics[s]+'</h3><p>'+grades[g]+' · '+subjects[s]+'　五種練習各一題</p><p>挑戰時不扣血。答完五題就能獲得本週成就章，收集冊會記下首次完成日期。每週一換主題。</p><b>本週 '+(weekly()===5?'已完成':'尚未完成')+'</b></div><div class="bottomActions">'+action('vTasks','回任務')+action('weekGo81','開始挑戰','','primary')+'</div>')
- }
  function weekIds(s,j,h,w){
   const rows=library(s,j,h);
   return chapterSet68(s,j,h,w).map((pool,i)=>{
    // The counting lane for advanced preschool English comes from cross-subject tasks.
-   const choices=pool.length?pool:bridgeRows(s,j,w),k=choices[(week()+i)%choices.length];
+   const choices=pool.length?pool:bridgeRows(s,j,w),k=choices[(Math.floor(Math.random()*choices.length)+i)%choices.length];
    return (pool.length?rows[k]:k).id
   })
- }
- function startWeek(){
-  const s=topic();selectSubject(s);
-  start(track.stage,'theme',weekIds(s,g,S.hard,Math.floor(track.stage/6)));b.themeWeek81=week()
  }
  function finish(won){
   const text=trophy82.earn(won);
@@ -101,6 +104,7 @@ const study81=(()=>{
  function act(a,i){
   if(b)return false;
   if(a==='awards82'||a==='weeklyList82'){trophy82.show(i||0);return true}
+  if(a==='order83'||a==='random83'){begin(i,a==='random83');return true}
   if(!a.endsWith('81'))return false;
   if($('pad81')&&a!=='fav81'&&a!=='buddy81')stopAudio();
   if(a==='fav81'&&abc[i]){
@@ -111,7 +115,7 @@ const study81=(()=>{
    const id=houseId(),j=$('send78').disabled?4:3;
    stopAudio();notice(partnerVoice76.lines[id][j]);partnerVoice76.say(id,j)
   }else if(a==='free81')free();else if(a==='letters81')free(i);else if(a==='choose81')write(i);
-  else if(a==='weekGo81')startWeek();else if(a==='weekly81')weeklyPage();else if(a==='cabinet81')trophy82.show();
+  else if(a==='weekGo81')post83.startTask(i??0);else if(a==='weekly81')post83.themes();else if(a==='cabinet81')trophy82.show();
   else if(a==='smart81'){const ids=due(i);if(ids.length){selectSubject(i);start(track.stage,'review',ids)}}
   else if(a==='mapWrite81'){selectSubject(5);mapPanel()}
   else if(a==='readMap81')play63([subjects[subject],chapter68.titles(subject,g,S.hard,worldChoice)[stepChoice%6],'按出發冒險，開始挑戰。'],true);

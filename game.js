@@ -118,13 +118,14 @@ function loadGrade(n,write=true){
  S.miss=distinctMistakes(S.miss);S.tracks??=[];subjects.forEach((_,i)=>S.tracks[i]??=blankPath());S.gardens??=crew.map(()=>[]);S.drawings??=[];
  // A legacy purchase covered all five homes. Keep both ownership and placement.
  S.ownedDecor??=crew.map((_,i)=>[...new Set([...(S.decor||[]),...S.gardens[i]])]);
- initKit();house.init();initGrowth(S);journal.init();
+ initKit();house.init();post83.migrate(S,data.fullUnlock);initGrowth(S);journal.init();
  subject=S.subject||0;track=pathFor(subject);H=crew[S.hero];home();if(write)save();queueMicrotask(parentTimer.check);if(!document.getElementById("boot68"))setTimeout(launch74.welcome,0)
 }
 function selectSubject(i){
  subject=S.subject=i;track=pathFor(i);save();
 }
 function bar(){
+ if(!$('mail83').firstChild)$('mail83').innerHTML=pic83(4);
  drawFamilyButton();
  $('cash').innerHTML=icon('coin')+(S.coins+(b?.money||0));
  $('sound').innerHTML=icon(data.effects||data.music||data.voice||data.actorVoice?'sound':'silent');$('sound').setAttribute('aria-label','聲音設定');
@@ -134,7 +135,7 @@ function bar(){
  const options=b?[['home','回小屋','<img src="'+cabinArt(houseId())+'" alt="">'],['map','冒險地圖',icon('map')],['shop','商店',icon('shop')],['review','自由學習',icon('book')]]:[['team','冒險小隊',art(S.hero,S.form)],['shop','商店',icon('shop')],['rmEnter','恐龍小屋','<img src="'+cabinArt(houseId())+'" alt="">'],['review','自由學習',icon('book')]];
  $('nav').innerHTML=options.map(([id,n,p])=>'<button data-act="'+id+'">'+p+n+(id==='review'&&missed?'<em>'+missed+'</em>':'')+'</button>').join('');
  if(!b)return;
- $('stage').innerHTML='<strong>'+(b.mode==='quest'?(b.hard?'進階 ':'')+subjects[subject]+' '+stageName(b.stage):b.mode==='exam'?'十題小測驗':b.mode==='theme'?'每週挑戰':'複習練習')+'</strong><span class="steps">'+(b.mode==='quest'?Array.from({length:6},(_,i)=>'<i class="'+(i===b.stage%6?'now':track.stars[b.world*6+i]?'done':'')+'"></i>').join(''):Math.min(b.ids.length,b.at+1)+' / '+b.ids.length)+'</span>';
+ $('stage').innerHTML='<strong>'+(b.mode==='quest'?(b.hard?'進階 ':'')+subjects[subject]+' '+stageName(b.stage):b.mode==='exam'?'十題小測驗':b.mode==='theme'?'主題任務':'複習練習')+'</strong><span class="steps">'+(b.mode==='quest'?Array.from({length:6},(_,i)=>'<i class="'+(i===b.stage%6?'now':track.stars[b.world*6+i]?'done':'')+'"></i>').join(''):Math.min(b.ids.length,b.at+1)+' / '+b.ids.length)+'</span>';
 }
 function clearCombat(){
  stopRush77();
@@ -143,7 +144,7 @@ function clearCombat(){
 }
 function home(){
  if(data.actorVoice)partnerVoice76.load(houseId());
- clearCombat();b=q=null;bar();game.classList.add('atHome');game.dataset.world='home';
+ clearCombat();b=q=null;bar();post83.refresh();game.classList.add('atHome');game.dataset.world='home';
  game.style.backgroundImage='url('+homeScene(houseId())+')';
  let i=houseId(),c=cabinNames[i];themes66.sync();
  game.dataset.palace=String(i===5);
@@ -159,7 +160,7 @@ function home(){
  const completed=journal.values(journal.daily()).filter((n,i)=>n>=journal.targets[i]).length;
  const sign=document.querySelector('#home .sign'),row=document.createElement('div');
  row.className='bookDock';sign.before(row);
- row.innerHTML=action('vTasks',icon('star')+'任務<small>'+completed+'/3</small>',0)+action('vBooks',icon('book')+'收集冊',1);
+ row.innerHTML=action('vTasks',pic83(0)+'任務<small>'+completed+'/3</small>',0)+action('vBooks',pic83(5)+'收集冊',1);
  row.firstElementChild.after(sign);row.after(bubble);adventure73.coach(bubble)
 }
 function talk(){
@@ -351,7 +352,7 @@ function finish(){
  notes+=adventure73.finish(won)+study81.finish(won);
  b.money=0;b.finished=true;b.earned=earned;save();bar();queueMicrotask(parentTimer.check);
  const complete=b.stage===41&&won&&b.mode==='quest';
- const title=b.mode==='theme'?'本週挑戰完成':b.mode==='exam'?'小測驗 '+b.correct+' / 10':b.mode==='review'?'複習完成':!won?'挑戰未成功':complete?subjects[subject]+'全通關！':'關卡勝利！';
+ const title=b.mode==='theme'?'主題任務完成':b.mode==='exam'?'小測驗 '+b.correct+' / 10':b.mode==='review'?'複習完成':!won?'挑戰未成功':complete?subjects[subject]+'全通關！':'關卡勝利！';
  const reaction=won?3:4;
  panel(title,'<div class="result">'+(won&&b.mode==='quest'?'<div class="stars">'+starRow(stars)+'</div>':dressed(S.hero,S.form))+'<p>答對 '+b.correct+' 題　'+icon('coin')+' +'+earned+(b.hard&&b.mode==='quest'?'（已加倍）':'')+'</p>'+notes+'<p>'+(track.miss.length?'這科還有 '+track.miss.length+' 道錯題，隨時可以再練習。<br>':'')+partner()+'說「'+partnerVoice76.lines[houseId()][reaction]+'」'+'</p><div class="row">'+action('home','回小屋')+(!won?action('prepare58','去強化','','primary'):'')+(b.mode==='quest'?action('restart','再玩一次',b.stage):action('openMap','選擇關卡'))+(won&&b.mode==='quest'&&!complete?action('restart','下一關 ›',b.stage+1,'primary'):track.miss.length?action('practice','練習錯題','','primary'):'')+'</div></div>',true);
  if(b.mode==='quest')partnerVoice76.say(houseId(),reaction)
@@ -361,6 +362,7 @@ document.addEventListener('click',e=>{
  voiceReady=true;
  const a=el.dataset.act,i=+el.dataset.i;
  if(pop.open&&(a==='close'||a==='review')&&($('pad81')||pop.querySelector('[data-act=hear81]')))stopAudio();
+ if(!b&&post83.act(a,i))return;
  if(study81.act(a,i))return;
  if(launch74.act(a,i,el))return;
  if(a.startsWith('v'))return adventure73.click(a,i,el);

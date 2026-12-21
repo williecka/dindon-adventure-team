@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  if(window.top!==window.self)return;
- const $=q=>document.querySelector(q),server='https://dinodonislands.com',labels=['營運總覽','每日報告','回報與許願','學習分析','遊戲分析','題庫檢查'];
+ const $=q=>document.querySelector(q),server='https://dinodonislands.com',labels=['營運總覽','每日報告','回報與許願','學習分析','遊戲分析','題庫檢查','信件與活動'];
  const topics=['題目看不懂','答案可能有誤','圖文不符','朗讀或注音','太難','太簡單','操作或畫面','存檔問題','希望有新恐龍','希望有新家具','希望有新關卡','希望有新題型'];
  const grades=['中班','大班','小一','小二','小三','小四','小五','小六'],subjects=['英語','數學','邏輯','畫圖','自然','寫字'];
  let ticket='',popup,report,days=[],page=0,expiry,filter='all',seq=0,catalog;
@@ -14,7 +14,7 @@
  const grid=rows=>'<div class="grid">'+rows.map(([k,v])=>'<div class="card"><small>'+k+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>';
  const table=(name,head,rows)=>'<h2>'+name+'</h2><div class="panel"><table><thead><tr>'+head.split('/').map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+(rows.map(row=>'<tr>'+row.map(v=>'<td>'+(v??0)+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="8">沒有符合條件的紀錄。</td></tr>')+'</tbody></table></div>';
  function leave(reason=''){
-  ticket='';seq++;report=null;days=[];clearTimeout(expiry);$('#board').hidden=$('#logout').hidden=true;$('#login').hidden=false;$('#content').replaceChildren();$('dialog').close();$('dialog article').replaceChildren();msg(reason)
+  ticket='';draft83=null;seq++;report=null;days=[];clearTimeout(expiry);$('#board').hidden=$('#logout').hidden=true;$('#login').hidden=false;$('#content').replaceChildren();$('dialog').close();$('dialog article').replaceChildren();msg(reason)
  }
  async function api(a,body={}){
   const token=ticket,r=await fetch(server+'/quest/'+a,{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000),cache:'no-store',credentials:'omit',redirect:'error'});
@@ -47,9 +47,58 @@
   const sel=(k,opts)=>'<select id="'+k+'">'+opts.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select>';
   return '<div class="line">'+sel('g',grades)+sel('s',subjects)+sel('h',['一般','進階'])+btn('duplicates','檢查相似題')+'</div>'+table('待查核題目','課程/題號/作答/答對率/原因',rows)
  }
+ const prizes=['魔法故事書','彩珠算盤','智慧拼方','彩虹畫架','迷你森林','羽毛筆座','聖誕小樹','迎春花燈','月兔擺飾'];
+ const local83=t=>new Date(t+28800000).toISOString().slice(0,16);
+ const stamp83=t=>local83(t).replace('T',' ');
+ let draft83=null;
+ function compose83(){
+  const list=(a,first)=>'<option value="-1">'+first+'</option>'+a.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+  return '<section id="postForm"><h2>新增信件或節慶活動</h2><p>對象為所有雲端小孩檔案。起訖時間使用台灣時間，留空開始時間即可立即發送。</p>'+
+   '<label>主旨<input id="title83" maxlength="36" placeholder="例如　新年尋寶趣"></label><label>內文<textarea id="note83" rows="4" maxlength="600"></textarea></label>'+
+   '<div class="grid"><label>發送方式<select id="course83">'+list(subjects.map(s=>'主題任務 · '+s),'一般信件')+'</select></label><label>家具<select id="prop83">'+list(prizes,'不附家具')+'</select></label><label>金幣<input id="coins83" type="number" value="0" min="0" max="999"></label></div>'+
+   '<p id="rule83">每份小孩檔案可領一次，獎勵放入領取時的年級進度。</p><div class="grid"><label>開始時間<input type="datetime-local" id="starts83"></label><label>截止時間<input type="datetime-local" id="ends83" value="'+local83(Date.now()+14*86400000)+'"></label></div>'+
+   '<button data-a="preview83">預覽與確認</button><p id="error83" role="status"></p></section><h2>最近發送與排程</h2><div id="outbox83">讀取中…</div>'
+ }
+ async function history83(){
+  const el=$('#outbox83');if(!el)return;
+  const field=$('#course83');
+  field.onchange=()=>{const task=+field.value>=0;$('#coins83').disabled=task;
+   $('#rule83').textContent=task?'活動在信箱和主題任務中顯示。每個年級第一次完成五題，獲得家具與成就章。':'每份小孩檔案可領一次，獎勵放入領取時的年級進度。'};
+  try{
+   const {items}=await api('dispatches');if(!el.isConnected)return;
+   const now=Date.now();
+   el.innerHTML=table('發送紀錄','主旨/內容/開始與截止/狀態/管理',items.map(m=>[esc(m.title),esc(details83(m)),stamp83(m.starts)+'<br>'+stamp83(m.ends),m.disabled?'已下架':m.ends<=now?'已截止':m.starts>now?'已排程':'發送中',m.disabled||m.ends<=now?'':btn('revoke83','下架',m.id)]))
+  }catch{el.textContent='目前無法讀取發送紀錄。'}
+ }
+ function details83(m){
+  return (m.course>=0?subjects[m.course]+'主題任務':'一般信件')+(m.coins?' · '+m.coins+' 金幣':'')+(m.prop>=0?' · '+prizes[m.prop]:'')
+ }
+ function preview83(){
+  const field=id=>$('#'+id+'83').value.trim(),now=Date.now(),time=t=>Date.parse(t+':00+08:00');
+  const course=+field('course'),starts=field('starts')?time(field('starts')):now,ends=time(field('ends'));
+  const d={title:field('title'),note:field('note'),coins:course<0?+field('coins'):0,prop:+field('prop'),course,starts,ends};
+  const err=t=>$('#error83').textContent=t;
+  if(!d.title||!d.note)return err('請填寫主旨和內文。');
+  if(course>=0&&d.prop<0)return err('主題任務需要選擇一件家具。');
+  if(!Number.isInteger(d.coins)||d.coins<0||d.coins>999)return err('金幣請填 0 到 999 的整數。');
+  if(!(starts>=now-86400000&&starts<=now+366*86400000&&ends>Math.max(starts,now)&&ends<=starts+180*86400000))return err('請確認起訖時間，最長可發送 180 天。');
+  err('');draft83={...d,nonce:crypto.randomUUID().replaceAll('-','')};
+  $('dialog article').innerHTML='<h2>'+esc(d.title)+'</h2><p>'+esc(d.note)+'</p><b>'+esc(details83(d))+'</b><p>'+stamp83(starts)+' 至 '+stamp83(ends)+'（台灣時間）</p><p>發送對象為所有雲端小孩。下架後，已領獎勵仍會保留。</p>'+btn('send83',starts>now?'確認排程':'確認發送')+'<p id="sendError83"></p>';
+  $('dialog').showModal()
+ }
+ async function submit83(el){
+  if(!draft83||el.disabled)return;
+  el.disabled=true;$('#close').disabled=true;
+  const d=draft83;
+  try{
+   await api('dispatch',d);draft83=null;$('dialog').close();render();msg(d.starts>Date.now()?'已加入排程。':'已發送。')
+  }catch(e){if($('#sendError83'))$('#sendError83').textContent='尚未確認發送結果。可按原按鈕重試，系統會避免重複發送。';el.disabled=false}
+  finally{$('#close').disabled=false}
+ }
+
  function render(){
   const {totals:t,visits,daily:d,skills,heroes,spending}=report;
-  $('#days').hidden=page===1||page===2;
+  $('#days').hidden=page===1||page===2||page===6;
   $('.heading h1').textContent=labels[page];
   $('nav').innerHTML=labels.map((name,i)=>btn('page',name,i)).join('');
   $('nav').children[page].className='on';
@@ -58,8 +107,8 @@
    daily,inbox,
    ()=>table('作答表現','課程/作答/答對率/平均秒數/重聽次數',skills.map(x=>[title(x)+(x.kind===5?' 複習':''),x.n,pct(x.ok,x.n),Math.round(x.seconds/x.n),x.repeats]))+stages(report.stages),
    ()=>table('夥伴出動','恐龍/型態/次數',heroes.map(x=>[['沃特','梅透','伍迪','厄提','法亞'][x.hero],['蛋','恐龍','交通工具','機甲','五龍王'][x.form],x.n]))+table('商店消費','項目/次數/金幣',spending.map(x=>[(['裝備','升級','進化','小屋','果露'][x.type]||'其他')+' #'+x.item,x.n,x.spent])),
-   quality];
-  $('#content').innerHTML=views[page]();
+   quality,compose83];
+  $('#content').innerHTML=views[page]();if(page===6)history83();
   if($('#day'))$('#day').onchange=e=>{const v=+e.target.value;$('#content').innerHTML=daily(v);$('#day').onchange=e.target.onchange}
  }
  async function load(){
@@ -81,12 +130,15 @@
   popup=null;ticket=e.data.token;expiry=setTimeout(()=>leave('請重新登入。'),1800000);await load()
  }));
  $('#logout').onclick=safe(async()=>{try{await api('endAdmin')}finally{leave()}});
- $('#close').onclick=()=>$('dialog').close();$('dialog').onclose=()=>$('dialog article').replaceChildren();
+ $('#close').onclick=()=>$('dialog').close();$('dialog').onclose=()=>{draft83=null;$('dialog article').replaceChildren()};$('dialog').oncancel=e=>{if($('#close').disabled)e.preventDefault()};
  $('#reload').onclick=$('#days').onchange=safe(load);
  window.addEventListener('pagehide',()=>leave());
  document.addEventListener('click',safe(async e=>{
   const el=e.target.closest('[data-a]');if(!el||!ticket||!report)return;
   const a=el.dataset.a,i=+el.dataset.i,x=report.feedback[i];
+  if(a==='preview83')return preview83();
+  if(a==='send83')return submit83(el);
+  if(a==='revoke83'){if(confirm('確定下架「'+el.closest('tr').cells[0].textContent+'」？已領獎勵仍會保留。')){await api('unpublish',{id:i});await history83();msg('已下架。')}return}
   if(a==='page'){page=i;return render()}
   if(a==='filter'){filter=i;return render()}
   if(a==='resolve'){await api('resolve',{id:x.id,closed:+!x.closed});return load()}

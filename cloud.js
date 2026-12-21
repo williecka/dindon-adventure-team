@@ -28,6 +28,19 @@ window.startQuestSync=function(){
  let canTest=false,checkpoint=false,removing=null;
  const lock=()=>insight73.clear();
  const api=call;
+ async function claim83(id){
+  if(!active||!ticket||blocked||switching||b)throw {code:409};
+  const who=active;switching=true;const prior=game.inert;game.inert=true;pop.inert=true;
+  try{
+   persistPlayer(data);await flush();
+   if(dirty||blocked||active!==who||!ticket)throw {code:409};
+   const r=await call('mailClaim',{slot:who.slot,revision:who.revision,id});
+   if(active!==who||r.revision!==who.revision+1||dirty)throw {code:409};
+   const next=decode(r.snapshot);
+   Object.assign(who,r);data=next;loadGrade(data.grade,false);
+   rememberTime(who.slot,r.updated);paint('已同步到雲端')
+  }finally{switching=false;game.inert=prior;pop.inert=false}
+ }
  const draftKey=slot=>'quest-draft-'+account+'-'+slot;
  const dateFormat=new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
  const syncTime=value=>value?dateFormat.format(value):'尚未同步';
@@ -263,5 +276,5 @@ window.startQuestSync=function(){
    restoring=false;game.inert=false;ready68()
   }))
  }
- return {api,lock,kid(slot){return players.find(p=>p.slot===slot)?.nickname||'小隊員'},get identity(){return account},get admin(){return canTest&&!!ticket},checkpoint(){checkpoint=true},get restoring(){return restoring},changed,render,panelCloud,get canChange(){return !!ticket&&!blocked&&!switching},get signedIn(){return !!ticket},get current(){return active},profileChanged(){}}
+ return {api,claim83,lock,kid(slot){return players.find(p=>p.slot===slot)?.nickname||'小隊員'},get identity(){return account},get admin(){return canTest&&!!ticket},checkpoint(){checkpoint=true},get restoring(){return restoring},changed,render,panelCloud,get canChange(){return !!ticket&&!blocked&&!switching},get signedIn(){return !!ticket},get current(){return active},profileChanged(){}}
 };

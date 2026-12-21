@@ -8,15 +8,16 @@ const launch74=(()=>{
  }
  const tile=(a,img,name,caption,k)=>action(a,'<span>'+img+'</span><span><b>'+name+'</b><small>'+caption+'</small></span><em>›</em>',k,'tile74');
  function menu(tasks){
-  const tile81=()=>icon('map');
+  const tile81=()=>pic83(1);
   const count=journal.values(journal.daily()).filter((n,i)=>n>=journal.targets[i]).length;
   const left=6-[0,1,2,3,4,5].filter(adventure73.done).length;
   const score=tasks?null:trophy82.summary();
-  const content=tasks?((left?tile('vGuide',art(0,1),'新手任務','跟沃特出發 · 已完成 '+(6-left)+' / 6',0):'')+tile('weekly81',tile81(),'每週主題',study81.topics[study81.topic()]+' · '+study81.weekly()+'/5',0)+tile('bookPage',icon('star'),'每日任務','今天已完成 '+count+' / 3',0)):
-   tile('bookPage',icon('book'),'怪物圖鑑','已發現 '+S.album.filter(Boolean).length+' / '+S.album.length,1)+tile('vDex',art(S.hero,1),'恐龍圖鑑','全型態試穿與招式預覽',0)+tile('cabinet81',icon('star'),'成就','已收集 '+score.count+' / '+score.total+' · '+score.points+' 點',0);
+  const content=tasks?((left?tile('vGuide',pic83(6),'新手任務','跟沃特出發 · 已完成 '+(6-left)+' / 6',0):'')+tile('weekly81',tile81(),'主題任務','完成挑戰，收集家具',0)+tile('bookPage',pic83(2),'每日任務','今天已完成 '+count+' / 3',0)):
+   tile('bookPage',pic83(7),'怪物圖鑑','已發現 '+S.album.filter(Boolean).length+' / '+S.album.length,1)+tile('vDex',art(S.hero,1),'恐龍圖鑑','全型態試穿與招式預覽',0)+tile('cabinet81',pic83(3),'成就','已收集 '+score.count+' / '+score.total+' · '+score.points+' 點',0);
   panel(tasks?'任務':'收集冊','<div class="menu74">'+content+'</div>'+action('close','回小屋'))
  }
  const updates=[
+ ['8.3','主題任務和小隊信箱','打開任務，選擇喜歡的主題，第一次完成五題可拿到家具和成就章。節慶任務會在活動期間開放。','收集冊新增分階段學習成就和連續挑戰。自由練字本可選依序練習或隨機練習。','使用雲端小孩檔案就能收信。金幣旁的信封出現驚嘆號時，記得看看信箱！'],
  ['8.2','一起收集成就章！','自由學習有獨立的自由練字本。錯題練習、學習報告、統計與隱私也都在這裡。','每週主題完成五題可獲得成就章。在收集冊看成就點數和獲得日期。','商店的小屋裝飾會先列未購買的家具，買過的可以按原價賣回。布置與擴建請到恐龍小屋。','戰鬥統一使用標準強度。一般和進階仍可切換題目難度。'],
  ['8.1','一起練字，收集學習星！','到自由學習選自由練字本，不用打怪也能一筆筆寫。手指不小心離開，可以從橘點接著寫。','任務新增每週主題。','自由學習會安排錯題再練，家長能看到需要多練的題型和字。筆跡不會存檔。'],
  ['7.9','跟著筆順，一筆一筆寫！','寫字格變大了！按「筆順」看示範，按「停止」就能接著寫。','中班、大班從綠點開始，沿紅線跟著箭頭描。紅線沒換時，只要再試這一筆。小一以上看完示範，在空格裡自己寫。'],
@@ -94,7 +95,7 @@ const launch74=(()=>{
  async function send(i,go){
   const d=draft;if(!d||d.busy)return;
   if(!go&&i===0)return editor(d);
-  const text='v8.2 · '+grades[d.g]+' · '+subjects[d.s]+' '+stageName(d.stage)+' '+(d.hard?'進階':'一般')+' '+d.qid+' · '+d.topics[d.category]+'\n'+d.note;
+  const text='v8.3 · '+grades[d.g]+' · '+subjects[d.s]+' '+stageName(d.stage)+' '+(d.hard?'進階':'一般')+' '+d.qid+' · '+d.topics[d.category]+'\n'+d.note;
   const signed=syncAgent?.signedIn;
   if(!go)return panel('確認回報','<div class="report74"><p class="message74">'+escapeName(text)+'</p>'+(d.photo?'<img src="'+d.photo+'" alt="附圖">':'')+'<p>'+(signed?'只有管理員能查看內容。保留最多 90 天。':'需要登入家長 Google 帳號才能上傳。可先複製文字，附圖不會傳送。')+'</p></div><div class="bottomActions">'+action('vReason','繼續編輯',0)+action('vSend',signed?'確認送出':'複製文字',0,'primary')+'</div>');
   if(!signed){await navigator.clipboard.writeText(text);return notice('已複製文字。')}

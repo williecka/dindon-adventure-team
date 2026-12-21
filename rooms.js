@@ -10,6 +10,7 @@ const house=(()=>{
   return flip?dims.reverse():dims
  };
  const picture=i=>{
+  if(i>=100&&i<109)return '<svg class="prop" viewBox="0 0 100 100" role="img" aria-label="'+post83.gifts[i-100]+'"><image width="100" height="100" href="'+art83[i-91]+'"/></svg>';
   if(i===99)return '<svg class="prop" viewBox="0 0 100 100" role="img" aria-label="星月夜燈"><image width="100" height="100" href="'+moon82+'"/></svg>';
   if(i>=16)return badge(Math.floor((i-16)/5),(i-16)%5);
   const row=i>>2,cut=[0,322,630,933,1254],y=cut[row],x=[0,317,632,939,1254][i%4];
@@ -62,7 +63,7 @@ const house=(()=>{
   }
  }
  function open(store=false){
-  shop=store;stock=false;category=0;confirming=draft=null;scroll=0;zoom=false;focus=houseId();
+  shop=store;stock=false;category=-1;confirming=draft=null;scroll=0;zoom=false;focus=-1;
   
   render()
  }
@@ -98,7 +99,7 @@ const house=(()=>{
     <div class="placeRow">${action('rmCancel','取消')}${S.house.placed[id]>=0?action('rmStore','收起',id):''}${base(id)===4&&S.house.placed[id]>=0&&S.house.films?.some(Boolean)?action('rmCinema','播放'):''}${action('rmPlace','放這裡','','primary').replace('<button',ok?'<button':'<button disabled')}</div></div>`
  }
  const base=id=>id<goods.length?id:S.house.copies[id-goods.length];
- const labelOf=id=>base(id)===99?'星月夜燈':goods[base(id)];
+ const labelOf=id=>base(id)===99?'星月夜燈':base(id)>=100?post83.gifts[base(id)-100]:goods[base(id)];
  const spanOf=(i,turn)=>span(base(i),turn);
  const priceOf=i=>i<16?costs[i]:prices[(i-16)%5];
  function card(id){
@@ -118,9 +119,10 @@ const house=(()=>{
   return '<div class="furnCard">'+picture(kind)+'<b>'+goods[kind]+'</b><small>'+span(kind).join(' × ')+' 格'+(count?' · '+count+' 件':'')+'</small>'+buy+(count?action('rmSell','賣回 '+icon('coin')+price,kind):'')+'</div>'
  }
  function catalog(tabs,note,restore){
-  const kinds=groups.map((name,k)=>action('rmKind',name,k,k===category?'selected':'')).join('');
-  const ids=category===0?[0,1,2,3,13,15,12]:category===1?[4,5,6,7,11,14]:[8,9,10,...prices.map((_,k)=>16+focus*5+k)];
-  const filter=category===2?'<div class="decorTabs">'+decor.map((_,i)=>action('rmFilter',zoneName(i),i,i===focus?'selected':'')).join('')+'</div>':'';
+  const kinds=['全部',...groups].map((name,k)=>action('rmKind',name,k-1,k-1===category?'selected':'')).join('');
+  const types=[[0,1,2,3,13,15,12],[4,5,6,7,11,14],[8,9,10,...goods.slice(16).map((_,k)=>k+16)]];
+  const ids=(category<0?types.flat():types[category]).filter(k=>focus<0||k>=16&&Math.floor((k-16)/5)===focus);
+  const filter=category===2||category<0?'<div class="decorTabs">'+['全部',...decor.map((_,i)=>zoneName(i))].map((t,i)=>action('rmFilter',t,i-1,i-1===focus?'selected':'')).join('')+'</div>':'';
   const sections=['未購買','已購買'].map((title,k)=>{
    const list=ids.filter(i=>Number(owned(i).length>0)===k);
    return '<h3>'+title+' · '+list.length+'</h3>'+(list.length?'<div class="roomCards">'+list.map(product).join('')+'</div>':'<p>'+(k?'還沒有買過這類物品。':'這一類都收集到了！')+'</p>')
@@ -231,9 +233,9 @@ const house=(()=>{
  }
  function act(a,i){
   if(a==='rmEnter'){insight73.record(7);return open()}
-  if(a==='rmToggle'){shop=!shop;draft=null;stock=false;return render()}
-  if(a==='rmFilter'){focus=i;return render('',pop.scrollTop,true)}
-  if(a==='rmKind'){category=i;return render('',pop.scrollTop,true)}
+  if(a==='rmToggle'){shop=!shop;category=focus=-1;draft=null;stock=false;return render()}
+  if(a==='rmFilter'){focus=i;return render()}
+  if(a==='rmKind'){category=i;focus=-1;return render()}
   if(a==='rmStock'){stock=!stock;render();if(stock)pop.querySelector('.roomCards')?.scrollIntoView({block:'nearest'});return}
   if(a==='rmZoom'){zoom=!zoom;render('',pop.scrollTop);if(draft)centerView();return}
   if(a==='rmGallery')return draft?notice('請先放好家具或取消。'):gallery();

@@ -129,7 +129,7 @@ const testContent=new Map([
    }
   })
  }],
- ['house',state=>house.unlockItems(state)],
+ ['house',state=>{house.unlockItems(state);post83.migrate(state,true)}],
  ['newcomer',state=>{
   state.tasks73=63;
   const room=state.house;

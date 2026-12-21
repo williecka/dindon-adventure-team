@@ -126,7 +126,7 @@ const adventure73=(()=>{
   if(a==='vDex')return dex();
   if(a==='vDino'){
    const stage=pop.querySelector('.forms73 .selected')?.dataset.i;
-   return dex(i,stage?Number(stage)%10:el?.classList.contains('mini73')?candidate?.n||1:1)
+   return dex(i,stage?Number(stage)%10:el?.classList.contains('fromTeam83')?candidate?.n||1:1)
   }
   if(a==='vForm')return dex(Math.floor(i/10),i%10);
   if(a==='vEquip75'){
