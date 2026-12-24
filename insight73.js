@@ -1,6 +1,6 @@
 'use strict';
 const insight73=(()=>{
- const version=86;
+ const version=87;
  const topics=['題目看不懂','答案可能有誤','圖文不符','朗讀或注音','太難','太簡單','操作或畫面','存檔問題','希望有新恐龍','希望有新家具','希望有新關卡','希望有新題型'];
  const nonce=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('');
  let pending=[],sending=false,session='',sequence=0;

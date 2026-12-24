@@ -6,8 +6,8 @@ const reward86=(()=>{
   {name:'探險披風',goal:40,form:1,text:'五隻恐龍各有一件元素披風，走動時會輕輕飄起。'},
   {name:'小小探險家',goal:80,form:1,text:'戴上探險帽，和五隻恐龍一起出發找寶藏！'},
   {name:'五行水族箱',goal:150,f:1,size:[2,1],cost:60,text:'換一隻恐龍，水景也會變色。用手指在魚缸上滑動，帶小魚一起游。'},
-  {name:'晶核武器',goal:250,form:2,text:'水炮、螺旋鑽、龍爪、龍牙鏟和鳳凰翼。穿戴交通工具的專屬裝備時顯示。'},
-  {name:'曙光裝甲',goal:350,form:3,text:'五款機甲換上象牙白與金色戰甲。穿戴專屬裝備時，武器也會跟著變化。'},
+  {name:'晶核武器',goal:250,form:2,text:'鯨鯊、飛碟、螳螂、巨龜、鳳凰。穿戴交通工具專屬裝備，就能變身！'},
+  {name:'曙光裝甲',goal:350,form:3,text:'日輪升起，五位曙光騎士披上元素披風。穿戴武器，召喚雙重光矛！'},
   {name:'日冕王者',goal:450,form:4,text:'五龍擎天王展開金色翼甲。裝上擎天劍，看看深藍大劍上的五行寶石！'},
   {name:'七島浮雕地圖',goal:0,f:2,size:[2,2],cost:70,text:'打敗七區的首領，和夥伴在地圖上重溫冒險。'},
   {name:'六科小書櫃',goal:0,f:3,size:[2,1],cost:45,text:'六科各達成第一階成就，每科在任一年級答對 10 題。'}
@@ -80,6 +80,7 @@ const reward86=(()=>{
   let body='<section class="rewards86 detail86"><div class="bank86"><strong>'+v.name+'</strong><span>'+req(v,r)+(v.goal?'　已累積 '+r.points+' 點':'')+'</span></div>';
   if(v.form&&v.form!==4)body+='<div class="heroes86">'+crew.map((c,j)=>btn('hero','<img src="'+asset(j,1)+'" alt="">'+c[1],j,j===hero?'selected':'')).join('')+'</div>';
   body+='<div class="preview86" style="background-image:url('+homeScene(v.form===4?5:hero)+')">'+preview(i,trial)+'</div>';
+  if((i===4||i===5)&&trial&&data.motion)body+=action('cast87','▶ '+titles87[i-4][hero],i,'legendPlay');
   if(v.form)body+='<div class="row">'+btn('try','原造型',0,trial?'':'selected')+btn('try','試穿',1,trial?'selected':'')+(v.form>=3?btn('gear',showing?'卸下武器':'裝上武器'):'')+'</div>';
   if(v.form===2&&got&&!need&&!trigger&&!worn(specialty(hero,2)))body+=btn('kit','去穿戴'+vehicleNames[hero]);
   body+='<p>'+v.text+'</p>';
@@ -118,6 +119,16 @@ const reward86=(()=>{
   home();sound();detail(i,msg)
  }
  function act(a,i){
+  if(a==='cast87'&&chosen===i&&trial&&data.motion){
+   const box=pop.querySelector('.preview86'),n=goods[i].form;
+   box.classList.add('casting87');
+   let cv=box.querySelector('canvas');
+   if(!cv){cv=document.createElement('canvas');cv.width=760;cv.height=380;box.append(cv)}
+   cast74(cv,hero,n,i===4||showing,1850,[231,205,581,205],()=>pop.open,titles87[i-4][hero]);
+   const stamp=cv.stamp;
+   setTimeout(()=>{if(cv.stamp===stamp){box.classList.remove('casting87');cv.remove()}},1900);
+   return true
+  }
   if(!a.endsWith('86'))return false;
   switch(a){
    case 'awShop86':open(i);break;

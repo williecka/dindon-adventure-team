@@ -11,7 +11,13 @@ const cells77=[
  [[20,1242,261,250],[290,1277,374,180],[668,1239,343,269]]
 ];
 const spiritCells77=[[0,21,603,350],[620,20,634,356],[0,396,617,399],[620,424,634,360],[0,819,632,393]];
-function cast74(cv,k,n,armed,ms,box,alive=()=>true){
+const titles87=[['鯨鯊雙潮炮','飛碟雙雷鑽','螳螂翠刃夾','晶龜裂地波','鳳凰流星翼'],['日輪海嘯','日輪雷暴','日輪森之爪','日輪山崩','日輪焰翼斬']];
+function legend87(i,n,on,wear=data.prizes86?.wear||[]){
+ return n===2&&on&&wear.includes(4)?titles87[0][i]:n===3&&wear.includes(5)?titles87[1][i]:''
+}
+let sun87,wing87,spear87;
+function cast74(cv,k,n,armed,ms,box,alive=()=>true,exclusive=box&&legend87(k,n,armed)){
+ if(exclusive){sun87??=paint77(dawn86[6]);wing87??=paint77(core86[6]);spear87??=paint77(armed86[6]);cv.dataset.legend=exclusive}
  score77(k,n,armed,ms,!!box);
  const c=cv.getContext('2d'),start=performance.now(),stamp=cv.stamp=Symbol(),royal=n===4;
  const [x,y,u,v]=box||[300,204,619,202],angle=Math.atan2(v-y,u-x),unit=Math.hypot(u-x,v-y)/390;
@@ -227,6 +233,58 @@ function cast74(cv,k,n,armed,ms,box,alive=()=>true){
    streak(x,y,theta,(1-p)*(16+j%6*10),2+j%4,highlights[id],a)
   }
  }
+ // Collectible casts share the combat coordinate system and impact frame.
+ function legend(t){
+  const mech=n===3,p=span(t,.185,.565),travel=390*p;
+  const crest=(img,x,y,r,size,a)=>image(img,[0,0,img.naturalWidth,img.naturalHeight],x,y,r,size,size,a);
+  const shine=windowAt(t,.025,.68,.13);
+  crest(mech?sun87:wing87,12,0,mech?t*4:0,(mech?198:112)*out(t*5),shine);
+  if(mech){
+   const radius=armed?96:65;
+   // Converging sun lances bank toward the impact point.
+   for(const s of [-1,1]){
+    const arc=radius*sin(p*pi)*s,theta=Math.atan2(radius*pi*cos(p*pi)*s,390);
+    streak(travel,arc,theta,135,19,highlights[k],shine);
+    crest(spear87,travel,arc,theta+pi/2,armed?83:54,windowAt(t,.18,.62))
+   }
+   crest(sun87,390,0,-t*5,240*out(span(t,.34,.72)),windowAt(t,.34,.97,.14))
+  }
+  if(k===0){
+   for(const s of [-1,1])lance(t,s*(mech?52:25),mech?55:36,12);
+   for(let j=0;j<4;j++)shoot(t,j*.026,(j%2?-1:1)*42,48,0,2)
+  }else if(k===1){
+   for(const s of [-1,1])for(let i=0;i<14;i++){
+    const f=i*p/13,phase=15*f-25*t,x=f*390,y=s*sin(phase)*(18+30*sin(f*pi));
+    fx(1,x,y,s*cos(phase)*.7,85,26,shine*(.37+.63*i/13))
+   }
+   shoot(t,0,0,mech?210:138)
+  }else if(k===2){
+   for(const s of [-1,1]){
+    shoot(t,0,80*s,105,0);sweep(t,0,s);
+    for(let j=1;j<10;j++)fx(1,39*j,s*78*sin(j*pi/10),s*cos(j*pi/10),76,31,windowAt(t,j*.033,.68))
+   }
+  }else if(k===3){
+   quake(t,true);
+   for(let j=0;j<6;j++){
+    const z=span(t,.16+j*.047,.35+j*.047);
+    fx(1,60+j*63,86-70*z,-1.18,175*z,78,windowAt(t,.15+j*.047,.8,.12))
+   }
+   shoot(t,0,-99,137,0)
+  }else{
+   for(const s of [-1,1]){
+    for(let j=0;j<6;j++)fx(1,travel-17*j,s*(19+j*12)*sin(pi*p),-s*(.23+j*.11),132-j*9,44,windowAt(t,.16,.61));
+    sweep(t,.02,s)
+   }
+   lance(t,0,54)
+  }
+  if(!mech)crest(wing87,travel,0,0,72,windowAt(t,.17,.59));
+  const hit=span(t,.55,.9);
+  for(let j=0;j<12;j++){
+   const a=j*pi/6+t*.5,d=out(hit)*149;
+   streak(390+d*cos(a),d*sin(a),a,50,8,'#ffc254',sin(hit*pi))
+  }
+ }
+
  function frame(now){
   if(cv.stamp!==stamp||!cv.isConnected||!alive())return;
   const t=clamp((now-start)/ms);
@@ -243,7 +301,7 @@ function cast74(cv,k,n,armed,ms,box,alive=()=>true){
    const dx=(t*950+101*j)%458,dy=(j%2?1:-1)*(47+(j*47)%55);
    streak(dx,dy,0,29+3*j,1.3,highlights[row],.47*windowAt(t,.19,.61))
   }
-  [null,basic,machine,robot,king][n](t);
+  if(exclusive)legend(t);else [null,basic,machine,robot,king][n](t);
   impact(t);
   c.restore();requestAnimationFrame(frame)
  }

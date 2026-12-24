@@ -69,9 +69,21 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    assert(res.draws>100&&res.done&&names.has(res.title));assert.equal(res.title,res.skill)
   }
  }
+ const unique87=new Set();
+ await ev("data.prizes86={claimed:[],wear:[4,5]};Promise.all([sun87=paint77(dawn86[6]),wing87=paint77(core86[6]),spear87=paint77(armed86[6])].map(img=>img.decode()))");
+ for(const n of [2,3])for(const i of [0,1,2,3,4])for(const on of [false,true]){
+  const r=await p.evaluate(([i,n,on])=>{
+   home();S.hero=i;H=crew[i];S.form=n;S.kit[specialty()]=on?2:1;start(0);
+   const result=playFrames(()=>answer(q.choices.indexOf(q.a)));
+   return {...result,title:$('heroAction').textContent,done:!$('fx').querySelector('canvas')}
+  },[i,n,on]);
+  assert(r.done&&r.draws>100);
+  if(n===2&&!on)assert(names.has(r.title));else{assert(!names.has(r.title));unique87.add(r.hash)}
+ }
+ assert.equal(unique87.size,15);
  await ev('home();data.motion=false;start(0);answer(q.choices.indexOf(q.a))');
  assert(await ev("!flight&&!$('fx').querySelector('canvas')"));
- console.log('40 moves, distinct titles & trajectories, 40 combat casts, 4 sizes, no preview writes, motion off OK.');
+ console.log('15 legendary variants, 40 moves, distinct titles & trajectories, 40 combat casts, 4 sizes, no preview writes, motion off OK.');
 assert.deepEqual(errors,[])
 }finally{await br.close()}})().catch(e=>{console.error(e);process.exitCode=1})
 

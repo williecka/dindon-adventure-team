@@ -14,7 +14,7 @@ const moves76=[
  [['飛火三羽','雙焰迴旋'],['流星火雨','鳳翼俯衝'],['烈焰翼斬','鳳凰十字斬'],['金龍破曉・焰','擎天龍王斬・焰']]
 ];
 const moveName=(i,n,on)=>moves76[i][n-1][Number(!!on)];
-const activeSkill=()=>moveName(S.hero,S.form,worn(specialty()));
+const activeSkill=()=>legend87(S.hero,S.form,worn(specialty()))||moveName(S.hero,S.form,worn(specialty()));
 const worn=(id)=>S.kit[id]===2;
 const dinoNames=['湧泉波紋鎧','金角星鑽鎧','翠葉幸運鎧','琥珀岩盾鎧','焰羽鳳凰鎧'];
 const vehicleNames=['海龍浪潮炮','星環螺旋鑽','翠藤龍爪','琥珀龍牙鏟','赤焰鳳凰翼'];
