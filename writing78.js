@@ -136,7 +136,7 @@ const writing78=(()=>{
    '<div id="result78" role="status"></div></div>';
   const pad=$('ink78'),ctx=pad.getContext('2d'),message=root.querySelector('.hint78'),title=root.querySelector('.prompt78 span');
   const demoBtn=$('demo79'),undo=$('undo78'),wipe=$('wipe78'),send=$('send78');
-  if(free){send.textContent='下一字';root.querySelector('[data-act=say]').removeAttribute('data-act');root.querySelector('.prompt78 button').onclick=()=>speak(t,true)}
+  if(free){root.querySelector('[data-act=say]').removeAttribute('data-act');root.querySelector('.prompt78 button').onclick=()=>speak(t,true)}
   title.textContent=t.meaning;mark64(title);mark64(root.querySelector('.ribbon'));
   const stroke=(points,color,width)=>{
    if(!points.length)return;
@@ -226,6 +226,7 @@ const writing78=(()=>{
   }
   function show(){
    const c=symbol();
+   if(free)send.textContent=pos+1<t.a.length?'下一位':/^\d+$/.test(t.a)?'下一個':'下一字';
    pad.className=/[A-Za-z]/.test(c)?'latin78':'square78';
    pad.setAttribute('aria-label',(trace?'描寫':'書寫')+c);
    const spell=root.querySelector('.spell78');
@@ -286,7 +287,10 @@ const writing78=(()=>{
   send.onclick=()=>{
    if(locked||send.disabled||pointer!==null)return;
    cancel();
-   if(free)return freeDone();
+   if(free){
+    if(pos+1===t.a.length)return freeDone();
+    pos++;lines=[];partial=[];misses=0;reminder='';show();return
+   }
    const result=trace?{ok:lines.length===guide().length,score:100}:pen78.grade(symbol(),lines,false,t.expert);
    if(!result.ok&&attempt++===0){
     study81.trace(symbol(),true);lines=[];refresh('再看「'+symbol()+'」');play63(['再試一次']);return

@@ -17,9 +17,12 @@ const study81=(()=>{
  }
  const tones={'ˉ':'一聲','ˊ':'二聲','ˇ':'三聲','ˋ':'四聲','˙':'輕聲'};
  const range=(a,n)=>Array.from({length:n},(_,i)=>a+i);
- const pages=[[...range(0,37),103,89,90,91,92],range(37,26),range(63,26),range(93,10)];
+ // Append multi-digit entries after the saved glyph IDs (including first tone).
+ const more=range(10,91).map(String),first=abc.length;
+ abc.push(...more);
+ const pages=[[...range(0,37),103,89,90,91,92],range(37,26),range(63,26),[...range(93,10),...range(first,more.length)]];
  const options=['注音','大寫','小寫','數字'];
- const digits='零一二三四五六七八九';
+
  let deck=[],shuffle=false;
  function begin(page,random){
   if(!pages[page])return;
@@ -36,7 +39,7 @@ const study81=(()=>{
    '<section class="tones85"><h3>聲調</h3><div>'+pages[0].slice(37).map(key).join('')+'</div><small>一聲通常不標，這裡可以練習短橫。</small></section>';
   notebook75(3,'<div class="free81">'+(favorites().length?'<div class="again81">想再練 '+favorites().map(key).join('')+'</div>':'')+(focus.length?'<div class="again81">今天重描 '+focus.map(([i])=>key(+i)).join('')+'</div>':'')+
     '<div class="tabs">'+options.map((t,i)=>action('letters81',t,i,page===i?'selected':'')).join('')+'</div>'+
-    '<p>跟著箭頭寫，練習不扣血。</p>'+content+'</div>',action('order83','依序練習',page,'primary')+action('random83','隨機練習',page))
+    '<p>一起來練習，跟著箭頭寫。</p>'+content+'</div>',action('order83','依序練習',page,'primary')+action('random83','隨機練習',page))
  }
  function write(i,running=false){
   if(!running){deck=[];shuffle=false}
@@ -44,9 +47,9 @@ const study81=(()=>{
   stopAudio();
   const c=abc[i],page=pages.findIndex(ids=>ids.includes(i)),hint=tones[c]||options[page];
   panel('自由練字本　'+c,'<div id="pad81"></div><div class="row">'+action('free81','選字',page)+action('fav81',favorites().includes(i)?'取消收藏':'想再練',i)+action('buddy81',partner()+'陪我')+'</div>');
-  const before=S.trace81?.[i]?.[0]||0,cue=page===3?digits[Number(c)]:i<37?writing78.cue[c]:null;
+  const before=S.trace81?.[i]?.[0]||0,cue=page===3?number64(Number(c)):i<37?writing78.cue[c]:null;
   writing78.open({a:c,prompt:c,meaning:hint,label:'跟著紅線寫',voice:[cue||(/[a-z]/i.test(c)?c.toUpperCase():hint)]},$('pad81'),()=>{
-   const v=S.trace81[i];if(v&&v[0]===before)v[0]=0;
+   const v=S.trace81?.[i];if(v&&v[0]===before)v[0]=0;
    save();if(!running){const ids=pages[page];return write(ids[(ids.indexOf(i)+1)%ids.length])}
    if(deck.length)return write(deck.shift(),true);
    free(page);notice('這一組練完了！')
