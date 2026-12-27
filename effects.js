@@ -58,10 +58,19 @@ function animateTurn({hit,shatter,loss,bonus,reduced,revived,skill,drain,effect}
  };
  // Borrowed skills retain the current opponent instead of swapping its body.
  if(frames&&b.world<6&&(retaliation?skill===bossArts[b.world].name&&(!hit||b.world===0||b.world===3):shatter)){
-  const ready=boss411.prepare(b.world).map(e=>e.loaded);
-  Promise.race([Promise.all(ready),new Promise(resolve=>setTimeout(resolve,550))]).then(()=>{
-   if(token===fxToken&&!boss411.battle(b.world,!retaliation,token,impact,done))standard()
-  })
+  const assets=boss411.prepare(b.world);
+  const begin=()=>{
+   if(token!==fxToken)return;
+   report(retaliation?skill:activeSkill(),retaliation);
+   if(!boss411.battle(b.world,!retaliation,token,impact,done))standard()
+  };
+  if(assets.every(e=>e.ready))begin();
+  else{
+   report('招式準備中…',retaliation);
+   let timer;
+   const limit=new Promise(resolve=>{timer=setTimeout(resolve,5000)});
+   Promise.race([Promise.all(assets.map(e=>e.loaded)),limit]).then(()=>{clearTimeout(timer);begin()})
+  }
  }else standard()
  }
  const finishTurn=()=>{flight=false;nextButton.disabled=false;if(!pop.open)nextButton.focus({preventScroll:true})};
