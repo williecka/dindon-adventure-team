@@ -11,7 +11,7 @@ function elementMessage(ok,healed,reduced){
  return ''
 }
 // A turn may contain two sequential casts. A new screen cancels the previous turn.
-function animateTurn({hit,loss,bonus,reduced,revived,skill,drain,effect}){
+function animateTurn({hit,shatter,loss,bonus,reduced,revived,skill,drain,effect}){
  const token=++fxToken,root=$('fx'),back=loss||reduced;
  const nextButton=$('question').querySelector('[data-act=continue]');
  const frames=data.motion?1:0;
@@ -29,14 +29,13 @@ function animateTurn({hit,loss,bonus,reduced,revived,skill,drain,effect}){
  }
  const update=()=>{
  $('hero').querySelector('.heroBar').outerHTML=lifeBar(b.hp,b.max,true);
- const bar=$('enemy').querySelector('.meter div');bar.firstChild.style.width=b.mp/b.total*100+'%';bar.lastChild.textContent=b.mp+' / '+b.total
+ const bar=$('enemy').querySelector('.meter div');bar.parentElement.setAttribute('aria-label','體力 '+b.mp+' / '+b.total);bar.firstChild.style.width=b.mp/b.total*100+'%';bar.lastChild.textContent=b.mp+' / '+b.total
  };
- function cast(retaliation){
+ function cast(retaliation,done){
  const source=retaliation?'enemy':'hero',target=retaliation?'hero':'enemy';
- $(source).classList.remove('ouch');$(source).classList.add('attack');
+ $(source).classList.remove('ouch');
  if(retaliation)report(skill||wilds[b.enemy][1],true);
- if(frames)burst(root,retaliation?5+wilds[b.enemy][2]:S.hero,retaliation&&hit?930:speed,token,retaliation?skill:null);
- wait(retaliation&&hit?530:speed*.57,()=>{
+ const impact=()=>{
  $(source).classList.remove('attack');
  if(!retaliation||loss)$(target).classList.add('ouch');
  let num=document.createElement('b');num.className=retaliation?'bad':'';num.textContent=retaliation?(loss?'−'+loss:'擋'):'−'+hit;root.append(num);
@@ -48,13 +47,28 @@ function animateTurn({hit,loss,bonus,reduced,revived,skill,drain,effect}){
  sound(!loss||revived);
  }else report(bonus||activeSkill());
  if(retaliation||!back)update();
- else{const fill=$('enemy').querySelector('.meter div');fill.firstChild.style.width=b.mp/b.total*100+'%';fill.lastChild.textContent=b.mp+' / '+b.total}
- })
+ else{const fill=$('enemy').querySelector('.meter div');fill.parentElement.setAttribute('aria-label','體力 '+b.mp+' / '+b.total);fill.firstChild.style.width=b.mp/b.total*100+'%';fill.lastChild.textContent=b.mp+' / '+b.total}
+ };
+ const duration=retaliation&&hit?930:speed;
+ const standard=()=>{
+  $(source).classList.add('attack');
+  if(frames)burst(root,retaliation?5+wilds[b.enemy][2]:S.hero,duration,token,retaliation?skill:null);
+  wait(retaliation&&hit?530:speed*.57,impact);
+  wait(duration,done)
+ };
+ // Borrowed skills retain the current opponent instead of swapping its body.
+ if(frames&&b.world<6&&(retaliation?skill===bossArts[b.world].name&&(!hit||b.world===0||b.world===3):shatter)){
+  const ready=boss411.prepare(b.world).map(e=>e.loaded);
+  Promise.race([Promise.all(ready),new Promise(resolve=>setTimeout(resolve,550))]).then(()=>{
+   if(token===fxToken&&!boss411.battle(b.world,!retaliation,token,impact,done))standard()
+  })
+ }else standard()
  }
- if(hit){report(activeSkill());cast(false)}
- if(back)wait(hit?speed:0,()=>cast(true));
- if(!back&&!hit)report('再試試看！');
- wait(hit&&back?speed+930:speed,()=>{flight=false;nextButton.disabled=false;if(!pop.open)nextButton.focus({preventScroll:true})})
+ const finishTurn=()=>{flight=false;nextButton.disabled=false;if(!pop.open)nextButton.focus({preventScroll:true})};
+ const respond=()=>back?cast(true,finishTurn):finishTurn();
+ if(hit){report(activeSkill());cast(false,respond)}
+ else if(back)respond();
+ else{report('再試試看！');wait(speed,finishTurn)}
 }
 
 // Draw the effect in the free space between the actors, in units of the available sprite height.

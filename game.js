@@ -139,7 +139,7 @@ function bar(){
  $('stage').innerHTML='<strong>'+(b.mode==='quest'?(b.hard?'進階 ':'')+subjects[subject]+' '+stageName(b.stage):b.mode==='exam'?'十題小測驗':b.mode==='theme'?'主題任務':'複習練習')+'</strong><span class="steps">'+(b.mode==='quest'?Array.from({length:6},(_,i)=>'<i class="'+(i===b.stage%6?'now':track.stars[b.world*6+i]?'done':'')+'"></i>').join(''):Math.min(b.ids.length,b.at+1)+' / '+b.ids.length)+'</span>';
 }
 function clearCombat(){
- stopRush77();
+ stopRush77();boss411.clear();
  journal.stop();fxToken++;flight=locked=false;paint=null;pop.close();stopAudio();
  $('fx').className='';$('fx').replaceChildren();$('question').className='';$('question').replaceChildren();$('hero').className='unit';$('enemy').className='unit';$('intent')?.replaceChildren();$('motes')?.remove()
 }
@@ -250,6 +250,7 @@ function start(stage=track.stage,mode='quest',ids=[]){
  clearCombat();clearTimeout(toastTimer);$('toast').classList.remove('show');game.classList.remove('atHome');$('home').replaceChildren();
  const world=Math.floor(stage/6),artRound=subject===3;
  const stats=enemyStats(stage,g,S.hard,artRound);
+ if(data.motion&&mode==="quest"&&boss(stage))boss411.prepare(world);
  const hp=physical();
  if(mode==='quest')track.visits=(track.visits||0)+1;
  track.lastSeen??=[];
@@ -296,6 +297,7 @@ function answer(i){
  const choice=src?.choices.indexOf(q.choices[i])??-1;
  insight73.record(b.mode==='review'?5:0,ok,0,choice<0?9:choice);
  let hit=0,healed=0;
+ const shatter=ok&&b.guard===4&&b.world===2;
  if(ok){
  b.combo++;b.correct++;b.money+=(2+power(2))*(b.mode==='quest'&&b.hard?2:1);
  const water=b.correct%3===0?power(0):0;
@@ -317,7 +319,7 @@ function answer(i){
  if(ok&&b.combo%2===0)b.pairs=(b.pairs||0)+1;
  if(back.reduced)b.savesMade=(b.savesMade||0)+1;
  const bonus=[phase,elementMessage(ok,healed,back.reduced)].filter(Boolean).join(' · ');
- animateTurn({hit,bonus,...back});
+ animateTurn({hit,shatter,bonus,...back});
  const narration=lastSpeak;
  if(!q.writing&&q.listen)play63(q.feedback63=junior64()||g<2&&!q.reply?response64(q,ok,back.revived):feedback63(ok));
  else if(!q.writing&&!q.draw&&(!q.zh||g<2))readAloud(q,false,true);

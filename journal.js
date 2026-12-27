@@ -107,7 +107,7 @@ const journal=(()=>{
    const i=start+j;
    return '<button data-act="specimen" data-i="'+i+'" aria-pressed="'+(i===pick)+'" class="action '+(i===pick?'selected ':'')+(boss(i)?'elite57':'')+'">'+wildArt(i,!count)+'<small>'+(count?title(i):level(i)+(boss(i)?' 首領':' 解鎖'))+'</small></button>'
   }).join('');
-  index(1,heading+lead+'<div class="fieldNote note57">'+note+'</div><div class="specimens">'+cards+'</div>',action('trace57',pick<=track.stage?'前往 '+level(pick):'看冒險地圖',pick,'primary'))
+  index(1,heading+lead+boss411.card(pick)+'<div class="fieldNote note57">'+note+'</div><div class="specimens">'+cards+'</div>',action('trace57',pick<=track.stage?'前往 '+level(pick):'看冒險地圖',pick,'primary'))
  }
 
  const percent=(t,r)=>t?Math.round(100*r/t)+'%':'—';
@@ -131,6 +131,7 @@ const journal=(()=>{
   index(2,'<p><b>'+escapeName(currentPlayer().name)+' · 全年級</b><br>'+shortDate(end-6)+' ～ '+shortDate(end)+'　'+action('prevWeek',older?'近七天':'前七天',Number(!older))+'</p><div class="stats56"><b>'+mins+'<small>答題時間</small></b><b>'+total+'<small>作答次數</small></b><b>'+percent(total,correct)+'<small>正確率</small></b></div><div class="activity">'+mini+'</div><div class="fieldNote">'+tip+'</div>'+rows.map(([t,r],i)=>'<div class="subjectRow">'+tile(i)+'<b>'+subjects[i]+'</b><span>答對 '+r+' / '+t+'</span><strong>'+percent(t,r)+'</strong></div>').join('')+study81.report()+study81.diary()+'<p class="logHint">含冒險、複習、測驗與重試。每題最多計時 2 分鐘，保留 14 天。</p>',action('review','看自由學習','','primary'))
  }
  function act(a,i){
+  if(a==='museReplay'&&!b){boss411.replay(i);return true}
   if(!['bookPage','prevWeek','specimen','adaptive','region57','trace57'].includes(a)||b)return false;
   if(a==='adaptive'){data.fixed=!data.fixed;save();settings()}
   if(a==='bookPage')[questPage,album,report][i]();
