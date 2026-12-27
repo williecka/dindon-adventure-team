@@ -135,6 +135,28 @@ const writing78=(()=>{
    '<div class="keys78"><button id="demo79" aria-pressed="false">▶ 筆順</button><button id="undo78" aria-label="復原上一筆">↶</button><button id="wipe78">重寫</button><button id="send78">寫好了</button></div>'+
    '<div id="result78" role="status"></div></div>';
   const pad=$('ink78'),ctx=pad.getContext('2d'),message=root.querySelector('.hint78'),title=root.querySelector('.prompt78 span');
+  // Keep one live drawing surface and display the other digits beside it.
+  const whole=free&&/^\d{2,3}$/.test(t.a),completed=[];
+  const neighbors=whole?[...t.a.slice(1)].map(()=>{
+   const cell=document.createElement('canvas');
+   cell.width=cell.height=500;cell.setAttribute('aria-hidden','true');
+   pad.parentElement.appendChild(cell);return cell
+  }):[];
+  function layoutNumber(){
+   if(!whole)return;
+   pad.parentElement.classList.add('number89');
+   pad.style.order=pos;
+   neighbors.forEach((cell,k)=>{
+    const i=k<pos?k:k+1,ink=completed[i],c=cell.getContext('2d');
+    cell.style.order=i;cell.classList.toggle('filled89',!!ink);
+    c.setTransform(5,0,0,5,0,0);c.clearRect(0,0,100,100);
+    c.lineCap=c.lineJoin='round';c.lineWidth=ink?4:5;
+    c.strokeStyle=ink?'#1153a0':'#a8b8ca';
+    for(const path of ink||pen78.model(t.a[i])){
+     c.beginPath();c.moveTo(...path[0]);for(const point of path)c.lineTo(...point);c.stroke()
+    }
+   })
+  }
   const demoBtn=$('demo79'),undo=$('undo78'),wipe=$('wipe78'),send=$('send78');
   if(free){root.querySelector('[data-act=say]').removeAttribute('data-act');root.querySelector('.prompt78 button').onclick=()=>speak(t,true)}
   title.textContent=t.meaning;mark64(title);mark64(root.querySelector('.ribbon'));
@@ -186,12 +208,12 @@ const writing78=(()=>{
    demoBtn.disabled=locked||pointer!==null;demoBtn.setAttribute('aria-pressed',String(demo));
    demoBtn.textContent=demo?'■ 停止':'▶ 筆順';
    send.disabled=busy||!lines.length||trace&&!done;
-   undo.disabled=wipe.disabled=busy||(!lines.length&&!partial.length);
+   undo.disabled=wipe.disabled=busy||(!lines.length&&!partial.length&&!completed.length);
    if(!locked){
     const c=symbol(),tone={'ˇ':'三聲','ˊ':'二聲','ˋ':'四聲','˙':'輕聲'};
     const message=trace?(done?'完成！':'第 '+(lines.length+1)+' / '+guide().length+' 筆'):
       (pos+1)+' / '+t.a.length+'　'+(tone[c]||(/[a-z]/.test(c)?'小寫':/[A-Z]/.test(c)?'大寫':'注音'));
-    hint(warning||message)
+    hint(warning||(whole&&!done?'寫 '+c+'　':'')+message)
    }
    draw()
   }
@@ -226,7 +248,8 @@ const writing78=(()=>{
   }
   function show(){
    const c=symbol();
-   if(free)send.textContent=pos+1<t.a.length?'下一位':/^\d+$/.test(t.a)?'下一個':'下一字';
+   layoutNumber();
+   if(free)send.textContent=/^\d+$/.test(t.a)?'下一個':'下一字';
    pad.className=/[A-Za-z]/.test(c)?'latin78':'square78';
    pad.setAttribute('aria-label',(trace?'描寫':'書寫')+c);
    const spell=root.querySelector('.spell78');
@@ -277,20 +300,25 @@ const writing78=(()=>{
     }
     misses=0;reminder='';
    }
-   lines.push(pen);pen=[];refresh();
+   lines.push(pen);pen=[];
+   if(whole&&lines.length===guide().length&&pos+1<t.a.length){
+    study81.trace(symbol());sound(true);completed.push(lines);
+    pos++;lines=[];show();return
+   }
+   refresh();
    if(trace){sound(true);animate();if(lines.length===guide().length){study81.trace(symbol());play63(['好棒！你寫出來了！'])}}
   };
   pad.onpointercancel=pad.onlostpointercapture=e=>{if(pointer===e.pointerId){pointer=null;pen=[];refresh()}};
   demoBtn.onclick=()=>{if(demo){cancel();refresh()}else animate(true)};
-  undo.onclick=()=>{cancel();if(partial.length)partial=[];else lines.pop();reminder='';misses=0;refresh();animate()};
-  wipe.onclick=()=>{cancel();partial=[];reminder='';lines=[];misses=0;refresh();animate()};
+  undo.onclick=()=>{cancel();if(partial.length)partial=[];
+   else if(!lines.length&&completed.length){
+    cancel();lines=completed.pop();pos--;lines.pop();reminder='';misses=0;show();return
+   }else lines.pop();reminder='';misses=0;refresh();animate()};
+  wipe.onclick=()=>{cancel();partial=[];reminder='';lines=[];misses=0;if(whole){completed.length=0;pos=0;show()}else{refresh();animate()}};
   send.onclick=()=>{
    if(locked||send.disabled||pointer!==null)return;
    cancel();
-   if(free){
-    if(pos+1===t.a.length)return freeDone();
-    pos++;lines=[];partial=[];misses=0;reminder='';show();return
-   }
+   if(free)return freeDone();
    const result=trace?{ok:lines.length===guide().length,score:100}:pen78.grade(symbol(),lines,false,t.expert);
    if(!result.ok&&attempt++===0){
     study81.trace(symbol(),true);lines=[];refresh('再看「'+symbol()+'」');play63(['再試一次']);return

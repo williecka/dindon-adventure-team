@@ -78,3 +78,9 @@
 #pop .free81 .tone85 b{transform:translateY(7px);line-height:1.25}
 #pop .free81 .again81{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;white-space:nowrap;padding:3px 2px 8px}
 #pop .free81 .again81 button{flex-shrink:0}
+#pad81 .paper79.number89{display:flex;gap:9px;padding:6px 4px;align-items:center}
+#pad81 .number89 canvas,#pad81 .number89 #ink78{flex:1 1 0%;min-width:0;width:0;height:auto;aspect-ratio:1;display:block;border-radius:12px;outline:2px solid #a9bfce;background-color:#fffcf4;box-shadow:0 3px 1px #b6c9cf}
+#pad81 .number89 canvas:not(#ink78){pointer-events:none;background-image:linear-gradient(90deg,transparent 49.5%,#dae6e9 49.5% 50.5%,transparent 50.5%),linear-gradient(transparent 49.5%,#dae6e9 49.5% 50.5%,transparent 50.5%)}
+#pad81 .number89 #ink78{outline:3px solid #1682cc;background-color:white;box-shadow:0 4px 0 #0b588e}
+#pad81 .number89 canvas.filled89{outline-color:#36a476;background-color:#edfff3}
+#pad81:has(.number89) .prompt78 span{display:none} #pad81:has(.number89) .spell78 svg{width:clamp(28px,9vw,42px)}
