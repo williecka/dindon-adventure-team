@@ -1,7 +1,3 @@
-.mix903{display:flex;align-items:center;gap:8px;padding:5px 10px;min-height:42px;background:#fff6db;border:2px solid #dcbb72;border-radius:14px;cursor:pointer;margin:10px 0 4px;color:#573c21}
-.mix903 input{width:23px;height:23px;accent-color:#027465;margin:0}
-.mix903 span{font-size:.92em;margin-left:auto}
-.mix903:has(:checked){background:#d8f8ed;border-color:#14866f;color:#075642}
 #pop .notebook75>.switch65{display:flex;flex-wrap:wrap;gap:4px}
 #pop .notebook75>.switch65 button{flex:1 0 30%;padding:4px 0;min-width:0;white-space:nowrap;font-size:clamp(14px,3.85vw,18px)}
 #pop .notebook75>.switch65 button:nth-child(2){flex-basis:34%}
@@ -20,7 +16,6 @@
 .r903 [data-act=hear903]{width:42px;height:42px;border-radius:50%;box-shadow:0 3px #11537a,inset 0 2px #abe7ff;border:2px solid #16537d;background:linear-gradient(#65d5fa,#0076d1);color:white;flex-shrink:0}
 .r903 [data-act=hear903] svg{width:70%;height:70%}
 .r903 .pic903:empty{display:none}
-.r903 .pic903 .token{width:clamp(46px,14vw,84px);filter:brightness(0) opacity(.86)}
 .r903 .action,.keys903 button{border:2px solid #8aa9be;border-radius:12px;background:linear-gradient(#fff,#eef8ff);box-shadow:0 3px #54728c;color:#194764;font-size:inherit;font-weight:800;min-height:42px;line-height:1;padding:6px}
 .hints903 .action{min-width:0;flex:1;padding:4px 0;font-size:clamp(15px,2.1svh,19px);white-space:nowrap;gap:0;background:linear-gradient(#fffef1,#ffe8ad);border-color:#d9a24b;color:#633f14;box-shadow:0 3px #aa6b27}
 .r903 .action:disabled{background:#eee9dd;border-color:#c5bcaa;color:#746952;box-shadow:none;opacity:1}
@@ -53,7 +48,6 @@ dialog.keys903{width:min(96vw,460px);max-height:94dvh;padding:13px 10px;overflow
  .r903 .action,.entry903 [data-act=keys903]{min-height:37px}
  .entry903 input{height:38px;font-size:16px}
  .r903 .action.primary{padding-inline:10px}
- .mix903{font-size:15px;gap:4px;padding:5px}
  #freeBox903{padding:10px 5px}
  .hints903,.entry903,.puzzle903{gap:4px}
  .hints903 .action{font-size:14px}
@@ -64,9 +58,6 @@ dialog.keys903{width:min(96vw,460px);max-height:94dvh;padding:13px 10px;overflow
 .r903{width:100%;grid-template-columns:minmax(0,1fr)}
 .r903 .lines903 .zy64{width:1.55em;line-height:1.43}
 .r903 .lines903:has(ruby){font-size:clamp(14px,4vw,18px)}
-.r903 .lines903>div{gap:0}
-.r903 .lines903 b{margin-right:.34em}
-.r903 .pic903 .token{width:clamp(40px,13vw,62px)}
 @media(max-width:369px){
  #game:not(.atHome):has(#question.riddle903){--q:clamp(227px,35svh,260px)}
  .r903 .lines903:has(ruby){font-size:14px}
@@ -85,7 +76,6 @@ dialog.keys903{width:min(96vw,460px);max-height:94dvh;padding:13px 10px;overflow
  #game:not(.atHome) #question.riddle903{padding:13px 11px 10px}
  #game .riddle903 .r903:not(.solved903){grid-template-columns:1fr 1fr;column-gap:7px}
  #game .riddle903 .lines903:has(ruby){font-size:14px}
- #game .riddle903 .pic903 .token{width:39px}
  #game .riddle903 .solution903 .token{width:54px}
  #game .riddle903 .entry903 input::placeholder{font-size:14px}
  #game .riddle903 .hints903 button{font-size:14px}
@@ -93,8 +83,7 @@ dialog.keys903{width:min(96vw,460px);max-height:94dvh;padding:13px 10px;overflow
 
 .r903 .reveal903{color:#155f8b;font-size:16px;font-weight:bold;min-height:38px;text-decoration:underline;text-underline-offset:4px}
 /* Guessing island */
-#pop .trail904{width:100%;margin:10px 0 3px;min-height:44px;background:linear-gradient(#eafff8,#acf0dd);color:#11514c;border-color:#278376;box-shadow:0 4px #146056}
-.rmap904,.moves904,.pics904{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.moves904,.pics904{display:flex;align-items:center;justify-content:space-between;gap:5px}
 .pick904{text-align:center;padding:6px 0 14px}
 .pick904 h3{margin:12px 0 6px;color:#21547c}
 .pick904>div{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 5px}
@@ -118,7 +107,6 @@ dialog.keys903{width:min(96vw,460px);max-height:94dvh;padding:13px 10px;overflow
 .pics904 .token{width:clamp(36px,6.1svh,62px)}
 .r903 .slots903{font-weight:700;font-size:.96em}
 .r903 .lines903{overflow:auto;min-width:0;line-height:1.38}
-.r903 .lines903>div{display:block}
 #game .riddle903 .r903:not(.solved903){grid-template-rows:minmax(0,1fr) auto auto auto auto}
 @media(orientation:portrait),(min-height:541px){
  #game:not(.atHome):has(#question.riddle903){--q:clamp(234px,35svh,345px)}
@@ -127,7 +115,6 @@ dialog.keys903{width:min(96vw,460px);max-height:94dvh;padding:13px 10px;overflow
  .r903 .moves904 .action{min-height:33px;padding:2px 4px;font-size:14px}
  .r903 .moves904 svg{width:16px}
  .r903 .entry903 .action{padding-inline:8px}
- .r903 .pic903 .token{width:35px}
  #game .riddle903 .r903{gap:4px}
 }
 @media(orientation:landscape) and (max-height:540px){
@@ -158,4 +145,63 @@ dialog.keys903{width:min(96vw,460px);max-height:94dvh;padding:13px 10px;overflow
  #game:not(.atHome):has(#question.riddle903){--q:clamp(245px,36svh,354px)}
  #game .riddle903 .puzzle903{min-height:0}
  #game .riddle903 .lines903 .zy64{line-height:1.31}
+}
+
+/* Shared adventure selector, independent of the study notebook. */
+#pop .subjects.courses905{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 5px;margin:5px 0 10px}
+#pop .courses905 .action{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:2px;min-height:clamp(45px,6.8svh,65px);padding:3px 0;font-size:clamp(14px,3.85vw,20px);line-height:1.25;white-space:nowrap;border-radius:14px}
+#pop .courses905 img{width:clamp(26px,8.3vw,47px);height:clamp(28px,8.7vw,49px);object-fit:contain}
+#pop .courses905 .soon905{color:#54667a;background:#e9eff1;box-shadow:0 3px #93a4ac;border-color:#afbec4;opacity:1;font-size:clamp(13px,3.55vw,18px);cursor:default}
+#pop .courses905 .soon905 .lock{width:clamp(16px,4.3vw,23px);height:24px}
+#pop .puzzleMap905~.stages .action{min-width:0;line-height:1.18;gap:1px;padding:3px 1px}
+#pop .puzzleMap905~.stages small{line-height:1.08}
+#pop .puzzleMap905~.mission{font-size:clamp(14px,3.75vw,18px);line-height:1.35}
+@media(max-width:360px){
+ #pop .courses905 .action{font-size:14px;gap:1px}
+ #pop .courses905 .soon905{font-size:13px}
+ #pop .courses905 .soon905 .lock{width:14px}
+}
+.r903 .answerLine905{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px}
+.r903 .answerLine905 .pic903 .token{display:block;width:34px;height:34px;filter:brightness(0) opacity(.87)}
+.r903 .puzzle903{justify-content:stretch}
+.r903 .lines903{width:100%;gap:3px;max-height:100%;overflow-y:auto;text-align:left;padding:1px 0}
+.r903 .lines903>div{display:flex;align-items:center;justify-content:flex-start;gap:6px}
+.r903 .lines903 [data-act=hear903]{background:#246895;border:0;box-shadow:none;font-size:.86em;width:1.45em;height:1.45em;padding:0;line-height:1;font-weight:900;color:white;display:grid;place-items:center}
+.r903 .lines903>div:last-child [data-act=hear903]{background:#007864}
+.r903 .lines903>div:last-child>span{color:#065844}
+.r903 .lines903>div>span{min-width:0}
+.r903 .lines903 .zy64{width:1.44em;line-height:1.3}
+#freeBox903 .lines903{gap:clamp(8px,2svh,18px)}
+#freeBox903 .lines903:has(ruby){font-size:clamp(16px,4.4vw,23px)}
+#freeBox903 .r903 .pic903 .token{width:clamp(46px,8svh,74px);height:clamp(46px,8svh,74px)}
+@media(max-width:900px) and (min-height:541px){
+ #game:not(.atHome):has(#question.riddle903){--q:clamp(280px,41svh,385px)}
+ #game .riddle903 .lines903{font-size:clamp(16px,4.5vw,21px)}
+ #game .riddle903 .lines903:has(ruby){font-size:clamp(14px,3.9vw,18px)}
+}
+@media(max-height:670px) and (orientation:portrait){
+ #game .riddle903 .r903{gap:3px}
+ #game .riddle903 .lines903{gap:2px}
+ #game .riddle903 .lines903 [data-act=hear903]{width:20px;height:20px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #game .riddle903 .lines903{gap:2px;font-size:15px}
+ #game .riddle903 .lines903:has(ruby){font-size:14px}
+ #game .riddle903 .lines903 [data-act=hear903]{width:20px;height:20px}
+ #game:not(.atHome):has(#question.riddle903){--q:clamp(166px,43svh,194px)}
+}
+
+#game .riddle903 .moves904 [data-act=clue903] svg,#freeBox903 [data-act=clue903] svg{width:1.1em;height:1.1em}
+@media(max-width:369px){
+ .r903 .moves904 [data-act=clue903] svg{display:none}
+ #game .riddle903 .lines903{font-size:16px;gap:1px}
+ #game .riddle903 .lines903:has(ruby){font-size:14px}
+}
+@media(orientation:portrait) and (max-height:760px){
+ #game .riddle903 .moves904 .action{min-height:34px}
+ #game .riddle903 .r903 .moves904 .action{padding-inline:4px}
+ #game .riddle903 .lines903 [data-act=hear903]{height:20px;width:20px}
+ #game .riddle903 .r903:not(.solved903){gap:3px}
+ #game .riddle903 .answerLine905{min-height:32px}
+ #game .riddle903 .answerLine905 .pic903 .token{height:32px;width:32px}
 }

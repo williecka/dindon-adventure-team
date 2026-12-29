@@ -170,8 +170,17 @@ function talk(){
  themes66.duck(1900);
  const p=document.querySelector('.resident');p.classList.remove('bounce');void p.offsetHeight;p.classList.add('bounce');notice(partner()+'說「'+partnerVoice76.chat(houseId())+'」');if(!data.actorVoice)sound()
 }
-function tabs(a,chosen){
- return '<div class="subjects">'+subjects.map((name,i)=>action(a,tile(i)+name,i,i===chosen?'selected':'')).join('')+'</div>'
+function mapHead905(progress,w,topic,puzzles=false){
+ const active=puzzles?6:subject;
+ const grade=action('grades',icon('grade')+' '+grades[g]+' '+icon('down'),'','mapGrade').replace('<button','<button aria-label="選擇年級，目前是'+grades[g]+'"');
+ const total=Object.values(progress.stars).reduce((a,c)=>a+c,0);
+ const course='<p class="course">第 '+(w+1)+' 章 · '+topic+'<br>過關 '+Object.keys(progress.stars).length+'/42　'+icon('star')+total+'/126</p>';
+ const listen='<button class="read81" data-act="'+(puzzles?'mapVoice903':'readMap81')+'" aria-label="聽關卡說明">'+icon('sound')+'</button>';
+ const buttons=[...subjects,'猜謎'].map((name,i)=>{
+  const picture=i===6?'<img src="gift9.webp" alt="">':tile(i);
+  return action(i===6?'trail903':'subject',picture+name,i,i===active?'selected':'').replace('<button','<button aria-pressed="'+(i===active)+'"')
+ }).join('');
+ return '<div class="mapTop58'+(puzzles?' puzzleMap905':'')+'">'+grade+course+listen+'</div><div class="subjects courses905" role="group" aria-label="選擇冒險科目">'+buttons+'<button class="action soon905" disabled>'+icon('lock')+'開發中</button></div>'
 }
 function shop(tab=0,slot=0,stay=false,growIndex=S.hero){
  if(tab===3)return reward86.open();
@@ -425,7 +434,7 @@ document.addEventListener('click',e=>{
  if(childToolsAction(a)||familyAction(a,i,el))return;
  if(a==='grades')return gradesPanel();
  if(a==='pickGrade')return gradesPanel(i);
- if(a==='switch'){const chosen=subject;loadGrade(i);selectSubject(chosen);return mapPanel()}
+ if(a==='switch'){const chosen=subject,puzzles=!!pop.querySelector('.puzzleMap905');loadGrade(i);selectSubject(chosen);return puzzles?riddles903.trail():mapPanel()}
  if(a==='back84'&&b?.finished){const id=b.task83.id;home();return post83.themes(id)}
  if(a==='openMap'){home();return mapPanel()}
  if(a==='reviewSubject')return review(i);
