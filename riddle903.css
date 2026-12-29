@@ -92,3 +92,70 @@ dialog.keys903{width:min(96vw,460px);max-height:94dvh;padding:13px 10px;overflow
 }
 
 .r903 .reveal903{color:#155f8b;font-size:16px;font-weight:bold;min-height:38px;text-decoration:underline;text-underline-offset:4px}
+/* Guessing island */
+#pop .trail904{width:100%;margin:10px 0 3px;min-height:44px;background:linear-gradient(#eafff8,#acf0dd);color:#11514c;border-color:#278376;box-shadow:0 4px #146056}
+.rmap904,.moves904,.pics904{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.pick904{text-align:center;padding:6px 0 14px}
+.pick904 h3{margin:12px 0 6px;color:#21547c}
+.pick904>div{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 5px}
+.pick904 .action{flex:1 0 27%;padding:4px 1px;min-height:49px}
+#pop:has(.stage904){width:min(96vw,680px);height:min(94dvh,840px);max-height:96dvh}
+#pop:has(.stage904) .inside{display:flex;flex-direction:column;min-height:calc(min(94dvh,840px) - 100px)}
+.stage904{display:flex;flex-direction:column;flex:1;text-align:center;gap:10px}
+.stage904 .header904{color:#23527a;font-weight:bold}
+#freeBox903{display:grid;flex:1;align-items:stretch;background:linear-gradient(#f7fdff,#fff8df);padding:clamp(6px,2svh,20px) 9px}
+#freeBox903 .r903{grid-template-rows:1fr auto auto auto auto auto;align-content:center;gap:clamp(9px,2.5svh,23px);font-size:clamp(18px,2.9svh,26px)}
+#freeBox903 .lines903{font-size:1.16em;line-height:1.5}
+#freeBox903 .pics904 .token,#freeBox903 .solution903 .token{width:min(19vw,15svh,106px)}
+#freeBox903 .r903.solved903{grid-template-rows:1fr auto 1fr;align-items:center}
+#freeBox903 .action{min-height:50px}
+.r903 .entry903[hidden]{display:none}
+.moves904{justify-content:center}
+.r903 .moves904 .action{font-size:clamp(15px,2.1svh,19px);min-height:38px;padding:4px 7px;display:flex;flex-direction:row;align-items:center;gap:3px}
+.r903 .moves904 [data-act=clue903]{background:#ffe490;border-color:#c98834;box-shadow:0 3px #9b6326;color:#573417}
+.num904{color:#1f5d87;font-weight:bold;margin-right:3px}
+.pics904 .action{flex:1;min-width:0;padding:2px;display:grid;place-items:center}
+.pics904 .token{width:clamp(36px,6.1svh,62px)}
+.r903 .slots903{font-weight:700;font-size:.96em}
+.r903 .lines903{overflow:auto;min-width:0;line-height:1.38}
+.r903 .lines903>div{display:block}
+#game .riddle903 .r903:not(.solved903){grid-template-rows:minmax(0,1fr) auto auto auto auto}
+@media(orientation:portrait),(min-height:541px){
+ #game:not(.atHome):has(#question.riddle903){--q:clamp(234px,35svh,345px)}
+}
+@media(max-width:370px),(max-height:670px){
+ .r903 .moves904 .action{min-height:33px;padding:2px 4px;font-size:14px}
+ .r903 .moves904 svg{width:16px}
+ .r903 .entry903 .action{padding-inline:8px}
+ .r903 .pic903 .token{width:35px}
+ #game .riddle903 .r903{gap:4px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #game .riddle903 .r903:not(.solved903){grid-template-rows:1fr auto auto;grid-template-columns:1fr 1fr}
+ #game .riddle903 .puzzle903{grid-area:1/1/3/2}
+ #game .riddle903 .moves904{grid-area:3/1}
+ #game .riddle903 .hints903{grid-area:3/2}
+}
+
+.stage904 .bottomActions button{white-space:nowrap;flex:1;min-width:0}
+.r903 .pics904 button{overflow:hidden}
+.r903 .slots903 .phon903{font-size:.9em}
+#freeBox903 .r903 .moves904 button{flex:1;white-space:nowrap}
+#freeBox903 .r903 .moves904 button svg{flex-shrink:0}
+@media(max-width:370px){#freeBox903 .r903 .moves904 button{padding:2px;font-size:14px}}
+
+@media(min-width:901px) and (min-height:541px){
+ #game .riddle903 .r903:not(.solved903){grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto;gap:12px 20px}
+ #game .riddle903 .puzzle903{grid-area:1/1/3/2}
+ #game .riddle903 .moves904{grid-area:3/1}
+ #game .riddle903 .hints903{grid-area:3/2}
+ #game .riddle903 .pics904 .token{width:min(9svh,82px)}
+ #game .riddle903 .lines903{font-size:22px}
+ #game .riddle903 .lines903:has(ruby){font-size:18px}
+}
+@media(max-width:900px) and (min-height:541px){
+ #game .riddle903 .r903:not(.solved903){gap:4px}
+ #game:not(.atHome):has(#question.riddle903){--q:clamp(245px,36svh,354px)}
+ #game .riddle903 .puzzle903{min-height:0}
+ #game .riddle903 .lines903 .zy64{line-height:1.31}
+}

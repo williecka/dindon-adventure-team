@@ -94,6 +94,7 @@ function foundation({s,j,h,w,put,shuffle,R,ask,num}){
  }
 }
 function courseLesson(id,j){
+ if(+id.slice(id[0]==='X'?2:1)>=100000)return bank904.from(id,j);
  const hard=id[0]==='X',s=hard?+id[1]:'dMLANW'.indexOf(id[0]),n=+id.slice(hard?2:1)-30000,w=Math.floor(n/1000);
  if(n< -10000)return priorLesson(id,j);
  if(n<0)return oldCourse62(id,j,s,hard,n+10000);

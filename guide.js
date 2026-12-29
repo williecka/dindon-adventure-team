@@ -93,9 +93,10 @@ function requestExit(a){
  pop.querySelector('.bottomActions [data-act=close]')?.focus()
 }
 function leaveTo(a){
- if(b&&!b.finished&&b.mode==='quest')insight73.record(3);
+ const puzzles=b?.puzzles;
+ if(b&&!puzzles&&!b.finished&&b.mode==='quest')insight73.record(3);
  home();
- if(a==='map')mapPanel();
+ if(a==='map')puzzles?riddles903.trail():mapPanel();
  if(a==='shop')shop();
  if(a==='review')review();
  if(a==='family')familyPanel();if(a==='mail83')post83.act(a,0)

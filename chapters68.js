@@ -145,6 +145,10 @@ function chapterDeal68(s,j,h,path,stage){
  const w=Math.floor(stage/6),shift=journal.range().shift;
  const focus=boss(stage)?adventure73.focus():nextSet68(s,j,h,stage,b.at);
  if(focus===5)return bridgeDeal(s,j,w);
+ // Keep the first turn in the chosen skill and the advanced cross-subject slot.
+ if(b.mode==='quest'&&b.at>0&&(b.at%3===2||b.at===3&&path.visits%2===0)&&!(b.at===2&&path.visits%4===0&&path.miss.length)){
+  const extra=bank904.pick(s,j,h,w,path,stage);if(extra)return extra
+ }
  const {rows,keys}=chapterBook68(s,j,h);
  const band=chapterSet68(s,j,h,w,shift)[focus];
  const allowed=new Set(band);

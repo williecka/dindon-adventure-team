@@ -137,9 +137,10 @@ function bar(){
  const prizes=!b&&reward86.waiting();
  $('nav').innerHTML=options.map(([id,n,p])=>'<button data-act="'+id+'">'+p+n+(id==='shop'&&prizes?'<em>'+prizes+'</em>':id==='review'&&missed?'<em>'+missed+'</em>':'')+'</button>').join('');
  if(!b)return;
- $('stage').innerHTML='<strong>'+(b.mode==='quest'?(b.hard?'進階 ':'')+subjects[subject]+' '+stageName(b.stage):b.mode==='exam'?'十題小測驗':b.mode==='theme'?'主題任務':'複習練習')+'</strong><span class="steps">'+(b.mode==='quest'?Array.from({length:6},(_,i)=>'<i class="'+(i===b.stage%6?'now':track.stars[b.world*6+i]?'done':'')+'"></i>').join(''):Math.min(b.ids.length,b.at+1)+' / '+b.ids.length)+'</span>';
+ $('stage').innerHTML='<strong>'+(b.mode==='quest'?(b.hard?'進階 ':'')+(b.puzzles?'猜謎':subjects[subject])+' '+stageName(b.stage):b.mode==='exam'?'十題小測驗':b.mode==='theme'?'主題任務':'複習練習')+'</strong><span class="steps">'+(b.mode==='quest'?Array.from({length:6},(_,i)=>'<i class="'+(i===b.stage%6?'now':(b.puzzles?riddles903.path():track).stars[b.world*6+i]?'done':'')+'"></i>').join(''):Math.min(b.ids.length,b.at+1)+' / '+b.ids.length)+'</span>';
 }
 function clearCombat(){
+ riddles903.stopMic();
  stopRush77();boss411.clear();
  journal.stop();fxToken++;flight=locked=false;paint=null;pop.close();stopAudio();
  $('fx').className='';$('fx').replaceChildren();$('question').className='';$('question').replaceChildren();$('hero').className='unit';$('enemy').className='unit';$('intent')?.replaceChildren();$('motes')?.remove()
@@ -247,15 +248,15 @@ function readAloud(t,manual=false,solution=false){
  player.play().catch(e=>{if(e.name!=='AbortError')native()})
 }
 
-function start(stage=track.stage,mode='quest',ids=[]){
+function start(stage=track.stage,mode='quest',ids=[],puzzles=false){
  clearCombat();clearTimeout(toastTimer);$('toast').classList.remove('show');game.classList.remove('atHome');$('home').replaceChildren();
- const world=Math.floor(stage/6),artRound=subject===3;
+ const world=Math.floor(stage/6),artRound=!puzzles&&subject===3;
  const stats=enemyStats(stage,g,S.hard,artRound);
  if(data.motion&&mode==="quest"&&boss(stage))boss411.prepare(world);
  const hp=physical();
- if(mode==='quest')track.visits=(track.visits||0)+1;
+ if(mode==='quest'&&!puzzles)track.visits=(track.visits||0)+1;
  track.lastSeen??=[];
- b={riddleMix:mode==='quest'&&riddles903.enabled,cards:new Set(),priorBoss82:subjects.some((_,s)=>pathFor(s).stars[stage]>0),startedAt:Date.now(),stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,clock:2,strikes:0,hp,max:hp,stats,guard:0,charge:0,mp:stats.hp,total:stats.hp,money:0,enemy:stage,recent:[],correct:0};
+ b={puzzles,cards:new Set(),priorBoss82:subjects.some((_,s)=>pathFor(s).stars[stage]>0),startedAt:Date.now(),stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,clock:2,strikes:0,hp,max:hp,stats,guard:0,charge:0,mp:stats.hp,total:stats.hp,money:0,enemy:stage,recent:[],correct:0};
  if(mode!=='quest'){b.mp=b.total=ids.length*10;b.enemy=world*6+(mode==='exam'?5:1)}
  game.dataset.world=world;
  let sky=document.createElement('div');sky.id='motes';sky.setAttribute('aria-hidden','true');game.prepend(sky);
@@ -279,7 +280,7 @@ function fighters(){
 }
 function next(){
  locked=false;
- if(b.riddleMix&&b.at%3===0&&!paint?.retry){
+ if(b.puzzles){
   q=riddles903.deal(b);b.repeat73=0;journal.begin();save();bar();
   return riddles903.open(q)
  }
@@ -319,7 +320,7 @@ function answer(i,guess){
  if(!q.riddle)track.miss=track.miss.filter(v=>v!==q.id&&(!q.word||lesson(v,g).word!==q.word))
  }else{
  b.combo=0;b.wrong++;
- if(!q.riddle&&!track.miss.includes(q.id))track.miss.push(q.id);if(!subject)track.miss=distinctMistakes(track.miss)
+ if(!q.riddle&&!track.miss.includes(q.id))track.miss.push(q.id);if(!q.riddle&&!subject)track.miss=distinctMistakes(track.miss)
  }
  const phase=q.riddle?'':adventure73.record(ok);
  const back=b.mode==='quest'&&b.mp>0?counter(ok):{};
@@ -349,11 +350,12 @@ function advance(){
 function finish(){
  if(b.finished)return;
  let won=b.mode!=='quest'||b.hp>0,earned=b.money+(won?((worn(17)?10:0)+(b.mode==='quest'?(boss(b.stage)?25:10):0))*(b.mode==='quest'&&b.hard?2:1):0);
- let notes=journal.settled(won),stars=b.wrong===0?3:b.wrong===1?2:1;
+ const progress=b.puzzles?riddles903.path():track;
+ let notes=b.puzzles?'':journal.settled(won),stars=b.wrong===0?3:b.wrong===1?2:1;
  if(b.mode==='quest'&&won){
  const old=crew.map((_,i)=>maxForm(i));
- track.stars[b.stage]=Math.max(track.stars[b.stage]||0,stars);
- track.stage=Math.min(41,Math.max(track.stage,b.stage+1));S.clears++;S.xp[S.hero]++;
+ progress.stars[b.stage]=Math.max(progress.stars[b.stage]||0,stars);
+ progress.stage=Math.min(41,Math.max(progress.stage,b.stage+1));S.clears++;S.xp[S.hero]++;
  crew.forEach((c,i)=>{const f=maxForm(i);if(f>old[i]&&(f<4||S.hero===i)){
  notes+='<div class="reward">'+art(i,f)+'<span>'+(f===1?c[1]+' 孵化了！':'解鎖 '+formName(i,f))+'</span></div>';
  if(i===S.hero)S.form=f
@@ -364,13 +366,14 @@ function finish(){
  if(!won)notes+='<p>'+wilds[b.enemy][0]+' 剩下 '+b.mp+' / '+b.total+' 點體力</p>'
  if(b.mode==='exam')track.record=Math.max(track.record,b.correct);
  S.coins+=earned;
- if(b.mode==='quest')insight73.record(won?1:2,0,earned);
- notes+=adventure73.finish(won)+study81.finish(won);
+ if(b.mode==='quest'&&!b.puzzles)insight73.record(won?1:2,0,earned);
+ if(!b.puzzles)notes+=adventure73.finish(won)+study81.finish(won);
+ else if(won)notes+=adventure73.grant(0)+(boss(b.stage)?adventure73.grant(5):'');
  b.money=0;b.finished=true;b.earned=earned;save();bar();queueMicrotask(parentTimer.check);
  const complete=b.stage===41&&won&&b.mode==='quest';
- const title=b.mode==='theme'?'完成一項任務！':b.mode==='exam'?'小測驗 '+b.correct+' / 10':b.mode==='review'?'複習完成':!won?'挑戰未成功':complete?subjects[subject]+'全通關！':'關卡勝利！';
+ const title=b.mode==='theme'?'完成一項任務！':b.mode==='exam'?'小測驗 '+b.correct+' / 10':b.mode==='review'?'複習完成':!won?'挑戰未成功':complete?(b.puzzles?'猜謎':subjects[subject])+'全通關！':'關卡勝利！';
  const reaction=won?3:4;
- panel(title,'<div class="result">'+(won&&b.mode==='quest'?'<div class="stars">'+starRow(stars)+'</div>':dressed(S.hero,S.form))+'<p>答對 '+b.correct+' 題　'+icon('coin')+' +'+earned+(b.hard&&b.mode==='quest'?'（已加倍）':'')+'</p>'+notes+'<p>'+(track.miss.length?'這科還有 '+track.miss.length+' 道錯題，隨時可以再練習。<br>':'')+partner()+'說「'+partnerVoice76.lines[houseId()][reaction]+'」'+'</p><div class="row">'+action('home','回小屋')+(!won?action('prepare58','去強化','','primary'):'')+(b.mode==='quest'?action('restart','再玩一次',b.stage):b.mode==='theme'?action('back84','回主題任務','','primary'):action('openMap','選擇關卡'))+(won&&b.mode==='quest'&&!complete?action('restart','下一關 ›',b.stage+1,'primary'):track.miss.length?action('practice','練習錯題','','primary'):'')+'</div></div>',true);
+ panel(title,'<div class="result">'+(won&&b.mode==='quest'?'<div class="stars">'+starRow(stars)+'</div>':dressed(S.hero,S.form))+'<p>答對 '+b.correct+' 題　'+icon('coin')+' +'+earned+(b.hard&&b.mode==='quest'?'（已加倍）':'')+'</p>'+notes+'<p>'+(!b.puzzles&&track.miss.length?'這科還有 '+track.miss.length+' 道錯題，隨時可以再練習。<br>':'')+partner()+'說「'+partnerVoice76.lines[houseId()][reaction]+'」'+'</p><div class="row">'+action('home','回小屋')+(!won?action('prepare58','去強化','','primary'):'')+(b.puzzles?action('again903','再玩一次',b.stage):b.mode==='quest'?action('restart','再玩一次',b.stage):b.mode==='theme'?action('back84','回主題任務','','primary'):action('openMap','選擇關卡'))+(won&&b.mode==='quest'&&!complete?action(b.puzzles?'again903':'restart','下一關 ›',b.stage+1,'primary'):b.puzzles?action('trail903','猜謎地圖'):track.miss.length?action('practice','練習錯題','','primary'):'')+'</div></div>',true);
  if(b.mode==='quest')partnerVoice76.say(houseId(),reaction)
 }
 document.addEventListener('click',e=>{
@@ -458,7 +461,7 @@ document.addEventListener('click',e=>{
  return start(track.stage,'exam',ids)
  }
 });
-pop.addEventListener('close',()=>{if(!pop.open&&$('freeBox903'))stopAudio()});
+pop.addEventListener('close',()=>{if(!pop.open&&$('freeBox903')){riddles903.stopMic();stopAudio()}});
 pop.addEventListener('cancel',e=>{if(pop.dataset.done==='yes'||$('paper')&&strokes.length&&!confirm('還沒儲存畫作，確定要離開嗎？'))e.preventDefault();else if(b)selectSubject(b.subject)});
 document.addEventListener('keydown',e=>{
  if(!b||pop.open||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
