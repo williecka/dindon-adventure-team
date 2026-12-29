@@ -68,7 +68,9 @@ function approveDeploy(){
  if(!n||n>maxForm(i))return;
  S.hero=i;H=crew[i];S.form=n;save();home();notice((n===4?'五龍王':H[1]+' · '+formName(i,n))+'已出動！');partnerVoice76.say(houseId(),2)
 }
-function mapPanel(w=Math.floor(track.stage/6),step=Math.min(track.stage,w*6+5)){
+function mapPanel(w,step){
+ if(w==null&&S.puzzles904?.selected===true)return riddles903.trail();
+ w??=Math.floor(track.stage/6);step??=Math.min(track.stage,w*6+5);
  worldChoice=w;stepChoice=step;
  const topics=chapter68.titles(subject,g,S.hard,w);
  const unlocked=step>=w*6&&step<=track.stage&&step<w*6+6;

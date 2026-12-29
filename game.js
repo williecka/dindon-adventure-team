@@ -122,8 +122,9 @@ function loadGrade(n,write=true){
  initKit();house.init();post83.migrate(S,data.fullUnlock);initGrowth(S);journal.init();reward86.sync(S,data);
  subject=S.subject||0;track=pathFor(subject);H=crew[S.hero];home();if(write)save();queueMicrotask(parentTimer.check);if(!document.getElementById("boot68"))setTimeout(launch74.welcome,0)
 }
-function selectSubject(i){
- subject=S.subject=i;track=pathFor(i);save();
+function selectSubject(i,puzzles=false){
+ if(S.puzzles904)S.puzzles904.selected=puzzles;
+ subject=S.subject=i;track=pathFor(i);refreshCourse906();save();
 }
 function bar(){
  if(!$('mail83').firstChild)$('mail83').innerHTML=pic83(4);
@@ -145,6 +146,13 @@ function clearCombat(){
  journal.stop();fxToken++;flight=locked=false;paint=null;pop.close();stopAudio();
  $('fx').className='';$('fx').replaceChildren();$('question').className='';$('question').replaceChildren();$('hero').className='unit';$('enemy').className='unit';$('intent')?.replaceChildren();$('motes')?.remove()
 }
+function refreshCourse906(prompt=document.querySelector('#home .greeting span')){
+ if(!prompt)return;
+ const r=S.puzzles904;
+ const current=r?.selected===true?r:track;
+ const step=current===r?riddles903.resume():current.stage;
+ prompt.textContent=(current===r||current.visits)?'繼續'+(current===r?'猜謎':subjects[subject])+' '+stageName(step).split('　')[0]+' 嗎？':'今天想去哪裡冒險呢？'
+}
 function home(){
  if(data.actorVoice)partnerVoice76.load(houseId());
  clearCombat();b=q=null;bar();post83.refresh();game.classList.add('atHome');game.dataset.world='home';
@@ -158,7 +166,7 @@ function home(){
  const name=document.createElement('bdi');
  name.textContent=captainName()+'，';
  const prompt=document.createElement('span');
- prompt.textContent=track.visits?'繼續'+subjects[subject]+' '+stageName(track.stage).split('　')[0]+' 嗎？':'今天想去哪裡冒險呢？';
+ refreshCourse906(prompt);
  bubble.append(name,prompt);
  const completed=journal.values(journal.daily()).filter((n,i)=>n>=journal.targets[i]).length;
  const sign=document.querySelector('#home .sign'),row=document.createElement('div');
@@ -177,7 +185,7 @@ function mapHead905(progress,w,topic,puzzles=false){
  const course='<p class="course">第 '+(w+1)+' 章 · '+topic+'<br>過關 '+Object.keys(progress.stars).length+'/42　'+icon('star')+total+'/126</p>';
  const listen='<button class="read81" data-act="'+(puzzles?'mapVoice903':'readMap81')+'" aria-label="聽關卡說明">'+icon('sound')+'</button>';
  const buttons=[...subjects,'猜謎'].map((name,i)=>{
-  const picture=i===6?'<img src="gift9.webp" alt="">':tile(i);
+  const picture=i===6?'<img src="riddle906.svg" alt="">':tile(i);
   return action(i===6?'trail903':'subject',picture+name,i,i===active?'selected':'').replace('<button','<button aria-pressed="'+(i===active)+'"')
  }).join('');
  return '<div class="mapTop58'+(puzzles?' puzzleMap905':'')+'">'+grade+course+listen+'</div><div class="subjects courses905" role="group" aria-label="選擇冒險科目">'+buttons+'<button class="action soon905" disabled>'+icon('lock')+'開發中</button></div>'
@@ -263,6 +271,7 @@ function start(stage=track.stage,mode='quest',ids=[],puzzles=false){
  const stats=enemyStats(stage,g,S.hard,artRound);
  if(data.motion&&mode==="quest"&&boss(stage))boss411.prepare(world);
  const hp=physical();
+ if(puzzles)riddles903.remember(stage);
  if(mode==='quest'&&!puzzles)track.visits=(track.visits||0)+1;
  track.lastSeen??=[];
  b={puzzles,cards:new Set(),priorBoss82:subjects.some((_,s)=>pathFor(s).stars[stage]>0),startedAt:Date.now(),stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,clock:2,strikes:0,hp,max:hp,stats,guard:0,charge:0,mp:stats.hp,total:stats.hp,money:0,enemy:stage,recent:[],correct:0};
@@ -364,7 +373,7 @@ function finish(){
  if(b.mode==='quest'&&won){
  const old=crew.map((_,i)=>maxForm(i));
  progress.stars[b.stage]=Math.max(progress.stars[b.stage]||0,stars);
- progress.stage=Math.min(41,Math.max(progress.stage,b.stage+1));S.clears++;S.xp[S.hero]++;
+ progress.stage=Math.min(41,Math.max(progress.stage,b.stage+1));if(b.puzzles)delete progress.pick;S.clears++;S.xp[S.hero]++;
  crew.forEach((c,i)=>{const f=maxForm(i);if(f>old[i]&&(f<4||S.hero===i)){
  notes+='<div class="reward">'+art(i,f)+'<span>'+(f===1?c[1]+' 孵化了！':'解鎖 '+formName(i,f))+'</span></div>';
  if(i===S.hero)S.form=f
@@ -420,7 +429,7 @@ document.addEventListener('click',e=>{
  if(a==='home')return home();
  if(a==='prepare58'){home();return shop(1)}
  if(a==='petTalk')return talk();
- if(a==='close'){if($('pad81')||pop.querySelector('.mapTop58'))stopAudio();if($('paper')&&strokes.length&&!confirm('還沒儲存畫作，確定要離開嗎？'))return;stopRush77();partnerVoice76.cancel();pop.close();if(b)selectSubject(b.subject);bar();return}
+ if(a==='close'){if($('pad81')||pop.querySelector('.mapTop58'))stopAudio();if($('paper')&&strokes.length&&!confirm('還沒儲存畫作，確定要離開嗎？'))return;stopRush77();partnerVoice76.cancel();pop.close();if(b)selectSubject(b.subject,!!S.puzzles904?.selected);bar();return}
  if(a.startsWith('rm'))return house.act(a,i);
  if(a==='studio')return studio();
  if(['color','thick','blank','undo','hang'].includes(a))return studioAction(a,i,el);
@@ -434,7 +443,7 @@ document.addEventListener('click',e=>{
  if(childToolsAction(a)||familyAction(a,i,el))return;
  if(a==='grades')return gradesPanel();
  if(a==='pickGrade')return gradesPanel(i);
- if(a==='switch'){const chosen=subject,puzzles=!!pop.querySelector('.puzzleMap905');loadGrade(i);selectSubject(chosen);return puzzles?riddles903.trail():mapPanel()}
+ if(a==='switch'){const chosen=subject,puzzles=!!pop.querySelector('.puzzleMap905');loadGrade(i);selectSubject(chosen,puzzles);return puzzles?riddles903.trail():mapPanel()}
  if(a==='back84'&&b?.finished){const id=b.task83.id;home();return post83.themes(id)}
  if(a==='openMap'){home();return mapPanel()}
  if(a==='reviewSubject')return review(i);
@@ -471,7 +480,7 @@ document.addEventListener('click',e=>{
  }
 });
 pop.addEventListener('close',()=>{if(!pop.open&&$('freeBox903')){riddles903.stopMic();stopAudio()}});
-pop.addEventListener('cancel',e=>{if(pop.dataset.done==='yes'||$('paper')&&strokes.length&&!confirm('還沒儲存畫作，確定要離開嗎？'))e.preventDefault();else if(b)selectSubject(b.subject)});
+pop.addEventListener('cancel',e=>{if(pop.dataset.done==='yes'||$('paper')&&strokes.length&&!confirm('還沒儲存畫作，確定要離開嗎？'))e.preventDefault();else if(b)selectSubject(b.subject,!!S.puzzles904?.selected)});
 document.addEventListener('keydown',e=>{
  if(!b||pop.open||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
  const i='abcd'.indexOf(e.key.toLowerCase());

@@ -145,9 +145,22 @@ const riddles903=(()=>{
   play63(t.done?[t.ok?'答對了！':'答案是',t.a,t.why]:[t.clues[t.which]],manual)
  }
  function button(a,text,i='',theme=''){return action(a+'903',text,i,theme)}
+ // Keep the extra course out of the six-subject index used for review and old saves.
+ function resume(){
+  const r=path();
+  return Number.isInteger(r.pick)&&r.pick>=0&&r.pick<=r.stage?r.pick:r.stage
+ }
+ function remember(step){
+  const r=path();
+  const pick=step<=r.stage&&step!==r.stage?step:undefined;
+  if(r.selected===true&&r.pick===pick)return;
+  r.selected=true;
+  if(pick==null)delete r.pick;else r.pick=pick;
+  refreshCourse906();save()
+ }
  function trail(w,step){
-  const r=path();w??=Math.floor(r.stage/6);step??=Math.min(w*6+5,Math.max(w*6,r.stage));
-  worldChoice=w;stepChoice=step;
+  const r=path();if(w==null){step=resume();w=Math.floor(step/6)}step??=Math.min(w*6+5,Math.max(w*6,r.stage));
+  worldChoice=w;stepChoice=step;remember(step);
   const rooms=Array.from({length:6},(_,i)=>{
    const n=w*6+i;
    return button('room',stageName(n).split('　')[0]+'<span class="skill68">'+lessons[i]+'</span><small>'+(n>r.stage?icon('lock'):starRow(r.stars[n]||0))+'</small>',n,n===step?'selected':'').replace('<button','<button '+(n>r.stage?'disabled':''))
@@ -166,15 +179,18 @@ const riddles903=(()=>{
   document.querySelector('.num904').textContent=(t.which+1)+'/'+t.clues.length
  }
  const micSvg='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg>';
+ function lengthBadge(t){
+  return '<span class="length906">'+Array.from(t.a).length+' 個字</span>'
+ }
  function open(t){
   stopMic();
   const target=t.free?$('freeBox903'):$('question');
   const form='<div class="r903"><div class="puzzle903"><div class="lines903" aria-live="polite"></div></div>'+
-   '<div class="answerLine905"><div class="slots903" aria-live="polite"></div><span class="pic903"></span></div>'+
+   '<div class="answerLine905"><div class="slots903" aria-live="polite"></div></div>'+
    '<div class="entry903"><input id="guess903" type="text" maxlength="28" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="國字或注音" aria-label="輸入謎底" enterkeyhint="done"><button data-act="keys903" aria-label="注音鍵盤">ㄅㄆ</button>'+button('submit','送出','','primary')+'</div>'+
    '<div class="hints903">'+labels.map((name,i)=>button('hint',name,i)).join('')+'</div></div>';
   if(!t.free)target.className='riddle903';
-  target.innerHTML=(t.free?'':'<div class="ribbon">猜猜我是誰？</div>')+form;
+  target.innerHTML=(t.free?'':'<div class="ribbon">猜猜我是誰？'+lengthBadge(t)+'</div>')+form;
   const root=target.querySelector('.r903');
   root.querySelector('.answerLine905').insertAdjacentHTML('beforebegin','<div class="moves904"><span class="num904"></span>'+button('clue','下一條')+button('mic',micSvg+'說答案').replace('<button','<button aria-label="語音輸入"')+(g<2?button('pics','看圖'):'')+'</div>');
   if(t.free)root.insertAdjacentHTML('beforeend','<button class="reveal903" data-act="reveal903">想不出來？看答案</button>');
@@ -243,15 +259,34 @@ const riddles903=(()=>{
   const line=document.querySelector('.slots903');
   const boxes=Array.from(t.a,(ch,i)=>'<b>'+(t.chars.has(i)?ch:'？')+'</b>').join('');
   line.innerHTML=(t.retry?'<em>再猜猜！</em>':'')+boxes+(t.shown.has(2)?'<span class="phon903">'+fragment(t)+'</span>':'');
-  document.querySelector('.pic903').innerHTML=t.shown.has(3)?token(t.pic,'神祕黑影'):'';
+
   document.querySelectorAll('.hints903 button').forEach((el,i)=>{
    const used=t.used.has(i);
+   if(i===3&&t.shown.has(3)){
+    el.disabled=false;el.classList.add('used903');
+    el.setAttribute('aria-label','再看黑影');
+    if(!el.firstElementChild)el.innerHTML='<span class="pic903">'+token(t.pic,'神祕黑影')+'</span>再看';
+    return
+   }
    el.disabled=used||t.shown.has(i)||i<2&&(left<=1||!i&&t.chars.has(0));
    el.classList.toggle('used903',used);
    el.textContent=(used?'✓ ':'')+labels[i]
   })
  }
+ function shadow(t){
+  const card=document.createElement('dialog');
+  card.className='shadow906';
+  card.setAttribute('aria-label','黑影提示');
+  card.innerHTML='<h3>猜猜我是誰？'+lengthBadge(t)+'</h3><div>'+token(t.pic,'神祕黑影')+'</div>'+button('back','回去猜','','primary');
+  const dismiss=()=>card.close();
+  card.querySelector('button').onclick=dismiss;
+  card.onclick=e=>{if(e.target===card||e.target.closest('.token'))dismiss()};
+  card.onclose=()=>card.remove();
+  $('guess903').closest('.r903').prepend(card);
+  card.showModal()
+ }
  function help(t,i){
+  if(i===3&&t.shown.has(3))return shadow(t);
   if(t.done||t.shown.has(i)||t.used.has(i)||i<0||i>3)return;
   if(i<2){
    const options=Array.from(t.a,(_,j)=>j).filter(j=>!t.chars.has(j));
@@ -260,7 +295,8 @@ const riddles903=(()=>{
    t.chars.add(index);play63(['第'+number64(index+1)+'個字是',t.a[index]])
   }
   if(!t.free)t.used.add(i);
-  t.shown.add(i);t.retry=false;hints(t)
+  t.shown.add(i);t.retry=false;hints(t);
+  if(i===3)shadow(t)
  }
  function result(t,ok,end=false,revived=false){
   stopMic();t.done=true;t.ok=ok;
@@ -313,7 +349,7 @@ const riddles903=(()=>{
  }
  function enter(){
   freeCount++;free=deal(null);
-  panel('自由猜謎','<section class="stage904"><div class="header904">'+categories[category]+' · '+difficulty[level]+'　　第 '+freeCount+' 題</div><div id="freeBox903"></div><div class="bottomActions">'+button('free','重選類別')+button('skip','換一題')+'</div></section>');
+  panel('自由猜謎','<section class="stage904"><div class="header904">'+categories[category]+' · '+difficulty[level]+'　　第 '+freeCount+' 題 '+lengthBadge(free)+'</div><div id="freeBox903"></div><div class="bottomActions">'+button('free','重選類別')+button('skip','換一題')+'</div></section>');
   open(free)
  }
  function act(a,i,el){
@@ -357,6 +393,6 @@ const riddles903=(()=>{
  function reset(){stopMic();permission=false;free=null;history904=[];category=level=0}
  if(document.getElementById('parentTimer'))new MutationObserver(()=>{if($('parentTimer').open)stopMic()}).observe(document.getElementById('parentTimer'),{attributes:true,attributeFilter:['open']});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMic()});
- return {answerName,deal,act,open,result,read,matches,reset,stopMic,trail,path,fragment,allFacts}
+ return {answerName,deal,act,open,result,read,matches,reset,stopMic,trail,path,resume,remember,fragment,allFacts}
 })();
 

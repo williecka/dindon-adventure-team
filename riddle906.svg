@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+ <defs>
+  <radialGradient id="shell" cx=".36" cy=".15" r=".84"><stop stop-color="#dbc3ff"/><stop offset=".38" stop-color="#9964fb"/><stop offset=".83" stop-color="#632dd0"/><stop offset="1" stop-color="#38178d"/></radialGradient>
+  <linearGradient id="light" x2=".12" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#ffef87"/><stop offset="1" stop-color="#ffae19"/></linearGradient>
+  <path id="bubble" d="M49 6C18 6 5 22 5 44c0 14 6 24 18 31l-6 16q-1 5 5 3l24-12C78 84 95 69 95 44 95 19 77 6 49 6Z"/>
+  <path id="q" d="M32 33c2-18 37-19 37 1 0 13-16 11-17 20M51 68h.3"/>
+ </defs>
+ <use href="#bubble" fill="#321565" transform="translate(0 3)" stroke="#2d1660" stroke-width="4"/>
+ <use href="#bubble" stroke="#6438aa" stroke-width="3" fill="url(#shell)"/>
+ <path fill="none" d="M11 41C12 17 35 9 54 11Q82 12 89 33" stroke="#f6ddff" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M17 30Q25 13 50 14C44 21 30 18 22 32Q15 38 17 30" fill="#fff" opacity=".62"/>
+ <g fill="none" stroke-linecap="round" transform="rotate(8 50 48)">
+  <use href="#q" stroke="#431784" stroke-width="20" transform="translate(0 3)"/>
+  <use href="#q" stroke="#b85c0b" stroke-width="16" transform="translate(0 2)"/>
+  <use href="#q" stroke="url(#light)" stroke-width="14"/>
+  <path d="M29 32Q33 19 53 21M48 67l2-2" stroke="#fff" stroke-width="3"/>
+ </g>
+</svg>
