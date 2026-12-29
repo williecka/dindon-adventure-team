@@ -6,10 +6,14 @@
 .switch65 [aria-current]{background:linear-gradient(#268ed5,#1162a8);color:white;box-shadow:inset 0 2px #72cbff,0 2px #154979}
 .options65 .profile65,.options65 .toggle65{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 14px;font:inherit;color:inherit;font-weight:800;background:none;border:0}
 .options65 .profile65{background:linear-gradient(115deg,#dbf3ff,#f4fcff);border:2px solid #92cae7;border-radius:18px;margin-bottom:12px}
-.profile65 img{width:54px;height:54px;object-fit:contain}
-.profile65 span{flex:1;overflow-wrap:anywhere}
+.profile65{--portrait-size:54px}
+/* Achievement outfits render an inline SVG instead of the usual image. */
+.profile65>:is(img,svg){flex:none;width:var(--portrait-size);height:var(--portrait-size);object-fit:contain}
+.profile65>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.avatars button>:is(img,svg){width:100%;height:72px;object-fit:contain}
+@media(max-width:660px){.avatars button>:is(img,svg){height:52px}}
 .profile65 small{display:block;color:#42617c;margin-top:4px;font-size:15px}
-.profile65 b{color:#055c96}
+.profile65>b{color:#055c96;flex:none;white-space:nowrap}
 .toggles65{background:#fffef9;border:2px solid #ebd3a5;border-radius:18px;overflow:hidden}
 .options65 .toggle65{min-height:52px}
 .toggle65+.toggle65{border-top:1px solid #ebddc5}
@@ -36,7 +40,7 @@
 @media(max-width:370px),(max-height:680px){
  .options65{font-size:15px}
  .options65 .toggle65,.options65 .profile65{padding:7px 10px;min-height:45px}
- .profile65 img{height:44px;width:44px}
+ .profile65{--portrait-size:44px}
  .switch65,.options65 .profile65{margin-bottom:9px}
  .options65 .player{gap:5px}
  .options65 .timerEntry{gap:6px}
@@ -46,7 +50,7 @@
 @media(max-height:810px){
  .options65 .toggle65{min-height:44px;padding-block:6px}
  .options65 .profile65{padding:5px 10px;margin-bottom:9px}
- .profile65 img{height:44px;width:44px}
+ .profile65{--portrait-size:44px}
  .options65 .timerEntry{padding-block:6px;margin:7px 0 10px}
  .options65 .hint65{margin-top:5px}
  .options65 .switch65{margin-bottom:10px}

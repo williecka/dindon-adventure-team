@@ -7,6 +7,74 @@ window.startQuestSync=function(){
  const callback=new URLSearchParams(location.hash.slice(1)),resume=callback.has('quest77');
  const code=callback.get('code'),verifier=sessionStorage.getItem(handoffKey);
  if(resume)history.replaceState(null,'',location.pathname+location.search);
+ // Only the play session persists. The login verifier and parent approval stay transient.
+ const marker='quest-device-902',slotKey=id=>marker+'-child-'+id;
+ const currentId=()=>{try{return localStorage.getItem(marker)}catch{return null}};
+ let device=resume?null:currentId(),temporary=false;
+ if(device||resume){ticket=null;sessionStorage.removeItem(sessionKey)}
+ function vault(mode,op){
+  return new Promise((resolve,reject)=>{
+   const req=indexedDB.open('dinodon-quest-login',1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('play');
+   req.onerror=req.onblocked=()=>reject(new Error('無法開啟裝置儲存空間'));
+   req.onsuccess=()=>{
+    const db=req.result;
+    try{
+     const tx=db.transaction('play',mode),result=op(tx.objectStore('play'));
+     tx.oncomplete=()=>resolve(result.result);
+     tx.onabort=()=>reject(tx.error)
+    }catch(e){reject(e)}finally{db.close()}
+   }
+  })
+ }
+ function discard(id){
+  if(!id)return;
+  try{
+   if(currentId()===id)localStorage.removeItem(marker);
+   localStorage.removeItem(slotKey(id))
+  }catch{}
+  vault('readwrite',s=>s.delete(id)).catch(()=>{})
+ }
+ function forget(){
+  const old=device;device=null;ticket=null;temporary=false;
+  sessionStorage.removeItem(sessionKey);sessionStorage.removeItem(activeKey);
+  discard(old)
+ }
+ async function remember(){
+  if(device||!ticket||!(/^[a-f0-9]{64}$/.test(ticket)))return;
+  const old=currentId(),id=toHex(crypto.getRandomValues(new Uint8Array(16))),value=ticket;
+  try{
+   const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+   const iv=crypto.getRandomValues(new Uint8Array(12));
+   const sealed=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(value));
+   await vault('readwrite',s=>s.put({key,iv,sealed},id));
+   if(ticket!==value||currentId()!==old){discard(id);return}
+   const last=sessionStorage.getItem(activeKey);
+   if(last!==null)localStorage.setItem(slotKey(id),last);
+   localStorage.setItem(marker,id);device=id;temporary=false;
+   sessionStorage.removeItem(sessionKey);discard(old)
+  }catch{discard(id);temporary=true}
+ }
+ async function restore(){
+  if(resume){await resumeLogin();await remember();return}
+  if(!device)return;
+  const record=await vault('readonly',s=>s.get(device));
+  if(!record)throw {code:401};
+  const {key,iv,sealed}=record;
+  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,sealed);
+  if(currentId()!==device)throw {code:401};
+  ticket=new TextDecoder().decode(raw);
+  if(!/^[a-f0-9]{64}$/.test(ticket))throw {code:401}
+ }
+ function checkDevice(){
+  if(device&&currentId()!==device){
+   game.inert=true;document.body.hidden=true;
+   forget();location.reload()
+  }
+ }
+ window.addEventListener('storage',e=>{if(e.key===marker||e.key===null)checkDevice()});
+ window.addEventListener('pageshow',checkDevice);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDevice()});
  const toHex=bytes=>Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('');
  async function chooseAccount(){
   const proof=toHex(crypto.getRandomValues(new Uint8Array(32)));
@@ -63,7 +131,7 @@ window.startQuestSync=function(){
  return response.json()
  }
  function fail(err){
- if(err.code===401){sessionStorage.removeItem(sessionKey);ticket=null}
+ if(err.code===401)forget();
  if(active&&dirty&&(err.code===409||err.code===413))blocked=true;
  const msg=err.code===422?'進度檢查未通過，已保留原檔與草稿。':err.code===403?'測試功能需要管理者驗證。':err.code==='newer'?'這份進度來自較新版本，請重新整理後再試。':err.code==='draft'?'本機草稿需要備份，請先騰出儲存空間。':err.code==='profile'?'這份進度的格式無法讀取，原檔已保留。請更新網頁後重試。':err.code===409?'另一台裝置已更新，已停止上傳。這台的進度保留在本機。':err.code===401?'登入已過期，請重新登入。':err.code===413?'畫作與進度超過雲端容量，已保留在本機。':'連線暫停，請稍後再試。';
  paint(msg);if($('cloudBox')&&pop.open)render();notice(msg)
@@ -96,7 +164,8 @@ window.startQuestSync=function(){
  }
  async function list(){
  const r=await call('list');
- if(active&&account!==r.owner){ticket=null;sessionStorage.removeItem(sessionKey);throw {code:401}}
+ if(active&&account!==r.owner)throw {code:401};
+ if(!device&&!temporary)await remember();
  account=r.owner;players=r.players;canTest=!!r.canTest
  }
  const btn=(a,label,idx='',primary=false)=>`<button class="action ${primary?'primary':''}" data-sync="${a}" data-num="${idx}">${label}</button>`;
@@ -105,10 +174,10 @@ window.startQuestSync=function(){
  const expanded=box.querySelector('.manage75')?.open;
  const auth=box.querySelector('.erase74')?.open;
  const hint='<div id="syncStatus" role="status"></div>';
- if(!ticket){
-  box.innerHTML='<div class="auth75"><b>家長登入</b><p>'+(active?'請重新登入原帳號，以繼續同步。':'登入後會回到這裡。選擇小孩檔案後，進度就會自動同步。')+'</p>'+btn('login','使用 Google 登入','',true)+hint+'</div>';paint(status);return
+ if(!ticket&&!device){
+  box.innerHTML='<div class="auth75"><b>家長登入</b><p>'+(active?'請重新登入原帳號，以繼續同步。':'選擇小孩檔案後，進度會自動同步。')+'</p><p>這台裝置會保留登入 30 天，每次連線會延長。共用裝置用完請登出。</p>'+btn('login','使用 Google 登入','',true)+hint+'</div>';paint(status);return
  }
- const identity='<div class="exit75"><strong>Google 帳號</strong><span>'+btn('switchParent','切換帳號')+btn('logout','登出')+'</span></div>';
+ const identity='<div class="exit75"><strong>Google 帳號</strong><span>'+btn('switchParent','切換帳號')+btn('logout','登出')+'</span></div>'+(temporary?'<p>瀏覽器無法保留登入，關閉分頁後請重新登入。</p>':'');
  if(!account){box.innerHTML=identity+hint+btn('refresh','重新連線',0,true);paint(status);return}
  const cards=players.map(p=>{
   const current=p.slot===active?.slot;
@@ -133,7 +202,7 @@ window.startQuestSync=function(){
  call('list').then(r=>{
  if(parent!==account||r.owner!==parent||box!==$('cloudBox'))return;
  if(!dirty&&!switching&&JSON.stringify(players)!==JSON.stringify(r.players)){players=r.players;render()}
- }).catch(()=>{})
+ }).catch(e=>{if(e.code===401&&parent===account)fail(e)})
  }
  }
  const decode=profiles67.read;
@@ -170,6 +239,7 @@ window.startQuestSync=function(){
   ({active,dirty,blocked,data}=old);loadGrade(data.grade,false);
   throw {code:'profile'}
  }
+ if(device)try{localStorage.setItem(slotKey(device),String(slot))}catch{}
  lock();if(raw&&!pending&&localStorage.getItem(key)===raw)localStorage.removeItem(key);
  rememberTime(slot,r.updated);
  drawFamilyButton();
@@ -181,13 +251,15 @@ window.startQuestSync=function(){
  }
  }
  async function connect(){
+ if(!ticket&&device)await restore();
  await list();
  if(active){blocked=false;await flush();if(!dirty)paint('進度會自動同步到雲端');panelCloud();return}
- const last=sessionStorage.getItem(activeKey);
+ const last=device?localStorage.getItem(slotKey(device)):sessionStorage.getItem(activeKey);
  if(last!==null&&!active&&players.some(p=>String(p.slot)===last))await openSlot(+last);
  else{if(restoring)loadGrade(data.grade,false);paint('');familyPanel()}
  }
  function detach(){
+ if(device)localStorage.removeItem(slotKey(device));
  lock();active=null;dirty=blocked=false;clearTimeout(delay);sessionStorage.removeItem(activeKey);
  data=profiles67.freshProfile(true);try{data=readPlayer(data)}catch{persistent=false}loadGrade(data.grade)
  }
@@ -230,9 +302,10 @@ window.startQuestSync=function(){
  decode(snapshot);
  await call('save',{slot,nickname,avatar:slot,snapshot,revision:0});await list();await openSlot(slot)
  }else if(a==='logout'||a==='switchParent'){
- if(ticket)try{await call('logout')}catch(e){if(e.code!==401)throw e}
- ticket=null;sessionStorage.removeItem(sessionKey);sessionStorage.removeItem(handoffKey);
- players=[];account='';popup=null;removing=null;canTest=false;detach();paint('已登出冒險隊');familyPanel();
+ let online=true;
+ if(ticket)try{await call('logout')}catch(e){online=e.code===401}
+ forget();sessionStorage.removeItem(handoffKey);
+ players=[];account='';popup=null;removing=null;canTest=false;detach();paint(online?'已登出冒險隊':'這台裝置已登出，無法連線確認伺服器登出。');familyPanel();
  if(a==='switchParent')return chooseAccount()
  }
  }
@@ -265,11 +338,11 @@ window.startQuestSync=function(){
  pop.addEventListener('cancel',e=>{if(switching)e.preventDefault()});
  window.addEventListener('online',flush);window.addEventListener('pagehide',flush);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
- let restoring=!!ticket||resume;
+ let restoring=!!ticket||!!device||resume;
  if(restoring){
   game.inert=true;
   $('boot68').querySelector('span').textContent='正在讀取雲端進度…';
-  queueMicrotask(()=>resumeLogin().then(connect).catch(err=>{
+  queueMicrotask(()=>restore().then(connect).catch(err=>{
    if(!active)loadGrade(data.grade,false);
    fail(err);familyPanel()
   }).finally(()=>{
