@@ -112,6 +112,7 @@ function distinctMistakes(list){
  })
 }
 function loadGrade(n,write=true){
+ riddles903.reset();
  grantTestContent(data);
  g=data.grade=n;S=data.saves[n]??=fresh();
  if(S.items.includes(1)||S.slot===1){S.revive=true;S.items=S.items.filter(k=>k!==1);if(S.slot===1)S.slot=-1}
@@ -193,7 +194,7 @@ function buy(a,i,confirmed=false){
 
 
 function notebook75(page,body,footer=''){
- const tab=[['review','錯題練習',0],['free81','自由練字本',3],['bookPage','學習報告',1],['vPrivacy','統計與隱私',2]];
+ const tab=[['review','錯題練習',0],['free81','自由練字本',3],['free903','自由猜謎',4],['bookPage','學習報告',1],['vPrivacy','統計與隱私',2]];
  const nav=tab.map(([a,t,i])=>'<button data-act="'+a+'" data-i="'+(i===1?2:0)+'" '+(page===i?'aria-current="page"':'')+'>'+t+'</button>').join('');
  panel('自由學習','<div class="notebook75"><div class="switch65">'+nav+'</div>'+body+'</div><div class="bottomActions">'+(footer||action('close','完成','','primary'))+'</div>')
 }
@@ -254,7 +255,7 @@ function start(stage=track.stage,mode='quest',ids=[]){
  const hp=physical();
  if(mode==='quest')track.visits=(track.visits||0)+1;
  track.lastSeen??=[];
- b={priorBoss82:subjects.some((_,s)=>pathFor(s).stars[stage]>0),startedAt:Date.now(),stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,clock:2,strikes:0,hp,max:hp,stats,guard:0,charge:0,mp:stats.hp,total:stats.hp,money:0,enemy:stage,recent:[],correct:0};
+ b={riddleMix:mode==='quest'&&riddles903.enabled,cards:new Set(),priorBoss82:subjects.some((_,s)=>pathFor(s).stars[stage]>0),startedAt:Date.now(),stage,subject,hard:S.hard,mode,world,ids,at:0,wrong:0,combo:0,clock:2,strikes:0,hp,max:hp,stats,guard:0,charge:0,mp:stats.hp,total:stats.hp,money:0,enemy:stage,recent:[],correct:0};
  if(mode!=='quest'){b.mp=b.total=ids.length*10;b.enemy=world*6+(mode==='exam'?5:1)}
  game.dataset.world=world;
  let sky=document.createElement('div');sky.id='motes';sky.setAttribute('aria-hidden','true');game.prepend(sky);
@@ -278,6 +279,10 @@ function fighters(){
 }
 function next(){
  locked=false;
+ if(b.riddleMix&&b.at%3===0&&!paint?.retry){
+  q=riddles903.deal(b);b.repeat73=0;journal.begin();save();bar();
+  return riddles903.open(q)
+ }
  const id=nextLesson();
  q=lesson(id,g);b.repeat73=0;journal.begin();
  b.recent.push(id);
@@ -287,15 +292,20 @@ function next(){
  if(q.draw)paintTask();else renderChoices(q);
  if(q.listen||!q.draw&&b.mode!=='exam'&&!q.silent&&(!subject||q.zh&&g<2))readAloud(q)
 }
-function answer(i){
- if(locked||!q||q.writing&&!q.last78||i<0||i>=q.choices.length)return;
+function answer(i,guess){
+ if(locked||!q)return;
+ if(q.riddle?typeof guess!=='boolean':q.writing&&!q.last78||i<0||i>=q.choices.length)return;
  const btns=[...document.querySelectorAll('.answers button')];if(!q.draw&&btns[i]?.disabled)return;
- locked=true;let ok=q.choices[i]===q.a;
+ locked=true;const ok=q.riddle?guess:q.choices[i]===q.a;
  btns.forEach((e,j)=>{e.disabled=true;e.classList.toggle('right',q.choices[j]===q.a);e.classList.toggle('wrong',!ok&&j===i)});
- stopAudio();sound(ok);journal.record(ok);study81.record(ok);
+ stopAudio();sound(ok);
+ if(q.riddle)journal.stop();
+ else{
+ journal.record(ok);study81.record(ok);
  const src=subject===3?null:chapterBook68(subject,g,b.hard).rows.find(t=>t.id===q.id);
  const choice=src?.choices.indexOf(q.choices[i])??-1;
  insight73.record(b.mode==='review'?5:0,ok,0,choice<0?9:choice);
+ }
  let hit=0,healed=0;
  const shatter=ok&&b.guard===4&&b.world===2;
  if(ok){
@@ -306,22 +316,24 @@ function answer(i){
  const dmg=b.mode==='quest'?strike(b.combo)+(b.break73||0):10;
  b.break73=0;
  hit=Math.min(Math.max(1,dmg-b.guard),b.mp);b.guard=0;b.mp-=hit;
- track.miss=track.miss.filter(v=>v!==q.id&&(!q.word||lesson(v,g).word!==q.word))
+ if(!q.riddle)track.miss=track.miss.filter(v=>v!==q.id&&(!q.word||lesson(v,g).word!==q.word))
  }else{
  b.combo=0;b.wrong++;
- if(!track.miss.includes(q.id))track.miss.push(q.id);if(!subject)track.miss=distinctMistakes(track.miss)
+ if(!q.riddle&&!track.miss.includes(q.id))track.miss.push(q.id);if(!subject)track.miss=distinctMistakes(track.miss)
  }
- const phase=adventure73.record(ok);
+ const phase=q.riddle?'':adventure73.record(ok);
  const back=b.mode==='quest'&&b.mp>0?counter(ok):{};
  save();$('cash').innerHTML=icon('coin')+(S.coins+b.money);
  const end=!b.mp||b.mode!=='quest'&&b.at+1===b.ids.length||b.hp<=0;
- reportAnswer(i,ok,end,back.revived);
+ if(q.riddle)riddles903.result(q,ok,end,back.revived);
+ else reportAnswer(i,ok,end,back.revived);
  if(ok&&b.combo%2===0)b.pairs=(b.pairs||0)+1;
  if(back.reduced)b.savesMade=(b.savesMade||0)+1;
  const bonus=[phase,elementMessage(ok,healed,back.reduced)].filter(Boolean).join(' · ');
  animateTurn({hit,shatter,bonus,...back});
  const narration=lastSpeak;
- if(!q.writing&&q.listen)play63(q.feedback63=junior64()||g<2&&!q.reply?response64(q,ok,back.revived):feedback63(ok));
+ if(q.riddle)riddles903.read(q);
+ else if(!q.writing&&q.listen)play63(q.feedback63=junior64()||g<2&&!q.reply?response64(q,ok,back.revived):feedback63(ok));
  else if(!q.writing&&!q.draw&&(!q.zh||g<2))readAloud(q,false,true);
  // A spoken solution always takes priority, including while it is still loading.
  if(ok&&b.mode==='quest'&&narration===lastSpeak)partnerVoice76.move(S.hero,S.form,worn(specialty()))
@@ -366,6 +378,7 @@ document.addEventListener('click',e=>{
  voiceReady=true;
  const a=el.dataset.act,i=+el.dataset.i;
  if(pop.open&&(a==='close'||a==='review')&&($('pad81')||pop.querySelector('[data-act=hear81]')))stopAudio();
+ if(riddles903.act(a,i,el))return;
  if(!b&&reward86.act(a,i))return;
  if(!b&&post83.act(a,i))return;
  if(study81.act(a,i))return;
@@ -445,11 +458,12 @@ document.addEventListener('click',e=>{
  return start(track.stage,'exam',ids)
  }
 });
+pop.addEventListener('close',()=>{if(!pop.open&&$('freeBox903'))stopAudio()});
 pop.addEventListener('cancel',e=>{if(pop.dataset.done==='yes'||$('paper')&&strokes.length&&!confirm('還沒儲存畫作，確定要離開嗎？'))e.preventDefault();else if(b)selectSubject(b.subject)});
 document.addEventListener('keydown',e=>{
  if(!b||pop.open||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
  const i='abcd'.indexOf(e.key.toLowerCase());
- if(i>=0&&!q.draw&&!q.writing){voiceReady=true;answer(i)}
+ if(i>=0&&!q.riddle&&!q.draw&&!q.writing){voiceReady=true;answer(i)}
  if(e.key==='Enter'&&locked&&(!e.target.closest?.('button')||e.target.dataset.act==='continue')){e.preventDefault();advance()}
 });
 function ready68(){
