@@ -1,0 +1,6 @@
+#pop .bottomActions:has([data-act=vCore907]){display:grid;grid-template-columns:1.2fr 1.2fr 1fr;gap:6px}
+#pop .bottomActions:has([data-act=vCore907]) button{min-width:0;padding-inline:2px;font-size:clamp(15px,4vw,18px)}
+@media(min-width:761px) and (max-width:980px) and (min-height:541px){
+ #game:not(.atHome) #stage{left:23%;max-width:33%}
+ #game:not(.atHome) #stage strong{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+}

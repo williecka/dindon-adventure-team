@@ -51,6 +51,7 @@ function animateTurn({hit,shatter,loss,bonus,reduced,revived,skill,drain,effect}
  };
  const duration=retaliation&&hit?930:speed;
  const standard=()=>{
+  if(frames&&!retaliation&&riders907.attack(token,impact,done))return;
   $(source).classList.add('attack');
   if(frames)burst(root,retaliation?5+wilds[b.enemy][2]:S.hero,duration,token,retaliation?skill:null);
   wait(retaliation&&hit?530:speed*.57,impact);

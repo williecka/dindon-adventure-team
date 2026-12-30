@@ -290,6 +290,7 @@ function fighters(){
  }
  $('hero').innerHTML=unit(true,partner(),b.hp,b.max,dressed(S.hero,S.form));
  $('hero').dataset.form=S.form;
+ riders907.prepare();
  $('enemy').innerHTML=unit(false,wilds[b.enemy][0],b.mp,b.total,wildArt(b.enemy));
  $('enemy').classList.toggle('boss',boss(b.enemy));
  $('enemy').dataset.species=b.enemy;

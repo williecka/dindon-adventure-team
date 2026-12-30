@@ -124,9 +124,13 @@ const reward86=(()=>{
    box.classList.add('casting87');
    let cv=box.querySelector('canvas');
    if(!cv){cv=document.createElement('canvas');cv.width=760;cv.height=380;box.append(cv)}
-   cast74(cv,hero,n,i===4||showing,1850,[231,205,581,205],()=>pop.open,titles87[i-4][hero]);
+   const fallback=()=>{
+    cast74(cv,hero,n,i===4||showing,1850,[231,205,581,205],()=>pop.open,titles87[i-4][hero]);
    const stamp=cv.stamp;
    setTimeout(()=>{if(cv.stamp===stamp){box.classList.remove('casting87');cv.remove()}},1900);
+   };
+   if(i===4&&hero)riders907.preview(cv,hero,fallback);
+   else fallback();
    return true
   }
   if(!a.endsWith('86'))return false;
