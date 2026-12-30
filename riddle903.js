@@ -175,12 +175,16 @@ const riddles903=(()=>{
    node.append(row)
   }
   const move=document.querySelector('[data-act=clue903]');
-  move.innerHTML=t.which===t.clues.length-1?icon('sound')+'重聽全部':'下一條 ›';
+  move.innerHTML=t.which===t.clues.length-1?icon('sound')+'重聽':'下一條 ›';
+  move.setAttribute('aria-label',t.which===t.clues.length-1?'重聽全部線索':'下一條線索');
   document.querySelector('.num904').textContent=(t.which+1)+'/'+t.clues.length
  }
  const micSvg='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg>';
+ function answerCells(t){
+  return Array.from(t.a,(ch,i)=>'<b>'+(t.done||t.chars.has(i)?ch:'？')+'</b>').join('')
+ }
  function lengthBadge(t){
-  return '<span class="length906">'+Array.from(t.a).length+' 個字</span>'
+  return '<span class="length906">'+Array.from(t.a).length+' 個字</span><span class="cells908" aria-live="polite">'+answerCells(t)+'</span>'
  }
  function open(t){
   stopMic();
@@ -189,10 +193,13 @@ const riddles903=(()=>{
    '<div class="answerLine905"><div class="slots903" aria-live="polite"></div></div>'+
    '<div class="entry903"><input id="guess903" type="text" maxlength="28" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="國字或注音" aria-label="輸入謎底" enterkeyhint="done"><button data-act="keys903" aria-label="注音鍵盤">ㄅㄆ</button>'+button('submit','送出','','primary')+'</div>'+
    '<div class="hints903">'+labels.map((name,i)=>button('hint',name,i)).join('')+'</div></div>';
-  if(!t.free)target.className='riddle903';
+  if(!t.free)target.className=g>=4?'riddle903 text908':'riddle903';
   target.innerHTML=(t.free?'':'<div class="ribbon">猜猜我是誰？'+lengthBadge(t)+'</div>')+form;
   const root=target.querySelector('.r903');
-  root.querySelector('.answerLine905').insertAdjacentHTML('beforebegin','<div class="moves904"><span class="num904"></span>'+button('clue','下一條')+button('mic',micSvg+'說答案').replace('<button','<button aria-label="語音輸入"')+(g<2?button('pics','看圖'):'')+'</div>');
+  root.querySelector('.puzzle903').insertAdjacentHTML('beforeend',
+   '<div class="moves904"><span class="num904"></span>'+button('clue','下一條')+
+   button('mic',micSvg+'說答案').replace('<button','<button aria-label="語音輸入"')+'</div>');
+  if(g<2)root.querySelector('.answerLine905').insertAdjacentHTML('beforeend',button('pics','看圖'));
   if(t.free)root.insertAdjacentHTML('beforeend','<button class="reveal903" data-act="reveal903">想不出來？看答案</button>');
   const input=$('guess903');
   input.addEventListener('keydown',e=>{
@@ -257,8 +264,8 @@ const riddles903=(()=>{
  function hints(t){
   const left=t.a.length-t.chars.size;
   const line=document.querySelector('.slots903');
-  const boxes=Array.from(t.a,(ch,i)=>'<b>'+(t.chars.has(i)?ch:'？')+'</b>').join('');
-  line.innerHTML=(t.retry?'<em>再猜猜！</em>':'')+boxes+(t.shown.has(2)?'<span class="phon903">'+fragment(t)+'</span>':'');
+  line.closest(t.free?'.stage904':'#question').querySelector('.cells908').innerHTML=answerCells(t);
+  line.innerHTML=(t.retry?'<em>再猜猜！</em>':'')+(t.shown.has(2)?'<span class="phon903">'+fragment(t)+'</span>':'');
 
   document.querySelectorAll('.hints903 button').forEach((el,i)=>{
    const used=t.used.has(i);
@@ -301,6 +308,7 @@ const riddles903=(()=>{
  function result(t,ok,end=false,revived=false){
   stopMic();t.done=true;t.ok=ok;
   const root=document.querySelector('.r903');
+  root.closest(t.free?'.stage904':'#question').querySelector('.cells908').innerHTML=answerCells(t);
   root.classList.add('solved903');
   root.innerHTML='<div class="solution903">'+token(t.pic,t.a)+'<div><strong class="'+(ok?'yes903':'no903')+'">'+(ok?'答對了！':'答案是')+t.a+'</strong><div>'+t.phon+'</div></div><button data-act="hear903" aria-label="聽答案">'+icon('sound')+'</button></div><div class="why903">'+(revived?'滿血復活！':'')+annotate(t.why)+'。</div>'+
    (t.free?button('next','下一題 ›','','primary'):action('continue',end?'看結果':'下一題 ›','','primary'));

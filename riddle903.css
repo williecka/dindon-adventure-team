@@ -120,7 +120,7 @@ dialog.keys903{width:min(96vw,460px);max-height:94dvh;padding:13px 10px;overflow
 @media(orientation:landscape) and (max-height:540px){
  #game .riddle903 .r903:not(.solved903){grid-template-rows:1fr auto auto;grid-template-columns:1fr 1fr}
  #game .riddle903 .puzzle903{grid-area:1/1/3/2}
- #game .riddle903 .moves904{grid-area:3/1}
+
  #game .riddle903 .hints903{grid-area:3/2}
 }
 
@@ -134,7 +134,7 @@ dialog.keys903{width:min(96vw,460px);max-height:94dvh;padding:13px 10px;overflow
 @media(min-width:901px) and (min-height:541px){
  #game .riddle903 .r903:not(.solved903){grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto;gap:12px 20px}
  #game .riddle903 .puzzle903{grid-area:1/1/3/2}
- #game .riddle903 .moves904{grid-area:3/1}
+
  #game .riddle903 .hints903{grid-area:3/2}
  #game .riddle903 .pics904 .token{width:min(9svh,82px)}
  #game .riddle903 .lines903{font-size:22px}
@@ -223,3 +223,147 @@ dialog.shadow906{margin:auto;position:fixed;inset:0;width:min(86vw,380px);paddin
  .r903 .shadow906 .action{margin-top:7px;min-height:37px}
 }
 @media(max-width:369px){.stage904 .header904{font-size:15px}.stage904 .header904 .length906{margin:0}.r903 .hints903 .pic903{margin-right:0}}
+
+/* Follow the visible browser area as the cover opens and the toolbar moves. */
+#game{height:100dvh}
+@media(min-width:600px) and (min-height:541px){
+ #game.atHome,#game:not(.atHome){min-height:100dvh}
+ #game.atHome{--bottom:clamp(70px,11dvh,108px)}
+
+}
+.r903 .puzzle903{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+.r903 .puzzle903 .moves904{grid-area:1/2;display:flex;flex-direction:column;gap:7px;align-items:stretch;justify-content:center;min-width:clamp(76px,21vw,108px)}
+.r903 .puzzle903 .moves904 button.action{flex:none;justify-content:center;white-space:nowrap;padding:2px 4px;min-height:40px}
+.r903 .puzzle903 .moves904 svg{width:1.1em;height:1.1em}
+.r903 .num904{font-size:.85em;text-align:center;line-height:1}
+.r903 .answerLine905 [data-act=pics903]{font-size:15px;min-height:32px;padding:1px 9px}
+#freeBox903 .r903:not(.solved903){grid-template-rows:auto auto auto auto auto}
+#game .riddle903 .r903:not(.solved903){grid-template-rows:minmax(0,1fr) auto auto auto;row-gap:5px}
+#game:not(.atHome):has(#question.riddle903){--q:clamp(254px,36dvh,316px)}
+#game .riddle903 .lines903{align-content:center;align-content:safe center}
+@media(max-width:599px) and (min-height:541px){
+ #game .riddle903 .puzzle903{column-gap:5px}
+ #game .riddle903 .lines903{font-size:clamp(16px,4.3vw,20px);line-height:1.22;gap:3px}
+ #game .riddle903 .lines903:has(ruby){font-size:clamp(14px,3.8vw,17px)}
+ #game .riddle903 .lines903>div{gap:4px}
+ #game .riddle903 .r903:not(.solved903){row-gap:4px}
+}
+@media(max-height:710px),(max-width:369px){
+ .r903 .puzzle903 .moves904{gap:5px;min-width:75px}
+ .r903 .puzzle903 .moves904 button.action{font-size:15px;min-height:35px}
+}
+@media(min-width:600px),(orientation:landscape) and (max-height:540px){
+ #game:not(.atHome):has(#question.riddle903){--q:clamp(190px,27dvh,242px)}
+ #game .riddle903 .r903:not(.solved903){grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:1fr auto auto;gap:7px clamp(12px,2vw,28px)}
+ #game .riddle903 .puzzle903{grid-area:1/1/4/2;align-self:stretch}
+ #game .riddle903 .answerLine905{grid-area:1/2}
+ #game .riddle903 :is(.entry903,.pics904){grid-area:2/2}
+ #game .riddle903 .hints903{grid-area:3/2}
+ #game .riddle903 .lines903{font-size:clamp(16px,2.3vw,22px)}
+ #game .riddle903 .lines903:has(ruby){font-size:clamp(14px,1.95vw,18px)}
+ #game .riddle903 .puzzle903 .moves904{min-width:clamp(80px,11vw,112px)}
+ #game .riddle903 .puzzle903 .moves904 button.action{min-height:42px}
+ #game .riddle903 .entry903 input{min-width:0}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #game:not(.atHome):has(#question.riddle903){--q:clamp(157px,41dvh,186px)}
+ #game .riddle903 .r903:not(.solved903){gap:3px 10px}
+ #game .riddle903 .puzzle903 .moves904 button.action{min-height:34px}
+}
+@media(max-width:599px) and (min-height:541px){
+ #game .riddle903 .puzzle903 .moves904{gap:6px}
+ #game .riddle903 .num904{display:none}
+ #game .riddle903 .puzzle903 .moves904 button.action{min-height:38px}
+ #game .riddle903 .r903:not(.solved903) :is(.entry903,.hints903) button,#game .riddle903 .entry903 input{min-height:39px;height:39px}
+ #game .riddle903 .r903 .pics904 .token{width:36px}
+}
+@media(max-width:599px) and (min-height:541px) and (max-height:620px){
+ #game:not(.atHome):has(#question.riddle903){min-height:100dvh;--q:236px}
+ #game:not(.atHome):has(#question.riddle903) #stage{top:47px;gap:3px}
+ #game:not(.atHome):has(#question.riddle903) header{top:5px}
+ #game:not(.atHome):has(#question.riddle903) .logo{width:90px}
+}
+@media(max-width:599px) and (min-height:541px){
+ #game .riddle903 .r903:not(.solved903):has(ruby){row-gap:3px}
+ #game .riddle903 .lines903 .zy64{width:1.38em}
+ #game .riddle903 .puzzle903 .moves904{align-self:center}
+ #game .riddle903 .puzzle903 .moves904 button.action{height:38px;padding-block:0}
+ #game .riddle903 .r903:not(.solved903) button.action{box-sizing:border-box}
+ #game .riddle903 .r903:not(.solved903) .answerLine905{min-height:27px}
+ #game .riddle903 .answerLine905 [data-act=pics903]{min-height:29px}
+}
+@media(max-width:360px) and (min-height:541px){
+ #game .riddle903 .r903:not(.solved903){row-gap:3px}
+ #game .riddle903 .puzzle903 .moves904 button.action{height:35px;min-height:35px}
+ #game .riddle903 .puzzle903 .moves904{gap:5px}
+ #game .riddle903 .r903:not(.solved903) :is(.entry903,.hints903) button,#game .riddle903 .entry903 input{height:36px;min-height:36px}
+ #game .riddle903 .lines903 .zy64{width:1.34em}
+ #game .riddle903 .lines903:has(ruby){gap:1px}
+}
+@media(min-width:600px),(orientation:landscape) and (max-height:540px){
+ #game .riddle903 .r903 .pics904 .token{width:min(6dvh,52px)}
+ #game .riddle903 .hints903{gap:4px}
+ #game .riddle903 .hints903 .action{padding:3px 0;font-size:clamp(14px,1.9vw,18px)}
+ #game .riddle903 .answerLine905{flex-wrap:wrap}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #game .riddle903 .lines903{font-size:15px}
+ #game .riddle903 .lines903:has(ruby){font-size:14px}
+}
+@media(max-width:359px) and (min-height:541px){
+ #game .riddle903 .r903:not(.solved903) .puzzle903 .moves904{min-width:58px}
+ #game .riddle903 .puzzle903 .moves904 svg{display:none}
+ #game .riddle903 .puzzle903 .moves904 button.action{padding:0 3px}
+ #game .riddle903 .lines903 .zy64{width:1.32em}
+}
+@media(min-width:600px) and (max-width:710px) and (min-height:541px){
+ #game:not(.atHome) #question.riddle903{padding-inline:13px}
+ #game .riddle903 .r903:not(.solved903){column-gap:10px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ #game .riddle903 .puzzle903{column-gap:5px}
+ #game .riddle903 .puzzle903 .moves904{min-width:76px}
+ #game .riddle903 .puzzle903 .moves904 button.action{font-size:15px}
+ #game .riddle903 .lines903 .zy64{width:1.36em}
+ #game .riddle903 .hints903 .action{font-size:14px;gap:1px}
+ #game .riddle903 .entry903 .action{padding-inline:6px}
+}
+/* Let long free-practice clues flow above the footer, including voice notices. */
+#pop .stage904 .bottomActions{position:static;margin:0 auto;padding:0;width:100%;flex:none}
+#pop:has(.stage904) .inside{min-height:0}
+#freeBox903 .r903:not(.solved903){gap:clamp(8px,1.45dvh,15px)}
+#freeBox903 .puzzle903{grid-template-rows:auto}
+#freeBox903 .lines903{font-size:clamp(17px,4.8vw,22px);gap:8px;line-height:1.3}
+#freeBox903 .r903 .moves904 button{flex:none}
+#freeBox903 .answerLine905 [data-act=pics903]{min-height:37px}
+@media(max-height:700px){
+ #freeBox903{padding-block:8px}
+ #freeBox903 .r903 .action{min-height:39px}
+ #freeBox903 .r903 .moves904{min-width:74px}
+ #freeBox903 .r903 .moves904 button{min-height:39px}
+ #freeBox903 .r903 .reveal903{min-height:32px}
+}
+
+/* Keep the answer length and revealed characters together above the clues. */
+#game #question.riddle903 .ribbon{
+ max-width:calc(100% - 8px);justify-content:center;gap:clamp(4px,1.6vw,12px);
+ font-size:clamp(15px,4.45vw,21px);padding:4px clamp(7px,3vw,22px);
+ top:0;transform:translate(-50%,-58%);left:50%;line-height:1.2
+}
+.cells908{display:inline-flex;align-items:center;vertical-align:middle;gap:clamp(2px,.8vw,5px);letter-spacing:0;text-shadow:none}
+.cells908 b{display:grid;place-items:center;width:1.38em;height:1.42em;border-radius:6px;background:linear-gradient(#fffdf0,#ffebae);color:#633400;box-shadow:inset 0 0 0 1px #edb545,0 2px #174974}
+.stage904 .header904,.shadow906 h3{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px}
+.stage904 .header904 .cells908,.shadow906 .cells908{font-size:clamp(15px,4vw,19px)}
+.stage904 .header904 .cells908 b,.shadow906 .cells908 b{box-shadow:inset 0 0 0 1px #edb545}
+.r903 .slots903:empty{display:none}
+@media(max-width:369px),(max-height:540px){
+ #game #question.riddle903 .ribbon{font-size:15px;gap:4px;padding:3px 6px}
+ #game #question.riddle903 .length906{font-size:14px;padding-inline:5px}
+}
+@media(max-width:599px) and (min-height:541px){
+ #game .riddle903 .answerLine905:not(:has(button)){min-height:0}
+ #game:not(.atHome):has(#question.riddle903.text908){--q:clamp(230px,33dvh,292px)}
+}
+@media(min-width:600px),(orientation:landscape) and (max-height:540px){
+ #game .riddle903 .r903:not(.solved903):has(.answerLine905>.slots903:only-child:empty){grid-template-rows:1fr auto auto 1fr}
+ #game .riddle903 .puzzle903{grid-row-end:-1}
+
+}
