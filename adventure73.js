@@ -118,7 +118,8 @@ const adventure73=(()=>{
   const i=Math.floor(code/10),n=code%10,on=pop.querySelector('[data-act=vEquip75]').dataset.i==='0';
   partnerVoice76.move(i,n,on);
   const fallback=()=>cast74(cv,i,n,on,code%10===4?2100:code%10===3?1900:1650,undefined,()=>pop.open);
-  if(n===3||n===4&&!on)mecha6.preview(cv,n===4?5:i,!on?1:pop.querySelector('[data-act=vCore907][data-i="0"]')?3:2,fallback);
+  if(n===1)mecha6.preview(cv,i,on?2:1,true,fallback);
+  else if(n===3||n===4&&!on)mecha6.preview(cv,n===4?5:i,!on?1:pop.querySelector('[data-act=vCore907][data-i="0"]')?3:2,fallback);
   else if(pop.querySelector('[data-act=vCore907][data-i="0"]'))riders907.preview(cv,i,fallback);
   else fallback()
  }
