@@ -142,7 +142,10 @@ const riddles903=(()=>{
    chars:new Set(),used:round?round.cards:new Set(),shown:new Set(),free:!round,done:false,which:0}
  }
  function read(t,manual=false){
-  play63(t.done?[t.ok?'答對了！':'答案是',t.a,t.why]:[t.clues[t.which]],manual)
+  if(t.done)return play63([t.ok?'答對了！':'答案是',t.a,t.why],manual);
+  const parts=[t.clues[t.which]];
+
+  play63(parts,manual)
  }
  function button(a,text,i='',theme=''){return action(a+'903',text,i,theme)}
  // Keep the extra course out of the six-subject index used for review and old saves.
@@ -193,13 +196,13 @@ const riddles903=(()=>{
    '<div class="answerLine905"><div class="slots903" aria-live="polite"></div></div>'+
    '<div class="entry903"><input id="guess903" type="text" maxlength="28" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="國字或注音" aria-label="輸入謎底" enterkeyhint="done"><button data-act="keys903" aria-label="注音鍵盤">ㄅㄆ</button>'+button('submit','送出','','primary')+'</div>'+
    '<div class="hints903">'+labels.map((name,i)=>button('hint',name,i)).join('')+'</div></div>';
-  if(!t.free)target.className=g>=4?'riddle903 text908':'riddle903';
+  if(!t.free)target.className=g<2?'riddle903 pictureMode903':'riddle903';
   target.innerHTML=(t.free?'':'<div class="ribbon">猜猜我是誰？'+lengthBadge(t)+'</div>')+form;
   const root=target.querySelector('.r903');
   root.querySelector('.puzzle903').insertAdjacentHTML('beforeend',
    '<div class="moves904"><span class="num904"></span>'+button('clue','下一條')+
    button('mic',micSvg+'說答案').replace('<button','<button aria-label="語音輸入"')+'</div>');
-  if(g<2)root.querySelector('.answerLine905').insertAdjacentHTML('beforeend',button('pics','看圖'));
+  if(g<2)root.querySelector('.moves904').insertAdjacentHTML('beforeend',button('pics','看圖'));
   if(t.free)root.insertAdjacentHTML('beforeend','<button class="reveal903" data-act="reveal903">想不出來？看答案</button>');
   const input=$('guess903');
   input.addEventListener('keydown',e=>{
@@ -389,7 +392,7 @@ const riddles903=(()=>{
   if(a==='pics903')pictures904(t);
   if(a==='photo903'){$('guess903').value=answerName(t.pics[i]);submit(t)}
   if(a==='clue903'){
-   if(t.which===t.clues.length-1)play63(t.clues.slice(),true);
+   if(t.which===t.clues.length-1)play63(document.querySelector('.pics904')?[...t.clues,...t.pics.map(answerName)]:t.clues.slice(),true);
    else {t.which++;clue(t);read(t)}
   }
   if(a==='reveal903'&&t.free)result(t,false);

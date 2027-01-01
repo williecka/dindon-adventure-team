@@ -10,4 +10,12 @@
 .journal .replay411:disabled{opacity:1}
 .journal:has(.preview411:not(:empty)) .field57{display:none}
 .preview411{position:relative}
+.scene411[data-clip="07"]>svg.dressed{height:43.52%;bottom:5.185%}
+#game:not(.still) #hero.low91:not(.attack):not(.ouch) .actor>svg.dressed{animation:weary91 2.4s ease-in-out infinite;transform-origin:50% 95%}
+@keyframes weary91{50%{rotate:3deg;translate:0 2%}}
+#hero.low91 .heroBar i{background:linear-gradient(#ffc563,#e34b24)}
+#enemy.boss[data-phase="1"] .stat{box-shadow:0 0 0 3px #ffbc49}
+#enemy.boss[data-phase="2"] .stat{box-shadow:0 0 0 3px #ff8159,0 0 14px #ffab47}
+#game:not(.still) #enemy.boss.defeated91 .actor{animation:retreat91 .46s ease-out forwards}
+@keyframes retreat91{35%{translate:4% 0;rotate:5deg}100%{translate:9% 9%;opacity:0}}
 .preview411:not(:empty):after{content:attr(data-title);position:absolute;top:4%;left:4%;font-weight:800;color:white;background:#103454e8;padding:3px 9px;font-size:clamp(14px,3vw,17px);border-radius:12px}

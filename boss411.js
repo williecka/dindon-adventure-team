@@ -7,7 +7,10 @@ const boss411=(()=>{
  {"key": "03s","x": 16,"cols": 4,"count": 12,"ms": 100,"hit": 100},
  {"key": "04","x": 70,"cols": 5,"count": 20,"ms": 100,"hit": 1000},
  {"key": "05","x": 70,"cols": 5,"count": 20,"ms": 100,"hit": 1200},
- {"key": "06","x": 70,"cols": 5,"count": 20,"ms": 100,"hit": 900}
+ {"key": "06","x": 70,"cols": 5,"count": 20,"ms": 100,"hit": 900},
+ // Muse R4.5 boss_view, native 720-wide cell aligned to the right. Replace with R4.12 after review.
+ {key:'07',x:12,cols:5,count:20,ms:100,hit:1000,left:240,width:720,
+  shift:[0,0,0,0,0,-10,-26,-50,-74,-98,-120,-120,-120,-120,-120,-120,-120,-120,-120,-120]}
  ];
  // R4.11. Coordinates are already corrected in the manifest.
  const cache=new Map();
@@ -15,7 +18,7 @@ const boss411=(()=>{
  function load(s){
   if(cache.has(s))return cache.get(s);
   const images=['body','fx'].map(part=>{
-   const img=new Image();img.src='boss411/'+s.key+part+'.webp';return img
+   const img=new Image();img.src='boss411/'+s.key+part+'.webp'+(s.key==='07'?'?v=910':'');return img
   });
   const entry={images,ready:false};
   entry.loaded=Promise.all(images.map(i=>i.decode())).then(()=>entry.ready=true,()=>{
@@ -55,8 +58,8 @@ const boss411=(()=>{
   const ctx=box.lastChild.getContext('2d');
   box.firstChild.style.left=s.x/9.6+'%';
   ctx.clearRect(0,0,960,540);
-  for(const image of cache.get(s).images)
-   ctx.drawImage(image,(f%s.cols)*720,Math.floor(f/s.cols)*540,720,540,0,0,960,540);
+  for(const [layer,image] of cache.get(s).images.entries())
+   ctx.drawImage(image,(f%s.cols)*720,Math.floor(f/s.cols)*540,720,540,(s.left||0)+(layer?s.shift?.[f]||0:0),0,s.width||960,540);
   box.dataset.clip=s.key;box.dataset.frame=f
  }
  function play(box,s,alive,impact,done){
@@ -67,9 +70,12 @@ const boss411=(()=>{
    if(last!==f){draw(box,s,f);last=f}
    if(!applied&&ms>=s.hit){
     applied=true;impact();
-    if(['01','04'].includes(s.key))box.firstChild.animate(
-     [{transform:'translateX(0)'},{transform:'translateX(-9%) rotate(-6deg)'},{transform:'translateX(0)'}],
+    if(['01','04','07'].includes(s.key)){
+     const weight=S.form===4?3:S.form>=2?5:9;
+     box.firstChild.animate(
+     [{transform:'translateX(0)'},{transform:'translateX(-'+weight+'%) rotate(-'+weight*.6+'deg)'},{transform:'translateX(0)'}],
      {duration:300})
+    }
    }
    if(ms>=s.count*s.ms)done();else requestAnimationFrame(tick)
   }
@@ -105,9 +111,18 @@ const boss411=(()=>{
   };
   run(primary(zone))
  }
- function clear(){
+ function clear(keepZone){
   document.querySelectorAll('.field>.scene411').forEach(remove);
-  cache.clear()
+  for(const s of cache.keys())if(s!==primary(keepZone)&&!(keepZone===2&&s.key==='03s'))cache.delete(s)
  }
- return {prepare,battle,card,replay,clear}
+ function status(hero=true){
+  const phase=b.phase73||0;
+  $('enemy').dataset.phase=phase;
+  if(phase)$('enemy').querySelector('.name small').textContent=phase===1?'破甲':'解封';
+  if(!hero)return;
+  const low=b.mode==='quest'&&b.hp>0&&b.hp*4<=b.max;
+  $('hero').classList.toggle('low91',low);
+  $('hero').querySelector('.name small').textContent=low?'小心':'Lv.'+level()
+ }
+ return {prepare,battle,card,replay,clear,status}
 })();

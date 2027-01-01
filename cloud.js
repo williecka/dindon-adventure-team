@@ -119,10 +119,16 @@ window.startQuestSync=function(){
  const stamp=$('syncTime'+slot);
  if(stamp)stamp.textContent=syncTime(updated)
  }
+ let retryPlayer=null;
+ function retryAvailable(){
+  return !!(ticket&&active&&active===retryPlayer&&dirty&&!blocked)
+ }
  function paint(msg){
  status=msg;$('help').classList.toggle('cloudOn',!!active);
  $('help').classList.toggle('cloudWait',!!active&&dirty);
  if($('syncStatus'))$('syncStatus').textContent=msg;
+ const retry=$('cloudBox')?.querySelector('[data-sync="retrySave"]');
+ if(retry&&!retryAvailable())retry.remove();
  if(active)$('help').title=active.nickname+' · '+msg
  }
  async function call(action,body={}){
@@ -134,7 +140,8 @@ window.startQuestSync=function(){
  if(err.code===401)forget();
  if(active&&dirty&&(err.code===409||err.code===413))blocked=true;
  const msg=err.code===422?'進度檢查未通過，已保留原檔與草稿。':err.code===403?'測試功能需要管理者驗證。':err.code==='newer'?'這份進度來自較新版本，請重新整理後再試。':err.code==='draft'?'本機草稿需要備份，請先騰出儲存空間。':err.code==='profile'?'這份進度的格式無法讀取，原檔已保留。請更新網頁後重試。':err.code===409?'另一台裝置已更新，已停止上傳。這台的進度保留在本機。':err.code===401?'登入已過期，請重新登入。':err.code===413?'畫作與進度超過雲端容量，已保留在本機。':'連線暫停，請稍後再試。';
- paint(msg);if($('cloudBox')&&pop.open)render();notice(msg)
+ const feedback=retryAvailable()?'進度已留在這台裝置。連線恢復後可重試同步。':msg;
+ paint(feedback);if($('cloudBox')&&pop.open)render();notice(feedback)
  }
  function draft(){
  if(active&&dirty)localStorage.setItem(draftKey(active.slot),JSON.stringify({revision:active.revision,snapshot:active.snapshot}))
@@ -143,6 +150,7 @@ window.startQuestSync=function(){
  clearTimeout(delay);
  if(busy)return busy;
  if(!active||!dirty||blocked||!ticket)return;
+ retryPlayer=null;
  busy=(async()=>{
  try{
  while(dirty){
@@ -153,7 +161,10 @@ window.startQuestSync=function(){
  if(dirty)draft();else localStorage.removeItem(draftKey(active.slot))
  }
  paint('已同步到雲端')
- }catch(e){fail(e)}finally{busy=null}
+ }catch(e){
+ if(e.name==='TypeError'||e.name==='TimeoutError'||[408,429,500,502,503,504].includes(e.code))retryPlayer=active;
+ fail(e)
+ }finally{busy=null}
  })();
  return busy
  }
@@ -187,6 +198,7 @@ window.startQuestSync=function(){
  const erase=players.length?'<details class="erase74"><summary>刪除小孩檔案</summary>'+players.map(p=>btn('erase','刪除 '+escapeName(p.nickname),p.slot)).join('')+'</details>':'';
  box.innerHTML=identity+'<h3>雲端小孩檔案 <small>'+players.length+' / 3</small></h3>'+hint+
  (blocked?btn('conflict','保留備份或讀取雲端'):'')+
+ (retryAvailable()?btn('retrySave','重試同步',active.slot,true):'')+
  (active?'':players.length?'<p>選一份檔案繼續玩。</p>':'<p>先建立第一份雲端檔案，也可以複製目前的本機進度。</p>')+cards+
  (players.length<3?'<div class="add75">'+btn('new','＋ 新增小孩檔案','',true)+(!active?btn('copy','複製本機進度'):'')+'</div>':'')+
  (players.length?manage75(erase,!!active):'');
@@ -253,7 +265,7 @@ window.startQuestSync=function(){
  async function connect(){
  if(!ticket&&device)await restore();
  await list();
- if(active){blocked=false;await flush();if(!dirty)paint('進度會自動同步到雲端');panelCloud();return}
+ if(active){await flush();if(!dirty)paint('進度會自動同步到雲端');panelCloud();return}
  const last=device?localStorage.getItem(slotKey(device)):sessionStorage.getItem(activeKey);
  if(last!==null&&!active&&players.some(p=>String(p.slot)===last))await openSlot(+last);
  else{if(restoring)loadGrade(data.grade,false);paint('');familyPanel()}
@@ -264,6 +276,10 @@ window.startQuestSync=function(){
  data=profiles67.freshProfile(true);try{data=readPlayer(data)}catch{persistent=false}loadGrade(data.grade)
  }
  async function act(a,i){
+ if(a==='retrySave'){
+  if(!retryAvailable()||active.slot!==i||busy)return;
+  retryPlayer=null;paint('正在重試同步…');await flush();render();return
+ }
  if(a==='refresh')return connect();
  if(a==='login'){if(active&&dirty)draft();return chooseAccount()}
  if(a==='conflict'){

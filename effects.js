@@ -46,11 +46,21 @@ function animateTurn({hit,shatter,loss,bonus,reduced,revived,skill,drain,effect}
  if(revived)report((reduced?bonus+' · ':'')+'滿血復活！');
  sound(!loss||revived);
  }else report(bonus||activeSkill());
- if(retaliation||!back)update();
- else{const fill=$('enemy').querySelector('.meter div');fill.parentElement.setAttribute('aria-label','體力 '+b.mp+' / '+b.total);fill.firstChild.style.width=b.mp/b.total*100+'%';fill.lastChild.textContent=b.mp+' / '+b.total}
+ const finalImpact=retaliation||!back;
+ if(finalImpact)update();
+ boss411.status(finalImpact);
+ if(!retaliation&&!b.mp&&boss(b.stage)&&b.mode==='quest'){
+  report('打敗首領了！',true);
+  if(frames){
+   $('enemy').classList.add('defeated91');
+   $('hero').querySelector('.actor').animate([{translate:'0 0'},{translate:'0 -8%'},{translate:'0 0'}],{duration:400})
+  }
+ }
+ if(!finalImpact){const fill=$('enemy').querySelector('.meter div');fill.parentElement.setAttribute('aria-label','體力 '+b.mp+' / '+b.total);fill.firstChild.style.width=b.mp/b.total*100+'%';fill.lastChild.textContent=b.mp+' / '+b.total}
  };
  const duration=retaliation&&hit?930:speed;
- const standard=()=>{
+ const standard=(allowMecha=true)=>{
+  if(allowMecha&&frames&&!retaliation&&mecha6.attack(token,impact,done,()=>standard(false)))return;
   if(frames&&!retaliation&&riders907.attack(token,impact,done))return;
   $(source).classList.add('attack');
   if(frames)burst(root,retaliation?5+wilds[b.enemy][2]:S.hero,duration,token,retaliation?skill:null);
@@ -58,7 +68,7 @@ function animateTurn({hit,shatter,loss,bonus,reduced,revived,skill,drain,effect}
   wait(duration,done)
  };
  // Borrowed skills retain the current opponent instead of swapping its body.
- if(frames&&b.world<6&&(retaliation?skill===bossArts[b.world].name&&(!hit||b.world===0||b.world===3):shatter)){
+ if(frames&&(retaliation?skill===bossArts[b.world].name&&(!hit||[0,3,6].includes(b.world)):shatter)){
   const assets=boss411.prepare(b.world);
   const begin=()=>{
    if(token!==fxToken)return;

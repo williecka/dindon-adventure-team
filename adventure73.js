@@ -106,10 +106,10 @@ const adventure73=(()=>{
   const cards=crew.map((p,k)=>action('vDino','<img alt="" src="'+asset(k,1,false)+'">'+p[1],k,k===i?'selected':'')).join('');
   const forms=[1,2,3,4].map(k=>action('vForm',formName(i,k),10*i+k,n===k?'selected':'')).join('');
   const label=n===4?'五龍擎天王 · '+c[1]+'帶隊':c[1]+' · '+c[3]+'系'+formName(i,n);
-  const title=core?titles87[0][i]:moveName(i,n,on);
-  const trial=n===2&&i>0?action('vCore907',core?'換回專屬':'試穿晶核',Number(!core),core?'selected':''):'';
-  const gear=core?'晶核武器':item.title;
-  panel('恐龍圖鑑','<div class="tabs pets">'+cards+'</div><div class="tabs forms73">'+forms+'</div><div class="demo73" style="background-image:url('+homeScene(id)+')"><div>'+dressed(i,n,on,false,false,false,core?[4]:[])+'</div><canvas width="760" height="360" aria-hidden="true"></canvas><b>'+title+'</b></div><div class="details75"><b>'+label+'</b><p>'+bonusText(i,innate[i][n]*(on?2:1))+'</p><div>'+kitIcon(0,i,n)+'<span>'+gear+' · '+(on?'已試穿':'未穿戴')+'</span></div></div><div class="bottomActions">'+trial+action('vEquip75',trial?(on?'卸下':'穿戴專屬'):(on?'卸下裝備':'穿戴裝備'),Number(!on))+action('vDemo',trial?'播放':'播放招式',0,'primary')+'</div>');
+  const title=core?titles87[n-2][i]:moveName(i,n,on);
+  const trial=n===3?action('vCore907',core?'換回專屬':'試穿曙光',Number(!core),core?'selected':''):n===2&&i>0?action('vCore907',core?'換回專屬':'試穿晶核',Number(!core),core?'selected':''):'';
+  const gear=core?(n===3?'曙光裝甲':'晶核武器'):item.title;
+  panel('恐龍圖鑑','<div class="tabs pets">'+cards+'</div><div class="tabs forms73">'+forms+'</div><div class="demo73" style="background-image:url('+homeScene(id)+')"><div>'+dressed(i,n,on,false,false,false,core?[n+2]:[])+'</div><canvas width="760" height="360" aria-hidden="true"></canvas><b>'+title+'</b></div><div class="details75"><b>'+label+'</b><p>'+bonusText(i,innate[i][n]*(on?2:1))+'</p><div>'+kitIcon(0,i,n)+'<span>'+gear+' · '+(on?'已試穿':'未穿戴')+'</span></div></div><div class="bottomActions">'+trial+action('vEquip75',trial?(on?'卸下':'穿戴專屬'):(on?'卸下裝備':'穿戴裝備'),Number(!on))+action('vDemo',trial?'播放':'播放招式',0,'primary')+'</div>');
   if(data.motion)demo()
  }
  function demo(){
@@ -118,7 +118,8 @@ const adventure73=(()=>{
   const i=Math.floor(code/10),n=code%10,on=pop.querySelector('[data-act=vEquip75]').dataset.i==='0';
   partnerVoice76.move(i,n,on);
   const fallback=()=>cast74(cv,i,n,on,code%10===4?2100:code%10===3?1900:1650,undefined,()=>pop.open);
-  if(pop.querySelector('[data-act=vCore907][data-i="0"]'))riders907.preview(cv,i,fallback);
+  if(n===3||n===4&&!on)mecha6.preview(cv,n===4?5:i,!on?1:pop.querySelector('[data-act=vCore907][data-i="0"]')?3:2,fallback);
+  else if(pop.querySelector('[data-act=vCore907][data-i="0"]'))riders907.preview(cv,i,fallback);
   else fallback()
  }
  async function act(a,i,el){
@@ -135,7 +136,7 @@ const adventure73=(()=>{
   if(a==='vForm')return dex(Math.floor(i/10),i%10);
   if(a==='vCore907'){
    const code=+pop.querySelector('.forms73 .selected').dataset.i;
-   return dex(Math.floor(code/10),2,true,!!i)
+   return dex(Math.floor(code/10),code%10,true,!!i)
   }
   if(a==='vEquip75'){
    const code=+pop.querySelector('.forms73 .selected').dataset.i;

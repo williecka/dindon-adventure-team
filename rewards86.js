@@ -110,6 +110,13 @@ const reward86=(()=>{
    else{S.coins+=v.cost;h.copies.splice(index,1);h.placed.splice(index+off,1);h.turn.splice(index+off,1)}
   },buy?'已加入我的家具':'已原價賣回')
  }
+ function gearFor(n){
+  return goods.flatMap((v,id)=>n>0&&v.form===n&&owned(id)?[{id,name:v.name,on:!!data.prizes86?.wear?.includes(id)}]:[])
+ }
+ function toggleLook(id){
+  const set=data.prizes86??={claimed:[],wear:[]};
+  set.wear=set.wear.includes(id)?set.wear.filter(x=>x!==id):[...set.wear,id]
+ }
  function write(i,fn,msg){
   const old=structuredClone({house:S.house,cash:S.coins,prizes:data.prizes86});
   try{fn();persistPlayer(data)}catch{
@@ -129,7 +136,8 @@ const reward86=(()=>{
    const stamp=cv.stamp;
    setTimeout(()=>{if(cv.stamp===stamp){box.classList.remove('casting87');cv.remove()}},1900);
    };
-   if(i===4&&hero)riders907.preview(cv,hero,fallback);
+   if(i===5)mecha6.preview(cv,hero,3,fallback);
+   else if(i===4&&hero)riders907.preview(cv,hero,fallback);
    else fallback();
    return true
   }
@@ -156,10 +164,7 @@ const reward86=(()=>{
    case 'wear86':{
     const v=goods[i],active=data.prizes86?.wear?.includes(i);
     if(i!==chosen||!owned(i)||!v.form||!active&&(maxForm(hero)<v.form||v.form===2&&!S.kit[specialty(hero,2)]))break;
-    write(i,()=>{
-     const set=data.prizes86??={claimed:[],wear:[]};
-     set.wear=active?set.wear.filter(x=>x!==i):[...set.wear,i]
-    },active?'已卸下':'已套用到對應的型態');break
+    write(i,()=>toggleLook(i),active?'已卸下':'已套用到對應的型態');break
    }
    default:return false
   }
@@ -207,5 +212,5 @@ const reward86=(()=>{
  }
  document.addEventListener('pointermove',follow);
  document.addEventListener('pointerdown',follow);
- return {open,act,tabs,waiting,sync,tally,dim,label,prop,costume,walker,first}
+ return {gearFor,toggleLook,open,act,tabs,waiting,sync,tally,dim,label,prop,costume,walker,first}
 })();

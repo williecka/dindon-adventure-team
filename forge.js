@@ -89,7 +89,7 @@ function tryOn(on){
  const flags=['equipped','armor','charm'].map(f=>view.dataset[f]==='true');
  if(flags[key]===on)return;
  flags[key]=on;fitting.trial=flags;
- const next=dressed(i,n,flags[0],false,flags[1],flags[2],n===1?[]:undefined);
+ const next=dressed(i,n,flags[0],false,flags[1],flags[2]);
  const temp=document.createElement('template');temp.innerHTML=next;
  const other=temp.content.firstChild;
  for(const attr of other.attributes)view.setAttribute(attr.name,attr.value);

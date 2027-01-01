@@ -138,20 +138,27 @@ function bar(){
  const prizes=!b&&reward86.waiting();
  $('nav').innerHTML=options.map(([id,n,p])=>'<button data-act="'+id+'">'+p+n+(id==='shop'&&prizes?'<em>'+prizes+'</em>':id==='review'&&missed?'<em>'+missed+'</em>':'')+'</button>').join('');
  if(!b)return;
- $('stage').innerHTML='<strong>'+(b.mode==='quest'?(b.hard?'進階 ':'')+(b.puzzles?'猜謎':subjects[subject])+' '+stageName(b.stage):b.mode==='exam'?'十題小測驗':b.mode==='theme'?'主題任務':'複習練習')+'</strong><span class="steps">'+(b.mode==='quest'?Array.from({length:6},(_,i)=>'<i class="'+(i===b.stage%6?'now':(b.puzzles?riddles903.path():track).stars[b.world*6+i]?'done':'')+'"></i>').join(''):Math.min(b.ids.length,b.at+1)+' / '+b.ids.length)+'</span>';
+ $('stage').innerHTML='<strong>'+(b.mode==='quest'?(b.hard?'進階 ':'')+(b.puzzles?'猜謎':subjects[subject])+' '+(b.puzzles&&g<2?stageName(b.stage).replace('　','<span class="region91">　')+'</span>':stageName(b.stage)):b.mode==='exam'?'十題小測驗':b.mode==='theme'?'主題任務':'複習練習')+'</strong><span class="steps">'+(b.mode==='quest'?Array.from({length:6},(_,i)=>'<i class="'+(i===b.stage%6?'now':(b.puzzles?riddles903.path():track).stars[b.world*6+i]?'done':'')+'"></i>').join(''):Math.min(b.ids.length,b.at+1)+' / '+b.ids.length)+'</span>';
 }
-function clearCombat(){
+function clearCombat(keepZone){
  riddles903.stopMic();
- stopRush77();boss411.clear();
+ stopRush77();boss411.clear(keepZone);
  journal.stop();fxToken++;flight=locked=false;paint=null;pop.close();stopAudio();
  $('fx').className='';$('fx').replaceChildren();$('question').className='';$('question').replaceChildren();$('hero').className='unit';$('enemy').className='unit';$('intent')?.replaceChildren();$('motes')?.remove()
 }
+function homeCourse(){
+ const puzzles=S.puzzles904?.selected===true;
+ const step=puzzles?riddles903.resume():track.stage;
+ const ready=puzzles||track.visits>0||step>0||!!track.stars?.[0];
+ return {puzzles,step,ready,label:(puzzles?'猜謎':subjects[subject])+' '+stageName(step).split('　')[0]}
+}
 function refreshCourse906(prompt=document.querySelector('#home .greeting span')){
  if(!prompt)return;
- const r=S.puzzles904;
- const current=r?.selected===true?r:track;
- const step=current===r?riddles903.resume():current.stage;
- prompt.textContent=(current===r||current.visits)?'繼續'+(current===r?'猜謎':subjects[subject])+' '+stageName(step).split('　')[0]+' 嗎？':'今天想去哪裡冒險呢？'
+ const {ready,label}=homeCourse();
+ prompt.textContent=ready?'繼續'+label+' 嗎？':'今天想去哪裡冒險呢？';
+ const row=document.querySelector('#home .homeLaunch');
+ if(!row)return;
+ row.innerHTML=ready?'<button data-act="resumeQuest" class="go">繼續冒險<small>'+label+'</small></button><button data-act="map" class="moreStages">'+icon('map')+'選擇關卡</button>':'<button data-act="map" class="go">'+icon('map')+'開始冒險 <span>›</span></button>';
 }
 function home(){
  if(data.actorVoice)partnerVoice76.load(houseId());
@@ -159,7 +166,7 @@ function home(){
  game.style.backgroundImage='url('+homeScene(houseId())+')';
  let i=houseId(),c=cabinNames[i];themes66.sync();
  game.dataset.palace=String(i===5);
- $('home').innerHTML='<div class="sign"><small>恐龍小屋</small><b>'+partner()+'的'+c+'</b></div><div class="yard"><div class="cottage"><img src="'+cabinArt(i)+'" alt="'+c+'"></div><button class="resident" data-act="petTalk" aria-label="和'+partner()+'說話">'+dressed(S.hero,S.form,undefined,true)+'</button><button class="identity" data-act="team"><span>'+medallion(S.form===4?5:S.hero)+' '+partner()+' <small>Lv.'+level()+'</small></span><span class="meter">'+icon('heart')+'<b>'+physical()+' / '+physical()+'</b></span></button></div><button data-act="map" class="go">'+icon('map')+'選擇關卡 <span>›</span></button>';
+ $('home').innerHTML='<div class="sign"><small>恐龍小屋</small><b>'+partner()+'的'+c+'</b></div><div class="yard"><div class="cottage"><img src="'+cabinArt(i)+'" alt="'+c+'"></div><button class="resident" data-act="petTalk" aria-label="和'+partner()+'說話">'+dressed(S.hero,S.form,undefined,true)+'</button><button class="identity" data-act="team"><span>'+medallion(S.form===4?5:S.hero)+' '+partner()+' <small>Lv.'+level()+'</small></span><span class="meter">'+icon('heart')+'<b>'+physical()+' / '+physical()+'</b></span></button></div><div class="homeLaunch"></div>';
  const bubble=document.createElement('div');
  bubble.className='greeting';
  bubble.setAttribute('role','group');bubble.setAttribute('aria-label',partner()+'說');
@@ -266,10 +273,11 @@ function readAloud(t,manual=false,solution=false){
 }
 
 function start(stage=track.stage,mode='quest',ids=[],puzzles=false){
- clearCombat();clearTimeout(toastTimer);$('toast').classList.remove('show');game.classList.remove('atHome');$('home').replaceChildren();
+ const preload=data.motion&&mode==='quest'&&boss(stage);
+ clearCombat(preload?Math.floor(stage/6):undefined);clearTimeout(toastTimer);$('toast').classList.remove('show');game.classList.remove('atHome');$('home').replaceChildren();
  const world=Math.floor(stage/6),artRound=!puzzles&&subject===3;
  const stats=enemyStats(stage,g,S.hard,artRound);
- if(data.motion&&mode==="quest"&&boss(stage))boss411.prepare(world);
+ if(preload)boss411.prepare(world);
  const hp=physical();
  if(puzzles)riddles903.remember(stage);
  if(mode==='quest'&&!puzzles)track.visits=(track.visits||0)+1;
@@ -290,11 +298,12 @@ function fighters(){
  }
  $('hero').innerHTML=unit(true,partner(),b.hp,b.max,dressed(S.hero,S.form));
  $('hero').dataset.form=S.form;
- riders907.prepare();
+ riders907.prepare();mecha6.prepare();
  $('enemy').innerHTML=unit(false,wilds[b.enemy][0],b.mp,b.total,wildArt(b.enemy));
  $('enemy').classList.toggle('boss',boss(b.enemy));
  $('enemy').dataset.species=b.enemy;
  $('enemy').dataset.gait=[1,5,8,15,16,17,24,31,35,37,39,40].includes(b.enemy)?'hover':[0,3,4,6,7,12,14,18,19,22,28,34,36].includes(b.enemy)?'hop':'stand';
+ boss411.status();
  showIntent();
 }
 function next(){
@@ -400,6 +409,8 @@ document.addEventListener('click',e=>{
  voiceReady=true;
  const a=el.dataset.act,i=+el.dataset.i;
  if(pop.open&&(a==='close'||a==='review')&&($('pad81')||pop.querySelector('[data-act=hear81]')))stopAudio();
+ if(!b&&(a==='teamKit91'||a==='look91'))return swap91(a,i);
+ if(!b&&a==='backTeam91')return team(fitting.i,fitting.n);
  if(riddles903.act(a,i,el))return;
  if(!b&&reward86.act(a,i))return;
  if(!b&&post83.act(a,i))return;
@@ -446,6 +457,11 @@ document.addEventListener('click',e=>{
  if(a==='pickGrade')return gradesPanel(i);
  if(a==='switch'){const chosen=subject,puzzles=!!pop.querySelector('.puzzleMap905');loadGrade(i);selectSubject(chosen,puzzles);return puzzles?riddles903.trail():mapPanel()}
  if(a==='back84'&&b?.finished){const id=b.task83.id;home();return post83.themes(id)}
+ if(a==='resumeQuest'&&!b&&!pop.open){
+  const {puzzles,step,ready}=homeCourse();
+  if(!ready||!Number.isInteger(step)||step<0||step>41)return mapPanel();
+  return start(step,'quest',[],puzzles)
+ }
  if(a==='openMap'){home();return mapPanel()}
  if(a==='reviewSubject')return review(i);
  if(a==='subject'){selectSubject(i);return mapPanel()}

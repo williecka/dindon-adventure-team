@@ -57,11 +57,11 @@ function team(i=S.hero,n=i===S.hero?S.form:Math.min(1,maxForm(i))){
  const heads=crew.map((r,k)=>action('pet',art(k,maxForm(k)?1:0)+r[1],k,k===i?'selected':'')).join('');
  const forms=[0,1,2,3,4].map(k=>`<button class="form ${n===k?'selected':''}" data-act="form" data-i="${k}" aria-pressed="${n===k}">${formPreview(i,k)}${formName(i,k)}<small>${!k&&f?'已孵化':k>f||!k?icon('lock'):S.hero===i&&S.form===k?'出動中':n===k?'已選擇':'可選'}</small></button>`).join('');
  const introBox=`<div class="bio">${formPreview(i,n)}<div><b>${n===4?'五龍王 · '+c[1]+'帶隊':c[1]+' '+c[2]+' · '+c[3]+'系'+formName(i,n)}</b><strong>「${line}」</strong><span>${intro}</span></div></div>`;
- const equipped=n>=1&&worn(specialty(i,n))?'<br>已穿戴 '+special(i,n).title+' · '+special(i,n).desc:'';
- const skill=n?'招式 · '+moveName(i,n,worn(specialty(i,n)))+' · '+bonusText(i,innate[i][n])+'<br>':'';
- const info='<p class="perk">'+skill+(f?'Lv.'+level(i)+' · 累積 '+S.xp[i]+' 勝<br>':'')+unlockText(i,n)+equipped+'</p>';
+ const equipped=available&&worn(specialty(i,n));
+ const skill=n?'招式 · '+(legend87(i,n,equipped)||moveName(i,n,equipped))+' · '+bonusText(i,innate[i][n]*(equipped?2:1))+'<br>':'';
+ const info='<p class="perk">'+skill+(f?'Lv.'+level(i)+' · 累積 '+S.xp[i]+' 勝<br>':'')+unlockText(i,n)+'</p>';
  const buttons=action('vDino','恐龍圖鑑',i,'fromTeam83')+(f?action('growHero','升級進化',i,available?'':'primary'):'')+(available?action('deploy','確認出動',i,'primary'):action('petBack',f?'選回夥伴':'選回目前夥伴'));
- panel('冒險小隊',`<div class="tabs pets">${heads}</div>${introBox}<div class="forms">${forms}</div>${info}<div class="bottomActions">${buttons}</div>`)
+ panel('冒險小隊',`<div class="tabs pets">${heads}</div>${introBox}<div class="forms">${forms}</div>${outfit91(i,n,true)}${info}<div class="bottomActions">${buttons}</div>`)
 }
 function approveDeploy(){
  const {i,n}=candidate;
@@ -74,6 +74,7 @@ function mapPanel(w,step){
  worldChoice=w;stepChoice=step;
  const topics=chapter68.titles(subject,g,S.hard,w);
  const unlocked=step>=w*6&&step<=track.stage&&step<w*6+6;
+ if(!b&&unlocked&&boss(step)&&data.motion&&!navigator.connection?.saveData)boss411.prepare(w);
  const regions=worlds.map((r,i)=>action('world',i+1,i,w===i?'selected':'')).join('');
  const story=subject?['找回散落在草原上的探險日記。','跟伍迪穿過大樹迷宮，找出發光的葉子。','和沃特解開瀑布後的祕密。','跟厄提一起尋找藏在峽谷裡的寶物。','和梅透一起點亮礦坑深處的水晶。','搭上法亞的飛機，飛越熔岩。','集結五行小隊，找回最後的故事頁！'][w]:missions[w];
  const rows=Array.from({length:6},(_,i)=>{

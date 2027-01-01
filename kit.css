@@ -313,3 +313,20 @@ nav button .dressed{width:2.05em;height:2.05em;flex:none}
 #pop .dressed.mysteryForm{filter:brightness(0) saturate(100%) invert(18%) sepia(35%) saturate(1176%) hue-rotate(172deg) drop-shadow(0 2px 1px #576f9080)}
 
 .loot.breastplate{border-radius:50%;overflow:hidden;background:#fff4be;box-shadow:0 0 0 2px #c28d38}
+/* Shared loadout for the shop and party. */
+.inside .outfit91{margin:9px 0;padding:3px 10px 7px;border:2px solid #ceb278;border-radius:16px;background:#fffef7;text-align:left}
+.gearRow91{display:grid;grid-template-columns:auto 1fr auto;gap:7px;align-items:center;padding:5px 0}
+.gearRow91+.gearRow91{border-top:1px solid #e9dcc1}
+.gearRow91>span{background:#eee7ff;color:#543983;font-size:14px;border-radius:8px;padding:3px 6px}
+.gearRow91:has([data-act="teamKit91"])>span{background:#d9efff;color:#155283}
+.gearRow91 b{font-size:clamp(15px,4vw,18px);line-height:1.3}
+.outfit91 .gearRow91 .action{min-height:44px;min-width:74px;font-size:16px;padding:4px 9px}
+.outfit91>small{display:block;font-size:14px;color:#465b74;line-height:1.45;padding:4px 0 0}
+@media(max-width:360px){.inside .outfit91{padding-inline:5px}.gearRow91{gap:4px}.outfit91 .gearRow91 .action{min-width:58px;padding:3px 6px}}
+.lookPair91{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));align-items:center;gap:6px;margin:4px 0 8px}
+.lookPair91>span{font-size:14px;color:#553787}
+.outfit91 .lookPair91 .action{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;min-width:0;min-height:50px;line-height:1.25;padding:3px}
+.outfit91 .lookPair91 b{font-size:14px}
+#pop:has(.fitPreview+.outfit91) .kitCard .dressed{height:clamp(88px,16svh,185px)}
+#pop:has(.fitPreview+.outfit91) .outfit91{margin:6px 0;padding-block:2px 5px}
+#pop:has(.fitPreview+.outfit91) .fitHeads{margin-block:6px}
