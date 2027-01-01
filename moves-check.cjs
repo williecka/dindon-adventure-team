@@ -10,6 +10,42 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await tap('vNo74');await ev('data.motion=data.voice=data.effects=false;home()');
  await ev("Promise.all([atlas77,spirits76,royalSpirit,kingBlade,relics76].map(image=>image.decode()))");
  assert(await ev("atlas77.naturalWidth===1024&&atlas77.src.includes('/fx77.webp')"),'Missing painted effect sheet');
+ // Check the actual R6 player before separately exercising every procedural fallback.
+ await ev("data.motion=true;data.fullUnlock=true;grantTestContent(data,true);home()");
+ const originalData=await ev('JSON.stringify(data)');
+ await tap('vBooks');await tap('vDex');
+ for(let hero=0;hero<=5;hero++){
+  const k=hero%5,form=hero===5?4:3;
+  await p.click('[data-act=vDino][data-i="'+k+'"]');
+  await p.click('[data-act=vForm][data-i="'+(k*10+form)+'"]');
+  for(let mode=1;mode<=(hero===5?1:3);mode++){
+   if(mode>1)await tap(mode===2?'vEquip75':'vCore907');
+   await p.waitForSelector('.demo73 canvas[data-rider="'+hero+'-'+mode+'near.webp"]');
+   await p.waitForFunction(()=>Number(document.querySelector('.demo73 canvas')?.dataset.frame)>=2);
+  }
+ }
+ await tap('close');assert.equal(await ev('JSON.stringify(data)'),originalData);
+ for(const [hero,form,mode] of [[0,3,1],[1,3,2],[4,3,3],[0,4,1]]){
+  await p.evaluate(([hero,form,mode])=>{
+   home();S.hero=hero;H=crew[hero];S.form=form;S.kit[specialty()]=mode===1?1:2;
+   data.prizes86={claimed:[5],wear:mode===3?[5]:[]};start(0);
+   window.impacts=[];
+   const el=$('enemy').querySelector('.meter div').lastChild;
+   new MutationObserver(()=>{
+    const cv=$('fx').querySelector('canvas');
+    impacts.push([cv?.dataset.rider,cv?.dataset.frame]);
+   }).observe(el,{childList:true,subtree:true,characterData:true});
+  },[hero,form,mode]);
+  await p.waitForFunction(()=>mecha6.ready());
+  await ev('answer(q.choices.indexOf(q.a))');
+  await p.waitForFunction(()=>!flight);
+  assert.deepEqual(await ev('impacts'),[[(form===4?5:hero)+'-'+mode+'near.webp','10']]);
+  assert(await ev('!$("fx").querySelector("canvas")&&$("hero").querySelector(".actor").style.visibility===""'));
+ }
+ await ev('home();data.motion=false;data.prizes86={claimed:[],wear:[]}');
+ console.log('16 R6 previews and four representative combat paths passed.');
+ // Exercise the legacy renderer in isolation without changing the original frame assertions.
+ await ev("for(const renderer of [riders907,mecha6]){renderer.prepare=()=>{};renderer.attack=()=>false;renderer.preview=(...args)=>args.at(-1)()}");
  const before=await ev('JSON.stringify(data)');
  await tap('vBooks');await tap('vDex');
  const names=new Set(),renders=new Set();
