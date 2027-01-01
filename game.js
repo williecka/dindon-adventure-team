@@ -143,6 +143,8 @@ function bar(){
 function clearCombat(keepZone){
  riddles903.stopMic();
  stopRush77();boss411.clear(keepZone);
+ $('fx').parentElement.querySelector('.contact92')?.remove();
+ $('enemy').style.zIndex='';
  journal.stop();fxToken++;flight=locked=false;paint=null;pop.close();stopAudio();
  $('fx').className='';$('fx').replaceChildren();$('question').className='';$('question').replaceChildren();$('hero').className='unit';$('enemy').className='unit';$('intent')?.replaceChildren();$('motes')?.remove()
 }
@@ -179,13 +181,14 @@ function home(){
  const sign=document.querySelector('#home .sign'),row=document.createElement('div');
  row.className='bookDock';sign.before(row);
  row.innerHTML=action('vTasks',pic83(0)+'任務<small>'+completed+'/3</small>',0)+action('vBooks',pic83(5)+'收集冊',1);
- row.firstElementChild.after(sign);row.after(bubble);adventure73.coach(bubble)
+ row.firstElementChild.after(sign);row.after(bubble);adventure73.coach(bubble);mecha6.prepare()
 }
 function talk(){
  themes66.duck(1900);
  const p=document.querySelector('.resident');p.classList.remove('bounce');void p.offsetHeight;p.classList.add('bounce');notice(partner()+'說「'+partnerVoice76.chat(houseId())+'」');if(!data.actorVoice)sound()
 }
 function mapHead905(progress,w,topic,puzzles=false){
+ mecha6.prepare();
  const active=puzzles?6:subject;
  const grade=action('grades',icon('grade')+' '+grades[g]+' '+icon('down'),'','mapGrade').replace('<button','<button aria-label="選擇年級，目前是'+grades[g]+'"');
  const total=Object.values(progress.stars).reduce((a,c)=>a+c,0);
