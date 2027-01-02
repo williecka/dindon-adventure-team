@@ -4,11 +4,11 @@ const mecha6=(()=>{
  let recent;
  const hero=()=>S.form===4?5:S.hero;
  const mode=()=>S.form===3&&data.prizes86?.wear?.includes(5)?3:worn(specialty())?2:1;
- const eligible=()=>data.motion&&(S.form===1||S.form===3||(S.form===4&&!worn(specialty())));
+ const eligible=()=>data.motion&&((S.form===2&&!legend87(S.hero,2,worn(specialty())))||S.form===1||S.form===3||(S.form===4&&!worn(specialty())));
  const distance=()=>($('fx').clientWidth||game.clientWidth)>=600?'far':'near';
  // Near and far king frames are pixel-identical after a 122px translation.
- const keyFor=(h,i,d,dino=false)=>(dino?'d':'')+h+'-'+i+(h===5?'near':d);
- const selected=()=>keyFor(hero(),mode(),distance(),S.form===1);
+ const keyFor=(h,i,d,dino=false)=>(dino===2?'v':dino?'d':'')+h+'-'+i+(h===5?'near':d);
+ const selected=()=>keyFor(hero(),mode(),distance(),S.form===2?2:S.form===1);
  function release(){
   if(recent?.pending)recent.pending.removeAttribute('src');
   recent=null
@@ -104,13 +104,13 @@ const mecha6=(()=>{
      ctx.drawImage(layer.canvas,x+offset+layer.x*s,y+(tip+(layer.y-tip)*stretch)*s,layer.canvas.width*s,layer.canvas.height*stretch*s)
     }
     if(part)ctx.drawImage(part.canvas,x+offset+part.x*s,y+part.y*s,part.canvas.width*s,part.canvas.height*s);
-    if(layer&&item.key.startsWith('d0-1')){
+    if(layer&&(item.key.startsWith('d0-1')||(!front&&item.key.startsWith('v')))){
      const lift=(layout[4]||0)*Math.min(1,Math.max(0,(f-7)/3));
      ctx.drawImage(layer.canvas,x+offset+layer.x*s,y+(layer.y+lift)*s,layer.canvas.width*s,layer.canvas.height*s)
     }
     if(front){
      const scale=cv.clientWidth/cv.width;
-     paintFront(front,item.fist?.[f],(x+offset)*scale,y*scale,s*scale)
+     paintFront(front,item.key.startsWith('v')?layer:item.fist?.[f],(x+offset)*scale,y*scale,s*scale)
     }
     frame=f;cv.dataset.frame=f;
     if(f===10&&!landed){landed=true;hit?.();requestAnimationFrame(step);return}
@@ -126,9 +126,11 @@ const mecha6=(()=>{
  // Per-pose contact positions in the original 960 x 540 composition.
  function dinoLayout(rect,a,opponent,isBoss,gap,s,k){
   const h=S.hero,m=mode()-1;
-  const point=(isBoss?[[.22,.14],[.13,.13],[.14,.04],[.22,.08],[.135,.14]]:
+  const vehicle=S.form===2;
+  const point=vehicle?(h===2&&m===1?.28:(isBoss?[.12,.15,.31,.31,.31]:[.075,.11,.46,.46,.46])[h]):(isBoss?[[.22,.14],[.13,.13],[.14,.04],[.22,.08],[.135,.14]]:
     [[.33,.14],[.165,.165],[.11,-.012],[.25,.055],[.10,.12]])[h][m];
-  const reach=[[482,462],[523,518],[478,445],[505,408],[485,500]][h][m]+(gap===400?122:0);
+  const reach=(vehicle?[[452,440],[505,538],[555,510],[555,555],[548,520]]:
+    [[482,462],[523,518],[478,445],[505,408],[485,500]])[h][m]+(gap===400?122:0);
   const anchor=opponent.left+opponent.width*.5+Math.min(opponent.width,opponent.height*(isBoss?1.90:1.04))*(point-.5)-rect.left;
   const center=a.left+a.width*.5-rect.left;
   const scale=Math.min(s,opponent.height*(isBoss?.00435:.00465),(anchor-4)/reach,(center-4)/195);
@@ -166,18 +168,18 @@ const mecha6=(()=>{
   const x=opponent.left+opponent.width*point-rect.left-(reach+(gap===400&&!king?122:0))*s;
   const y=opponent.bottom-rect.top-(king?508:470)*s;
   const oldZ=enemy.style.zIndex;enemy.style.zIndex=S.form===1?"3":"5";score77(S.hero,S.form,worn(specialty()),2000,true);
-  const front=king&&isBoss?document.createElement('canvas'):null;
+  const front=(S.form===2&&S.hero>=2)||(king&&isBoss)?document.createElement('canvas'):null;
   if(front){
    front.className='contact92';front.hidden=true;front.setAttribute('aria-hidden','true');
    root.after(front)
   }
-  play(cv,recent,target,2000,S.form===1?dinoLayout(rect,a,opponent,isBoss,gap,s,k):[x*k,y*k,s*k,(a.left+a.width*.5-rect.left-195*s-x)*k],()=>token===fxToken,live=>{
+  play(cv,recent,target,2000,S.form<=2?dinoLayout(rect,a,opponent,isBoss,gap,s,k):[x*k,y*k,s*k,(a.left+a.width*.5-rect.left-195*s-x)*k],()=>token===fxToken,live=>{
    front?.remove();cv.remove();if(live){enemy.style.zIndex=oldZ;done()}
   },impact,front);
   return true
  }
  function preview(cv,h,i,...args){
-  const fallback=args.at(-1),dino=args[0]===true;
+  const fallback=args.at(-1),dino=args[0]===2?2:args[0]===true;
   const box=cv.parentElement,target=box.querySelector('div,svg');
   if(!target||!i)return fallback();
   if(cv.dataset.rider||cv.dataset.pending)return;
@@ -192,7 +194,7 @@ const mecha6=(()=>{
    cv.width=760;cv.height=Math.round(760*cv.clientHeight/cv.clientWidth);
    if(dino)cv.style.zIndex='5';
    const king=h===5,width=dino?697:610,s=Math.min(cv.width/width,cv.height/(king?535:365));
-   score77(king?S.hero:h,king?4:dino?1:3,i!==1,2000,false);
+   score77(king?S.hero:h,king?4:dino===2?2:dino?1:3,i!==1,2000,false);
    play(cv,item,target,2000,[(cv.width-width*s)/2-(king?cv.width*.14:0),(cv.height-(king?540:670)*s)/2,s],valid,()=>{if(box.classList.contains('preview86')){box.classList.remove('casting87');cv.remove()}})
   })
  }
